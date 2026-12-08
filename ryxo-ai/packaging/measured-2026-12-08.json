@@ -12,12 +12,13 @@
       "note": "carries the image generation component; the download figure is what is in question with the owner"
     },
     "infinity": {
-      "on_disk_bytes": 11269518097,
+      "on_disk_bytes": 11371824988,
       "steps_total": 14,
       "steps_installed": 14,
       "failed": [],
-      "note": "third clean-root run, after the voice runtime was published as two parts; every step installed",
-      "installer_recorded_bytes": 11368288246
+      "note": "fourth clean-root run, on the corrected domain ryxo-ai-voice.surge.sh, with each voice part in its own file; every step installed",
+      "installer_recorded_bytes": 11368288246,
+      "reconciliation": "recorded = the sum of the 14 download sizes (9,567,024,991 + 1,801,263,255 optional); on disk = that plus ~3.5 MB of per-chunk encryption framing"
     }
   },
   "packages": {
@@ -40,8 +41,8 @@
   "packages_note": "each published URL fetched back on 2026-12-08 22:48 and hashed locally; the values above are from the bytes that came back",
   "voice_runtime": {
     "urls": [
-      "https://rxyo-ai-voice.surge.sh/voice-python-linux-x64.tar.gz",
-      "https://rxyo-ai-voice.surge.sh/voice-torch-linux-x64.tar.gz"
+      "https://ryxo-ai-voice.surge.sh/voice-python-linux-x64.tar.gz",
+      "https://ryxo-ai-voice.surge.sh/voice-torch-linux-x64.tar.gz"
     ],
     "parts": [
       {
@@ -59,6 +60,7 @@
     ],
     "unpacked_total_bytes": 1099623419,
     "built_from": "python-build-standalone cpython-3.11.18+20261201 install_only, numpy 2.4.6, torch 2.4.1+cpu, torchaudio 2.4.1+cpu",
-    "verified": "both public URLs fetched back and hashed; bytes and sha256 match the local archives"
+    "verified": "both public URLs fetched back and hashed; bytes and sha256 match the local archives",
+    "alias": "https://rxyo-ai-voice.surge.sh/ still serves the same files"
   }
 }
