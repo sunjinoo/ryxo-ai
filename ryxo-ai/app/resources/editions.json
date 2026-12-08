@@ -19,7 +19,7 @@
         "Your own wake word",
         "Any subject, with no topic limits added by the app"
       ],
-      "limit": "Models are not bundled: the model manager downloads and verifies them after installation. Image generation needs the optional image runtime and model, which are separate downloads.",
+      "limit": "Core install is about 6.1 GB: the chat engine (5.44 GB), speech recognition (0.57 GB), the runtimes and the application. Voice output is a separate 5.01 GB component (1.80 GB portable runtime plus 3.21 GB of voice model files) and image generation is a separate 1.76 GB component. Each one is downloaded on first use, only after its real size and licence are shown.",
       "removes": [],
       "capabilities_added": [
         "knowledge-base",
@@ -39,24 +39,10 @@
         "image-generation"
       ],
       "components": [
-        "core-app",
-        "languages",
-        "docs-basic",
-        "voice-read-basic",
-        "voice-full",
-        "lisa",
-        "lisa-control",
-        "docs-advanced",
-        "tools-library",
-        "history-search",
-        "conversation-summary",
-        "kb",
-        "workflows",
-        "extensions",
-        "coding-workspace",
-        "audio-tools",
-        "image-understanding",
-        "image-generation"
+        "core",
+        "voice-output",
+        "image-generation",
+        "wake-word-custom"
       ]
     },
     {

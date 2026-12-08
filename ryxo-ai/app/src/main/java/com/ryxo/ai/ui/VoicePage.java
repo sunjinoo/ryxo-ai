@@ -80,8 +80,8 @@ public final class VoicePage {
 
         VBox speech = card("Speech output");
         var models = App.voice.speechModels();
-        Label speechState = new Label(models.state() + "  |  " + Util.humanBytes(models.manifest().totalBytes())
-                + "  |  licence " + models.manifest().license);
+        Label speechState = new Label(models.state() + "  |  voice files " + Util.humanBytes(models.manifest().totalBytes())
+                + "  |  portable runtime 1.80 GB  |  component total 5.01 GB  |  licence " + models.manifest().license);
         speechState.getStyleClass().add("dim");
         speechState.setWrapText(true);
         Button install = new Button(models.installed() ? "Verify files" : "Download the voice");
@@ -94,8 +94,9 @@ public final class VoicePage {
             t.setDaemon(true);
             t.start();
         });
-        Label speechLimit = new Label("This voice runs on its own portable runtime that RYXO AI downloads with it, "
-                + "so nothing has to be installed on the machine first.");
+        Label speechLimit = new Label("This component is 5.01 GB: 3.21 GB of voice files and a 1.80 GB portable runtime "
+                + "that RYXO AI downloads with it, so nothing has to be installed on the machine first. It is not "
+                + "part of the 6.1 GB core install.");
         speechLimit.getStyleClass().add("dim");
         speechLimit.setWrapText(true);
         speech.getChildren().addAll(speechState, install, speechLimit);

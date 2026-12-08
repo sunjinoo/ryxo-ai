@@ -45,8 +45,11 @@ public final class ModelsPage {
         list.getChildren().addAll(title, sub);
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
         list.getChildren().add(imageCard());
-        footnote.setText("Installed so far: " + Util.humanBytes(App.modelManager.installedBytes())
-                + ". Nothing here ships inside the installer; the app downloads what you choose.");
+        footnote.setText("Core install: about 6.1 GB, which is the chat engine, speech recognition, the runtimes and "
+                + "the application. Voice output is a separate component of about 5.01 GB (1.80 GB portable runtime "
+                + "plus 3.21 GB of voice files) and image generation a separate component of about 1.76 GB. Each one "
+                + "downloads only after you see its size and licence. Installed so far: "
+                + Util.humanBytes(App.modelManager.installedBytes()) + ".");
         list.getChildren().add(footnote);
     }
 
@@ -134,8 +137,7 @@ public final class ModelsPage {
                 + "allowed under its use restrictions, and the terms are shown before download.");
         licence.getStyleClass().add("dim");
         licence.setWrapText(true);
-        Label size = new Label("Adds about 1.8 GB. With it, a full Infinity install comes to about 10.9 GB; "
-                + "without it, about 9.3 GB.");
+        Label size = new Label("This component is 1.76 GB. It is not part of the 6.1 GB core install.");
         size.getStyleClass().add("dim");
         size.setWrapText(true);
         Label state = new Label(App.images.message());
