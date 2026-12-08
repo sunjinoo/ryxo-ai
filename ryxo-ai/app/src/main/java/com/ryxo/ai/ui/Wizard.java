@@ -133,9 +133,13 @@ public final class Wizard {
             name.getStyleClass().add("label");
             Label size = new Label(p.summary());
             size.getStyleClass().add("label");
-            Label detail = new Label(I18n.or("editions." + e.id + ".limit", e.limit));
+            // The catalogue writes the card's lines as "\n" between them. A plain Label prints those two
+            // characters on screen, which is why the edition cards read "...:\nالمحرّك الصغير" instead of
+            // breaking into lines.
+            Label detail = new Label(I18n.or("editions." + e.id + ".limit", e.limit).replace("\\n", "\n"));
             detail.getStyleClass().add("dim");
             detail.setWrapText(true);
+            detail.setMaxWidth(Double.MAX_VALUE);
             Button pick = new Button(e.id.equals(editionId) ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
             pick.setDisable(e.id.equals(editionId));
             pick.setOnAction(ev -> {
