@@ -256,17 +256,41 @@ public final class Main extends Application {
                 setContextMenu(null);
                 if (empty || c == null) { setText(null); setGraphic(null); return; }
                 Label name = new Label(rowTitle(c));
+                // A long name, or a name with a folder tag after it, used to push the row's own menu button out of the
+                // sidebar. The label now gives up width first and ends in an ellipsis, so the button is always there.
+                name.setMinWidth(0);
                 name.setMaxWidth(Double.MAX_VALUE);
+                name.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
                 Bidi.apply(name, rowTitle(c));
                 HBox.setHgrow(name, Priority.ALWAYS);
                 Button more = new Button("\u22EF");
                 more.getStyleClass().add("convmenu");
                 more.setOnAction(e -> {
-                    ContextMenu menu = new ContextMenu(rowMenu(c).toArray(new MenuItem[0]));
-                    menu.show(more, Side.RIGHT, 0, 0);
+                    // The same menu the row shows on a right click. It is shown after this click has finished, because
+                    // a menu opened from inside the click was taken straight back down again and the button did nothing.
+                    javafx.application.Platform.runLater(() -> {
+                        ContextMenu menu = getContextMenu();
+                        if (menu != null) menu.show(more, Side.RIGHT, 0, 0);
+                    });
                 });
-                HBox row = new HBox(4, name, more);
+                // The folder tag is its own label so it keeps its place: the name gives up width first, the tag
+                // never does, and the menu button stays where it can be clicked.
+                String folder = rowFolder(c);
+                HBox row;
+                if (folder.isEmpty()) {
+                    row = new HBox(4, name, more);
+                } else {
+                    Label tag = new Label(folder);
+                    tag.getStyleClass().addAll("dim", "convtagn");
+                    tag.setMinWidth(Region.USE_PREF_SIZE);
+                    Bidi.apply(tag, folder);
+                    row = new HBox(4, name, tag, more);
+                }
                 row.setAlignment(Pos.CENTER_LEFT);
+                // The row is tied to the width of the cell. Without this the row grew to fit the longest name and the
+                // menu button was pushed past the edge of the sidebar, out of sight and out of reach.
+                row.setMinWidth(0);
+                row.prefWidthProperty().bind(widthProperty().subtract(20));
                 setText(null);
                 setGraphic(row);
                 setContextMenu(new ContextMenu(rowMenu(c).toArray(new MenuItem[0])));
@@ -661,9 +685,14 @@ public final class Main extends Application {
     /** A row's name, with the folder it is filed in, and a mark when it is pinned to the top. */
     private String rowTitle(Conversation c) {
         String t = c.displayTitle();
-        if (c.folder != null && !c.folder.trim().isEmpty()) t = t + "  " + I18n.t("conv.folderTag", "name", c.folder.trim());
         if (c.pinned) t = "\u2022 " + t;
         return t;
+    }
+
+    /** The folder a conversation is filed in, or empty when it is not in one. */
+    private String rowFolder(Conversation c) {
+        if (c.folder == null || c.folder.trim().isEmpty()) return "";
+        return I18n.t("conv.folderTag", "name", c.folder.trim());
     }
 
     /** Everything the owner can do to one conversation, on that conversation's row. */

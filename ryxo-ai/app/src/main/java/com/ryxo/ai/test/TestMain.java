@@ -31,6 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Headless self-test. No test framework: a failure is a printed line and a non-zero exit. */
@@ -69,6 +70,7 @@ public final class TestMain {
         testI18n();
         testCatalog();
         testResumeAndChecksum();
+        testRetryAfterDroppedConnection();
         if (network) testRealModelInstall();
         else System.out.println("SKIP real model install (pass --network to run it)");
 
@@ -1020,6 +1022,74 @@ public final class TestMain {
                         && !Files.exists(badDest),
                 rejected.error == null ? "no error" : rejected.error);
 
+        server.stop(0);
+        Util.deleteTree(models);
+    }
+
+    /**
+     * A large file on a real connection fails by dropping, not by returning an error. This serves 8 MB, cuts the first
+     * response after 2 MB, and checks that the download still arrives intact, that the second request asked for the
+     * rest rather than the whole file again, and that the retry waited before trying. Remove the retry and the first
+     * check fails; remove the resume and the second one does.
+     */
+    private static void testRetryAfterDroppedConnection() throws Exception {
+        int size = 8 * 1024 * 1024;
+        byte[] data = new byte[size];
+        new Random(11).nextBytes(data);
+        String sha = Util.hex(Util.sha256Digest().digest(data));
+        AtomicInteger requests = new AtomicInteger();
+        AtomicLong resumedFrom = new AtomicLong(-1);
+
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/drop.gguf", ex -> {
+            int n = requests.incrementAndGet();
+            String range = ex.getRequestHeaders().getFirst("Range");
+            int start = 0;
+            if (range != null && range.startsWith("bytes=")) {
+                start = Integer.parseInt(range.substring(6, range.indexOf('-')));
+                resumedFrom.set(start);
+            }
+            ex.getResponseHeaders().add("Accept-Ranges", "bytes");
+            if (n == 1) {
+                // The first response is chunked and stops in the middle of a chunk, which is what a connection that
+                // dies mid-file looks like to the client: an error at once, not a wait for the missing bytes.
+                ex.getResponseHeaders().add("Connection", "close");
+                ex.sendResponseHeaders(200, 0);
+                try (OutputStream out = ex.getResponseBody()) {
+                    out.write(data, 0, 2 * 1024 * 1024);
+                    out.flush();
+                } catch (Exception ignored) { }
+                return;
+            }
+            int len = size - start;
+            if (start > 0) {
+                ex.getResponseHeaders().add("Content-Range", "bytes " + start + "-" + (size - 1) + "/" + size);
+                ex.sendResponseHeaders(206, len);
+            } else {
+                ex.sendResponseHeaders(200, len);
+            }
+            try (OutputStream out = ex.getResponseBody()) {
+                int chunk = 64 * 1024;
+                for (int off = start; off < size; off += chunk) {
+                    out.write(data, off, Math.min(chunk, size - off));
+                }
+            } catch (Exception ignored) { }
+        });
+        server.start();
+        int port = server.getAddress().getPort();
+        Path models = AppPaths.models().resolve("retry-test");
+        ModelFile f = new ModelFile("drop.gguf", "http://127.0.0.1:" + port + "/drop.gguf", size, sha);
+        Path dest = models.resolve("drop.gguf");
+        long t0 = System.currentTimeMillis();
+        Downloader.Outcome o = Downloader.fetch(f, dest, new Downloader.Control(), null);
+        long ms = System.currentTimeMillis() - t0;
+        check("a dropped connection is retried and the file still arrives",
+                o.ok && Files.exists(dest) && Files.size(dest) == size && Util.sha256(dest).equals(sha),
+                o.ok ? "ok in " + ms + " ms after " + requests.get() + " request(s)" : "failed: " + o.error);
+        check("the retry continued from where it stopped instead of starting again",
+                requests.get() >= 2 && resumedFrom.get() > 0,
+                requests.get() + " requests, the retry asked from byte " + resumedFrom.get());
+        check("the retry waited before trying again", ms >= 600, ms + " ms");
         server.stop(0);
         Util.deleteTree(models);
     }

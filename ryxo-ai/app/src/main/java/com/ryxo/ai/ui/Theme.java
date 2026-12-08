@@ -69,6 +69,7 @@ public final class Theme {
                 + "-fx-text-fill:" + second + ";-fx-padding:8;-fx-background-radius:8;}"
                 + ".label{-fx-text-fill:" + text + ";}"
                 + ".dim{-fx-text-fill:" + dim + ";}"
+                + ".convtagn{-fx-border-color:" + line + ";-fx-border-radius:3;-fx-padding:0 4 0 4;-fx-font-size:10px;}"
                 + ".brand{-fx-text-fill:" + text + ";-fx-font-size:16px;-fx-font-weight:bold;}"
                 + ".button{-fx-background-color:" + cardHi + ";-fx-text-fill:" + text + ";-fx-background-radius:8;}"
                 + ".button:hover{-fx-background-color:" + line + ";}"
