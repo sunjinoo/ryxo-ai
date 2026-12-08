@@ -21,7 +21,8 @@ import java.util.Map;
  * The plan is computed from the model catalog, the runtime catalog and the speech manifest, so there is one source of
  * truth for every number the installer shows. Nothing here is estimated: a step's size is the byte count recorded by
  * the publisher, or measured on a file we built ourselves, and a step that cannot be downloaded yet says so instead
- * of pretending to be ready.
+ * of pretending to be ready. Every size in the plan is a download size: the bytes fetched from the publisher, not what
+ * the same files occupy once they are installed. A figure that means disk is labelled as disk where it is shown.
  */
 public final class InstallPlan {
 
@@ -208,15 +209,23 @@ public final class InstallPlan {
     }
 
     /** Gigabytes as the product quotes them: decimal, two places. */
+    private static String gb(long bytes) {
+        return I18n.t("plan.gb", "size", String.format("%.2f", bytes / 1_000_000_000.0));
+    }
+
+    /**
+     * The figure an edition card shows, said as what it is: the bytes downloaded. The same components take more room
+     * once installed, so a download number is never printed as if it were a disk number.
+     */
     public String totalGb() {
-        return I18n.t("plan.gb", "size", String.format("%.2f", totalBytes() / 1_000_000_000.0));
+        return I18n.t("plan.download", "size", gb(totalBytes()));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */
     public String summary() {
         if (optionalBytes() <= 0) return totalGb();
-        return I18n.t("plan.summaryOptional", "size", totalGb(), "optional",
-                I18n.t("plan.gb", "size", String.format("%.2f", optionalBytes() / 1_000_000_000.0)));
+        return I18n.t("plan.summaryOptional", "size", totalGb(),
+                "optional", I18n.t("plan.download", "size", gb(optionalBytes())));
     }
 
     public String table() {

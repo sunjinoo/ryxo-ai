@@ -15,7 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Components are stored encrypted and decrypted on first use into the cache directory, because the inference engines
  * need a real file to map. The decrypted copy is deleted when the application exits, and any copy whose size no
- * longer matches its header is decrypted again rather than trusted.
+ * longer matches its header is decrypted again rather than trusted. The exit hook goes in on every run that opens a
+ * component, including a run that finds the copy already decrypted: a run after a crash would otherwise reuse a
+ * plaintext copy it never promised to delete.
  */
 public final class ComponentVault {
 
@@ -34,6 +36,9 @@ public final class ComponentVault {
      */
     public static synchronized Path plaintext(String componentId, Path encrypted, String suffix) throws IOException {
         if (!Files.isRegularFile(encrypted)) throw new IOException("component is not installed: " + encrypted);
+        // Installed before the cache is consulted, not only after a decrypt. A run that finds the plaintext already
+        // there still has to remove it at exit, which is what makes the promise hold after a crash or a forced quit.
+        installHook();
         InstallKey key = InstallKey.loadOrCreate();
         Path cache = AppPaths.cache().resolve("components");
         Files.createDirectories(cache);
@@ -48,13 +53,12 @@ public final class ComponentVault {
             return target;
         }
         ComponentCipher.decrypt(encrypted, target, componentId, key);
-        installHook();
         OPEN.put(componentId, target);
         Log.info("ComponentVault", "decrypted " + componentId + " into the cache for this run");
         return target;
     }
 
-    /** Delete every decrypted copy. Called at exit, and available from settings. */
+    /** Delete every decrypted copy. Runs from the exit hook; the self-test calls it directly. */
     public static synchronized void clearCache() {
         Path cache = AppPaths.cache().resolve("components");
         OPEN.clear();

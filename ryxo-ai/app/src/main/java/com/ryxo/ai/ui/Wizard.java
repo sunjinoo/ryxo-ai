@@ -131,8 +131,12 @@ public final class Wizard {
             HBox.setHgrow(box, Priority.ALWAYS);
             Label name = new Label(e.name);
             name.getStyleClass().add("label");
-            Label size = new Label(p.summary());
+            // The card shows the download figure only; the optional component is named in the line under it.
+            Label size = new Label(p.totalGb());
             size.getStyleClass().add("label");
+            // The Infinity line carries two figures and a word, so it wraps instead of ending in an ellipsis.
+            size.setWrapText(true);
+            size.setMaxWidth(Double.MAX_VALUE);
             // The catalogue writes the card's lines as "\n" between them. A plain Label prints those two
             // characters on screen, which is why the edition cards read "...:\nالمحرّك الصغير" instead of
             // breaking into lines.
@@ -180,8 +184,8 @@ public final class Wizard {
             }
             String nice = "core".equals(component) ? I18n.t("setup.compCore") : "image-generation".equals(component)
                     ? I18n.t("setup.compImages") : "voice-output".equals(component) ? I18n.t("setup.compVoice") : component;
-            Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component))
-                    + (optional ? "  " + I18n.t("setup.optional") : ""));
+            Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component)) + "  "
+                    + I18n.t("size.download") + (optional ? "  " + I18n.t("setup.optional") : ""));
             name.getStyleClass().add("label");
             Region files = line(detail.toString().replaceAll("\\s+$", ""));
             box.getChildren().addAll(name, files);

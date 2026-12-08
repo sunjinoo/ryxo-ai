@@ -146,7 +146,7 @@ settings.notFound	RYXO Desktop: not found on this machine
 settings.changeFolder	Change folder
 settings.note	Optional. RYXO AI works on its own; linking only lets the two apps see other's files, and you can disconnect at any time.
 settings.licence	Runs fully offline. Engines and voices are separate downloads, each with its own licence shown before you install it.
-img.sub	Images are made on this machine by a separate local model. It is not part of any edition by default: it is 1.76 GB and carries the CreativeML Open RAIL-M licence, so it downloads only when you ask for it.
+img.sub	Images are made on this machine by a separate local model. It is not part of any edition by default: it is a 1.76 GB download and carries the CreativeML Open RAIL-M licence, so it downloads only when you ask for it.
 img.noRuntime	No image runtime is recorded for this platform.
 img.downloading	Downloading the image model. Its licence is CreativeML Open RAIL-M.
 img.progress	{file}  {done} of {total}
@@ -190,14 +190,13 @@ Models	Models
 Mohamed.A.F	Mohamed.A.F
 Record a voice note	Record a voice note
 Set up RYXO AI	Set up RYXO AI
-This component is 1.76 GB. It is not part of the 6.1 GB core install.	This component is 1.76 GB. It is not part of the 6.1 GB core install.
 Use this engine	Use this engine
 Verify installed components	Verify installed components
 Voice	Voice
 Wake word	Wake word
 Wake word:	Wake word:
 img.title	Images
-img.install	Install the image component (1.76 GB)
+img.install	Install the image component (1.76 GB download)
 img.make	Make the image
 img.prompt	Describe the image
 img.size	size
@@ -206,7 +205,7 @@ Settings	Settings
 Dark mode	Dark mode
 Disconnect	Disconnect
 Find it	Find it
-models.footnote	The chosen edition, {edition}, installs {summary} in total, and the Setup page lists every component with its own size and licence. Installed so far: {installed}.
+models.footnote	The chosen edition, {edition}, needs {summary} in total, and the Setup page lists every component with its own download size and licence. Installed so far: {installed}.
 models.fileOne	1 file
 models.files	{count} shards
 models.recommended	recommended for {for}
@@ -222,26 +221,27 @@ voice.heard	Heard: {text}
 voice.profiles	Voice profiles
 voice.note	Egyptian Arabic is spoken the way people speak it. The highest quality available voice is used by default.
 voice.speech	Speech output
-voice.state	{state}  |  voice files {files}  |  total {total}  |  {licence}
+voice.state	{state}  |  voice files {files} to download  |  total {total} to download  |  {licence}
 voice.verify	Verify files
 voice.download	Download the voice
 voice.downloading	Downloading {file}  {done}
-voice.limit	This component is {total}: {files} of voice files and a {runtime} portable runtime that RYXO AI downloads with it, so nothing has to be installed on the machine first. It is not part of the core install.
+voice.limit	This component is a {total} download: {files} of voice files and a {runtime} portable runtime that RYXO AI downloads with it, so nothing has to be installed on the machine first. It is not part of the core install.
 voice.stop	Stop listening
 voice.start	Start listening
 voice.wakeHeard	Wake word heard
 voice.wakeNoteOn	Listening is off until you turn it on. The microphone state stays visible while it listens.
 voice.wakeNoteOff	This edition uses the default wake word. Choosing your own is part of Infinity.
-setup.sub	Choose an edition, then look at what it installs. Every component shows its real size and its licence before anything is downloaded, and optional components can be left out.
+setup.sub	Choose an edition, then look at what it installs. Every size here is a download size: the bytes fetched from the publisher before anything is written to disk. Each component shows its licence too, and optional components can be left out.
 setup.whatInstalls	What {edition} installs
 setup.total	Total: {summary}
-setup.sizeOnly	{size} GB
-setup.sizeDeclined	{size} GB, with {optional} GB of optional components left out
-setup.sizePlus	{size} GB plus {optional} GB optional = {total} GB
+setup.sizeOnly	{size} GB to download
+setup.sizeDeclined	{size} GB to download, with {optional} GB of optional components left out
+setup.sizePlus	{size} GB plus {optional} GB optional = {total} GB to download
 setup.working	Working...
 setup.chosen	(chosen)
 setup.chosenButton	Chosen
 setup.choose	Choose {name}
+size.download	(download)
 setup.compCore	Core
 setup.compImages	Image generation
 setup.compVoice	Egyptian voice
@@ -271,7 +271,7 @@ wizard.welcome1	Lisa is an assistant that runs on this machine. No account, no s
 wizard.welcome2	This takes a few minutes: choose an edition, look at exactly what it installs, and it downloads only what you agree to.
 wizard.welcome3	Everything you see on the next screens is a real size taken from the publisher of each component.
 wizard.editionsNote	The same application with different amounts of capability. You can change this later in Setup.
-wizard.componentsNote	Each component shows its size and its licence before anything is downloaded. Anything marked optional can be left out.
+wizard.componentsNote	Every size below is a download size: the bytes fetched from the publisher before anything is written to disk. Anything marked optional can be left out.
 wizard.alreadyInstalled	Already installed
 wizard.installingNote	Each component is checked against the publisher's checksum and encrypted as it lands. If this is interrupted, run it again: it picks up where it stopped.
 wizard.readyTitle	RYXO AI is ready
@@ -280,13 +280,14 @@ wizard.startChatting	Start chatting
 wizard.next	Next
 wizard.stoppedPrefix	Stopped:
 editions.infinity.tagline	The complete assistant.
-editions.infinity.limit	11.24 GB: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.
+editions.infinity.limit	11.24 GB to download: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.
 editions.max.tagline	The assistant, without the workshop.
-editions.max.limit	About 7.27 GB: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.
+editions.max.limit	About 7.27 GB to download: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.
 editions.lite.tagline	A local assistant for everyday work.
-editions.lite.limit	About 0.55 GB: the small engine, the llama.cpp runtime and the application. No voice, no image generation, no extra tools. Chat length is not capped by the application.
+editions.lite.limit	About 0.55 GB to download: the small engine and the llama.cpp runtime. The application itself is a separate 42 MB package that unpacks to about 105 MB. No voice, no image generation, no extra tools. Chat length is not capped by the application.
 plan.gb	{size} GB
-plan.summaryOptional	{size} plus {optional} optional
+plan.download	{size} to download
+plan.summaryOptional	{size}, plus {optional} optional
 plan.sttModel	Speech recognition model
 plan.imageModel	Image model (SD 1.5, Q8_0)
 plan.pythonRuntime	Portable Python runtime for the voice
@@ -316,6 +317,7 @@ voice.profile.deep.desc	Low and deliberate, close to a narration voice.
 voice.profile.clear.desc	Even and unhurried, for numbers and technical readings.
 voice.profile.friendly.desc	Warmer and a little slower, for conversation.
 models.imageWhat	A text engine cannot make pictures. This is a separate runtime and a licensed image model, downloaded only if you ask for it.
+models.imageSize	This component is a 1.76 GB download. It is not part of the 6.1 GB core download.
 models.imageLicence	Licence: CreativeML Open RAIL-M. This is not MIT or Apache: commercial use is allowed under its use restrictions, and the terms are shown before download.
 voice.problem.notDownloaded	the speech model is not downloaded
 voice.problem.missing	{name} is missing
@@ -324,13 +326,13 @@ voice.problem.checksum	{name} does not match its published checksum
 voice.problem.unreadable	{name} cannot be read: {error}
 voice.engineReview	The voice engine is not settled yet. These files are MIT and their\nchecksums match, but the runtime they need and the rights to the\nvoice itself are still under review. This is not the engine that\nwill ship, and nothing here promises it will.
 voice.stateLabel	State: {state}
-voice.filesLabel	Voice files: {size}
-voice.totalLabel	Total with the portable runtime: {size}
+voice.filesLabel	Voice files: {size} to download
+voice.totalLabel	Total with the portable runtime: {size} to download
 voice.licenceLabel	Licence: {licence}
 voice.downloading2	Downloading {done}
 voice.stateWord	State
-voice.filesWord	Voice files
-voice.totalWord	Total with the portable runtime
+voice.filesWord	Voice files to download
+voice.totalWord	Total with the portable runtime to download
 voice.licenceWord	Licence
 voice.stateInstalled	installed, every file matches its published checksum
 voice.stateMissing	not installed

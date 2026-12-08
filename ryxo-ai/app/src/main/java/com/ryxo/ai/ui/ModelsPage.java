@@ -60,7 +60,8 @@ public final class ModelsPage {
 
         Label name = new Label(spec.name + "  " + spec.quantization);
         name.getStyleClass().add("label");
-        Label meta = new Label(spec.levelLabel() + "  |  " + Util.humanBytes(spec.totalBytes) + "  |  "
+        Label meta = new Label(spec.levelLabel() + "  |  " + Util.humanBytes(spec.totalBytes) + "  "
+                + I18n.t("size.download") + "  |  "
                 + (spec.files.size() == 1 ? I18n.t("models.fileOne") : I18n.t("models.files", "count", spec.files.size()))
                 + (spec.recommendedFor.isEmpty() ? "" : "  |  " + I18n.t("models.recommended", "for", spec.recommendedFor)));
         meta.getStyleClass().add("dim");
@@ -133,7 +134,7 @@ public final class ModelsPage {
         what.getStyleClass().add("dim");
         what.setWrapText(true);
         Region licence = Paragraph.of(I18n.t("models.imageLicence"), "dim");
-        Label size = new Label(I18n.t("This component is 1.76 GB. It is not part of the 6.1 GB core install."));
+        Label size = new Label(I18n.t("models.imageSize"));
         size.getStyleClass().add("dim");
         size.setWrapText(true);
         Label state = new Label(App.images.message());

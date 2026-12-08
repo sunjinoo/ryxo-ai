@@ -4,6 +4,11 @@ Generated from the model catalog, the runtime catalog and the speech manifest by
 `com.ryxo.ai.install.SizeReport`, on the build machine, for `linux-x64`. Sizes are the
 publisher's own byte counts; totals are decimal gigabytes, the way the product quotes them.
 
+Every number in the table below is a **download** size: the bytes fetched from the publisher. What
+those same files occupy once they are installed is different, and the measured figures are in
+"Download and disk" at the end of this file. The application says "to download" wherever it shows
+one of these numbers for that reason.
+
 ```
 lite on linux-x64
   core  0.55 GB
@@ -48,3 +53,24 @@ why it is 7.27 GB and not the 7.85 GB quoted before the voice was removed from i
 The portable Python runtime for the Egyptian voice is listed and measured, but marked as
 not downloadable yet: the tree exists and was measured at 1,977,803,746 bytes, the
 distributable archive has not been produced.
+
+## Download and disk
+
+Measured on the build machine with a complete Lite install (`linux-x64`, Qwen2.5-0.5B-Instruct
+Q5_K_M), by taking `du -sb` of the package, the application folder and the data folder.
+
+| What | Bytes | What it measures |
+| --- | --- | --- |
+| `ryxo-ai-lite-linux-x64.tar.gz` | 41,542,346 | the package: application, its jars and its own Java runtime |
+| the same package unpacked | 105,152,317 | the application's own footprint on disk, 87 files |
+| components the installer downloads | 546,017,336 | engine model and llama.cpp runtime, stored encrypted |
+| data folder after a complete install | 546,273,807 | models, runtimes, profile, logs |
+| application plus data folder | 651,426,124 | about 0.65 GB: the real on-disk figure for Lite |
+| cache while the engine runs | 607,126,022 | decrypted model (522,186,592) plus the unpacked runtime (~61 MB) |
+| peak while the engine runs | about 1.2 GB | the two rows above together |
+| cache after a clean exit | 8,192 | the decrypted copies are deleted at exit; only empty folders remain |
+
+The 0.55 GB on the Lite card is the download figure: 546,017,336 bytes of components, in decimal
+gigabytes the way the product quotes them. It does not include the application, which is the
+separate 42 MB package above. Closing the window removes the decrypted copies; a run that was
+killed instead of closed leaves them, and the next clean exit removes them.

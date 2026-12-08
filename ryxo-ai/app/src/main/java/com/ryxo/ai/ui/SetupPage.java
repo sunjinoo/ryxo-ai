@@ -143,8 +143,13 @@ public final class SetupPage {
         Label name = new Label(e.name);
         name.getStyleClass().add("label");
         Region tagline = Paragraph.of(I18n.or("editions." + e.id + ".tagline", e.tagline), "dim");
-        Label size = new Label(p.summary());
+        // The card shows the download figure only. The optional component and its size are named in the
+        // line under it, so the card does not have to fit two figures and a word on one line.
+        Label size = new Label(p.totalGb());
         size.getStyleClass().add("label");
+        // The Infinity line carries two figures and a word, so it wraps instead of ending in an ellipsis.
+        size.setWrapText(true);
+        size.setMaxWidth(Double.MAX_VALUE);
         Region detail = Paragraph.of(I18n.or("editions." + e.id + ".limit", e.limit), "dim");
         Button choose = new Button(active ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
         choose.setDisable(active || busy);
@@ -176,8 +181,8 @@ public final class SetupPage {
         }
         String nice = "core".equals(component) ? I18n.t("setup.compCore") : "image-generation".equals(component)
                 ? I18n.t("setup.compImages") : "voice-output".equals(component) ? I18n.t("setup.compVoice") : component;
-        Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component))
-                + (optional ? "  " + I18n.t("setup.optional") : ""));
+        Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component)) + "  "
+                + I18n.t("size.download") + (optional ? "  " + I18n.t("setup.optional") : ""));
         name.getStyleClass().add("label");
         Label state = new Label(installed == steps.size() ? I18n.t("setup.installed")
                 : installed == 0 ? I18n.t("setup.notInstalled")

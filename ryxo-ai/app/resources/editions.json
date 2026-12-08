@@ -20,7 +20,7 @@
         "Any subject, with no topic limits added by the app",
         "Egyptian Arabic voice"
       ],
-      "limit": "11.24 GB: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.",
+      "limit": "11.24 GB to download: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.",
       "removes": [],
       "capabilities_added": [],
       "components": [
@@ -41,7 +41,7 @@
         "Any subject, with no topic limits added by the app",
         "Everything stays on the machine"
       ],
-      "limit": "About 7.27 GB: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.",
+      "limit": "About 7.27 GB to download: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.",
       "removes": [
         "wake-word-custom",
         "voice-egyptian",
@@ -67,7 +67,7 @@
         "Chat with the small engine, unlimited in length",
         "Everything stays on the machine"
       ],
-      "limit": "About 0.55 GB: the small engine, the llama.cpp runtime and the application. No voice, no image generation, no extra tools. Chat length is not capped by the application.",
+      "limit": "About 0.55 GB to download: the small engine and the llama.cpp runtime. The application itself is a separate 42 MB package that unpacks to about 105 MB. No voice, no image generation, no extra tools. Chat length is not capped by the application.",
       "removes": [
         "knowledge-base",
         "doc-advanced",

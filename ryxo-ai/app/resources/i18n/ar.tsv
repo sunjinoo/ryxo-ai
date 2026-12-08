@@ -150,7 +150,7 @@ Settings	الإعدادات
 Dark mode	الوضع الداكن
 Disconnect	فصل
 Find it	ابحث عنه
-img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل.\nليس جزءاً من أي نسخة افتراضية.\nحجمه 1.76 غيغابايت ورخصته CreativeML Open RAIL-M.\nولا يُنزَّل إلا عند تثبيته.
+img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل.\nليس جزءاً من أي نسخة افتراضية.\nتنزيله 1.76 غيغابايت ورخصته CreativeML Open RAIL-M.\nولا يُنزَّل إلا عند تثبيته.
 img.noRuntime	لا يوجد محرّك صور مسجّل لهذه المنصة.
 img.downloading	جارٍ تنزيل نموذج الصور. رخصته CreativeML Open RAIL-M.
 img.progress	{file}  {done} من {total}
@@ -194,19 +194,18 @@ Models	النماذج
 Mohamed.A.F	Mohamed.A.F
 Record a voice note	سجّل ملاحظة صوتية
 Set up RYXO AI	إعداد RYXO AI
-This component is 1.76 GB. It is not part of the 6.1 GB core install.	هذا المكوّن 1.76 غيغابايت، وليس جزءاً من نواة 6.1 غيغابايت.
 Use this engine	استخدم هذا المحرّك
 Verify installed components	تحقّق من المكوّنات المنصّبة
 Voice	الصوت
 Wake word	كلمة التنبيه
 Wake word:	كلمة التنبيه:
 img.title	الصور
-img.install	تنصيب مكوّن الصور (1.76 غيغابايت)
+img.install	تنصيب مكوّن الصور (تنزيل 1.76 غيغابايت)
 img.make	اصنع الصورة
 img.prompt	صف الصورة
 img.size	الحجم
 img.steps	الخطوات
-models.footnote	النسخة المختارة، {edition}، تنصّب {summary} إجمالاً، وصفحة التهيئة تذكر كل مكوّن بحجمه ورخصته. المنصّب حتى الآن: {installed}.
+models.footnote	النسخة المختارة، {edition}، تحتاج {summary} إجمالاً، وصفحة التهيئة تذكر كل مكوّن بحجم تنزيله ورخصته. المنصّب حتى الآن: {installed}.
 models.fileOne	ملف واحد
 models.files	{count} أجزاء
 models.recommended	مناسب لـ {for}
@@ -222,26 +221,27 @@ voice.heard	سمعت: {text}
 voice.profiles	أصوات ليزا
 voice.note	العربية المصرية تُنطق كما يتحدث الناس بها. ويُستخدم افتراضياً أعلى صوت جودة متاح.
 voice.speech	إخراج الصوت
-voice.state	{state}  |  ملفات الصوت {files}  |  الإجمالي {total}  |  {licence}
+voice.state	{state}  |  ملفات الصوت {files} للتنزيل  |  الإجمالي {total} للتنزيل  |  {licence}
 voice.verify	تحقّق من الملفات
 voice.download	نزّل الصوت
 voice.downloading	جارٍ تنزيل {file}  {done}
-voice.limit	المكوّن ده {total}:\n{files} ملفات صوت\nوبيئة تشغيل محمولة {runtime}\nبتنزّلها RYXO AI معاه،\nفمش محتاج تسطّب حاجة\nعلى الجهاز الأول.\nومش جزء من التنصيب الأساسي.
+voice.limit	المكوّن ده تنزيله {total}:\n{files} ملفات صوت\nوبيئة تشغيل محمولة {runtime}\nبتنزّلها RYXO AI معاه،\nفمش محتاج تسطّب حاجة\nعلى الجهاز الأول.\nومش جزء من التنصيب الأساسي.
 voice.stop	إيقاف الاستماع
 voice.start	بدء الاستماع
 voice.wakeHeard	سُمعت كلمة التنبيه
 voice.wakeNoteOn	الاستماع متوقف حتى تشغّله. وحالة الميكروفون تبقى ظاهرة أثناء الاستماع.
 voice.wakeNoteOff	هذه النسخة تستخدم كلمة التنبيه الافتراضية. واختيار كلمتك الخاصة من مزايا Infinity.
-setup.sub	اختر نسخة، ثم انظر ما تنصّبه.\nكل مكوّن يعرض حجمه الحقيقي ورخصته قبل تنزيل أي شيء،\nويمكن ترك المكوّنات الاختيارية.
+setup.sub	اختر نسخة، ثم انظر ما تنصّبه.\nكل حجم هنا هو حجم تنزيل: البايتات اللي بتتنزّل من الناشر قبل ما يتكتب أي حاجة على القرص.\nوكل مكوّن يعرض رخصته، ويمكن ترك المكوّنات الاختيارية.
 setup.whatInstalls	ما تنصّبه {edition}
 setup.total	الإجمالي: {summary}
-setup.sizeOnly	{size} غيغابايت
-setup.sizeDeclined	{size} غيغابايت، مع ترك {optional} غيغابايت من المكوّنات الاختيارية
-setup.sizePlus	{size} غيغابايت زائد {optional} غيغابايت اختيارية = {total} غيغابايت
+setup.sizeOnly	{size} غيغابايت للتنزيل
+setup.sizeDeclined	{size} غيغابايت للتنزيل، مع ترك {optional} غيغابايت من المكوّنات الاختيارية
+setup.sizePlus	{size} غيغابايت زائد {optional} غيغابايت اختيارية = {total} غيغابايت للتنزيل
 setup.working	جارٍ العمل...
 setup.chosen	(مختارة)
 setup.chosenButton	مختارة
 setup.choose	اختر {name}
+size.download	(تنزيل)
 setup.compCore	النواة
 setup.compImages	توليد الصور
 setup.compVoice	الصوت المصري
@@ -271,7 +271,7 @@ wizard.welcome1	ليزا مساعدة تعمل على هذا الجهاز. لا 
 wizard.welcome2	هذا يستغرق دقائق: اختر نسخة، وانظر بالضبط ما ستنصّبه، ولن تنزّل إلا ما توافق عليه.
 wizard.welcome3	كل ما تراه في الشاشات التالية حجم حقيقي مأخوذ من ناشر كل مكوّن.
 wizard.editionsNote	التطبيق نفسه بقدرات مختلفة. يمكنك تغيير هذا لاحقاً من التهيئة.
-wizard.componentsNote	كل مكوّن يعرض حجمه ورخصته قبل تنزيل أي شيء. وكل ما هو موسوم اختياري يمكن تركه.
+wizard.componentsNote	كل حجم تحت هو حجم تنزيل: البايتات اللي بتتنزّل من الناشر قبل ما يتكتب أي حاجة على القرص. وكل ما هو موسوم اختياري يمكن تركه.
 wizard.alreadyInstalled	منصّب بالفعل
 wizard.installingNote	يُفحص كل مكوّن مقابل بصمة الناشر ويُشفَّر أثناء وصوله. وإن انقطع التنصيب فأعد تشغيله: يكمل من حيث توقف.
 wizard.readyTitle	RYXO AI جاهز
@@ -280,13 +280,14 @@ wizard.startChatting	ابدأ المحادثة
 wizard.next	التالي
 wizard.stoppedPrefix	توقف:
 editions.infinity.tagline	المساعد الكامل.
-editions.infinity.limit	11.24 غيغابايت:\nالنواة 6.05 غيغابايت\nزائد الصوت المصري\n5.18 غيغابايت.\nومكوّن الصور اختياري\n1.80 غيغابايت.
+editions.infinity.limit	11.24 غيغابايت للتنزيل:\nالنواة 6.05 غيغابايت\nزائد الصوت المصري\n5.18 غيغابايت.\nومكوّن الصور اختياري\n1.80 غيغابايت.
 editions.max.tagline	المساعد، بلا ورشة العمل.
-editions.max.limit	نحو 7.27 غيغابايت:\nالمحرّك الكامل وبيئة تشغيله\n(5.47 غيغابايت)\nزائد مكوّن الصور الاختياري.\nمن غير صوت ولا تعرّف.
+editions.max.limit	نحو 7.27 غيغابايت للتنزيل:\nالمحرّك الكامل وبيئة تشغيله\n(5.47 غيغابايت)\nزائد مكوّن الصور الاختياري.\nمن غير صوت ولا تعرّف.
 editions.lite.tagline	مساعد محلي للعمل اليومي.
-editions.lite.limit	نحو 0.55 غيغابايت:\nالمحرّك الصغير وبيئة تشغيله.\nلا صوت ولا صور ولا أدوات.\nوالمحادثة غير محدودة.
+editions.lite.limit	نحو 0.55 غيغابايت للتنزيل:\nالمحرّك الصغير وبيئة تشغيله.\nلا صوت ولا صور ولا أدوات.\nوالمحادثة غير محدودة.
 plan.gb	{size} غيغابايت
-plan.summaryOptional	{size} زائد {optional} اختيارية
+plan.download	{size} للتنزيل
+plan.summaryOptional	{size}، زائد {optional} اختيارية
 plan.sttModel	نموذج التعرّف على الكلام
 plan.imageModel	نموذج الصور (SD 1.5, Q8_0)
 plan.pythonRuntime	بيئة Python محمولة للصوت
@@ -316,6 +317,7 @@ voice.profile.deep.desc	صوت عميق ومتأني، قريب من صوت ال
 voice.profile.clear.desc	ثابت ومتأني، للأرقام والقراءة التقنية.
 voice.profile.friendly.desc	أدفأ وأبطأ شوية، للكلام العادي.
 models.imageWhat	محرك النصوص مش بيعمل صور. ده برنامج منفصل وموديل صور مرخّص، وبيتنزل بس لو إنت طلبته.
+models.imageSize	المكوّن ده تنزيله 1.76 غيغابايت، وليس جزءاً من نواة 6.1 غيغابايت.
 models.imageLicence	الترخيص: CreativeML Open RAIL-M. ده مش MIT ولا Apache: الاستخدام التجاري مسموح بشرط الالتزام بقيود الاستخدام، والشروط بتظهر قبل التنزيل.
 voice.problem.notDownloaded	موديل الصوت مش متسطب
 voice.problem.missing	{name} ناقص
@@ -324,13 +326,13 @@ voice.problem.checksum	{name} مش مطابق للبصمة المنشورة
 voice.problem.unreadable	مش قادر أقرأ {name}: {error}
 voice.engineReview	محرّك الصوت لسه مش محسوم.\nالملفات دي MIT وبصماتها مطابقة، لكن بيئة التشغيل اللي محتاجها\nوحقوق الصوت نفسه لسه تحت المراجعة.\nده مش المحرّك اللي هينزل، ومفيش هنا أي وعد إنه هينزل.
 voice.stateLabel	الحالة: {state}
-voice.filesLabel	حجم ملفات الصوت: {size}
-voice.totalLabel	الإجمالي مع بيئة التشغيل المحمولة: {size}
+voice.filesLabel	حجم ملفات الصوت: {size} للتنزيل
+voice.totalLabel	الإجمالي مع بيئة التشغيل المحمولة: {size} للتنزيل
 voice.licenceLabel	الترخيص: {licence}
 voice.downloading2	بيتنزّل {done}
 voice.stateWord	الحالة
-voice.filesWord	حجم ملفات الصوت
-voice.totalWord	الإجمالي مع بيئة التشغيل المحمولة
+voice.filesWord	حجم ملفات الصوت للتنزيل
+voice.totalWord	الإجمالي مع بيئة التشغيل المحمولة للتنزيل
 voice.licenceWord	الترخيص
 voice.stateInstalled	منصّب، وكل ملف مطابق لبصمته المنشورة
 voice.stateMissing	مش منصّب
