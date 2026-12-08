@@ -311,3 +311,8 @@ voice.profile.clear.desc	ثابت ومتأني، للأرقام والقراءة
 voice.profile.friendly.desc	أدفأ وأبطأ شوية، للكلام العادي.
 models.imageWhat	محرك النصوص مش بيعمل صور. ده برنامج منفصل وموديل صور مرخّص، وبيتنزل بس لو إنت طلبته.
 models.imageLicence	الترخيص: CreativeML Open RAIL-M. ده مش MIT ولا Apache: الاستخدام التجاري مسموح بشرط الالتزام بقيود الاستخدام، والشروط بتظهر قبل التنزيل.
+voice.problem.notDownloaded	موديل الصوت مش متسطب
+voice.problem.missing	{name} ناقص
+voice.problem.size	{name} حجمه {size} بايت، والملف المنشور {published}
+voice.problem.checksum	{name} مش مطابق للبصمة المنشورة
+voice.problem.unreadable	مش قادر أقرأ {name}: {error}

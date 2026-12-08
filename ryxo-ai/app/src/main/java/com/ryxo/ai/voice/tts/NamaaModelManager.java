@@ -1,5 +1,6 @@
 package com.ryxo.ai.voice.tts;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Json;
 import com.ryxo.ai.core.Log;
 import com.ryxo.ai.core.Util;
@@ -33,26 +34,28 @@ public final class NamaaModelManager {
         List<String> problems = new ArrayList<String>();
         Path dir = folder();
         if (!Files.isDirectory(dir)) {
-            problems.add("the speech model is not downloaded");
+            problems.add(I18n.t("voice.problem.notDownloaded"));
             return problems;
         }
         for (TtsComponent c : manifest.components) {
             Path f = dir.resolve(c.name);
             if (!Files.isRegularFile(f)) {
-                if (c.required) problems.add(c.name + " is missing");
+                if (c.required) problems.add(I18n.t("voice.problem.missing", "name", c.name));
                 continue;
             }
             try {
                 long size = Files.size(f);
                 if (c.bytes > 0 && size != c.bytes) {
-                    if (c.required) problems.add(c.name + " is " + size + " bytes, the published file is " + c.bytes);
+                    if (c.required) problems.add(I18n.t("voice.problem.size", "name", c.name,
+                            "size", String.valueOf(size), "published", String.valueOf(c.bytes)));
                     continue;
                 }
                 if (c.sha256 != null && !c.sha256.isEmpty() && !c.sha256.equalsIgnoreCase(Util.sha256(f))) {
-                    if (c.required) problems.add(c.name + " does not match its published checksum");
+                    if (c.required) problems.add(I18n.t("voice.problem.checksum", "name", c.name));
                 }
             } catch (IOException e) {
-                if (c.required) problems.add(c.name + " cannot be read: " + e.getMessage());
+                if (c.required) problems.add(I18n.t("voice.problem.unreadable", "name", c.name,
+                            "error", String.valueOf(e.getMessage())));
             }
         }
         return problems;

@@ -311,3 +311,8 @@ voice.profile.clear.desc	Even and unhurried, for numbers and technical readings.
 voice.profile.friendly.desc	Warmer and a little slower, for conversation.
 models.imageWhat	A text engine cannot make pictures. This is a separate runtime and a licensed image model, downloaded only if you ask for it.
 models.imageLicence	Licence: CreativeML Open RAIL-M. This is not MIT or Apache: commercial use is allowed under its use restrictions, and the terms are shown before download.
+voice.problem.notDownloaded	the speech model is not downloaded
+voice.problem.missing	{name} is missing
+voice.problem.size	{name} is {size} bytes, the published file is {published}
+voice.problem.checksum	{name} does not match its published checksum
+voice.problem.unreadable	{name} cannot be read: {error}
