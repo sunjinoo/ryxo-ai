@@ -127,6 +127,27 @@ public final class VoiceService {
         setState(State.IDLE);
     }
 
+    /**
+     * Wake word listening over a set of phrases: the phrase that matched decides which voice answers, and whatever
+     * followed it is the command. Opt-in and off by default, and the interface says so while it runs.
+     */
+    public void startWakeWord(java.util.List<String> phrases, java.util.function.Consumer<WakeWord.Hit> onWake) {
+        if (wakeRunning || phrases == null || phrases.isEmpty()) return;
+        wakeRunning = true;
+        wakeThread = new Thread(() -> {
+            while (wakeRunning) {
+                listenOnce(text -> {
+                    WakeWord.Hit hit = WakeWord.match(text, phrases);
+                    if (hit != null) onWake.accept(hit);
+                }, err -> { });
+                try { Thread.sleep(400); } catch (InterruptedException e) { return; }
+            }
+        }, "ryxo-wake-word");
+        wakeThread.setDaemon(true);
+        wakeThread.start();
+        Log.info("voice", "wake word listening for " + phrases.size() + " phrase(s)");
+    }
+
     /** Wake word listening is opt-in and off by default. It says so in the interface while it runs. */
     public void startWakeWord(String word, Consumer<String> onWake) {
         if (wakeRunning) return;

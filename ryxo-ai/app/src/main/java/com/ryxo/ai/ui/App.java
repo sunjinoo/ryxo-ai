@@ -33,6 +33,8 @@ public final class App {
     public static EngineManager engines;
     public static ConversationStore conversations;
     public static MemoryStore memory;
+    /** What the assistant answers to, and in which language: data, not code. */
+    public static com.ryxo.ai.chat.Personas personas;
     public static ChatService chat;
     public static ImageService images;
     public static VoiceService voice;
@@ -63,6 +65,8 @@ public final class App {
         engines = new EngineManager(modelManager, runtimeManager, settings);
         conversations = new ConversationStore(AppPaths.conversations());
         memory = new MemoryStore(AppPaths.memory());
+        personas = new com.ryxo.ai.chat.Personas(AppPaths.root().resolve("wake-words.json"));
+        personas.ensureDefaults();
         documents = new DocumentService(AppPaths.root().resolve("documents"));
         knowledge = new KnowledgeBase(AppPaths.knowledge(), documents);
         com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());

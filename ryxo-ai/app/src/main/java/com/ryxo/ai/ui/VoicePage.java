@@ -136,8 +136,8 @@ public final class VoicePage {
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");
-        TextField word = new TextField(App.settings.getString("voice.wakeWord", "يا ليزا"));
-        word.setPromptText(I18n.t("Wake word"));
+        TextField word = new TextField(App.settings.getString("voice.wakeWord", ""));
+        word.setPromptText(String.join(" / ", App.personas.phrases()));
         word.setPrefWidth(180);
         word.setDisable(!canChoose);
         Button toggle = new Button(I18n.t(App.voice.wakeWordRunning() ? "voice.stop" : "voice.start"));
@@ -147,7 +147,11 @@ public final class VoicePage {
                 App.voice.stopWakeWord();
             } else {
                 App.settings.set("voice.wakeWord", word.getText());
-                App.voice.startWakeWord(word.getText(), t -> Platform.runLater(() -> heard.setText(I18n.t("voice.wakeHeard"))));
+                String typed = word.getText() == null ? "" : word.getText().trim();
+                java.util.List<String> phrases = typed.isEmpty()
+                        ? App.personas.phrases() : java.util.List.of(typed);
+                App.voice.startWakeWord(phrases, hit -> Platform.runLater(
+                        () -> heard.setText(I18n.t("voice.wakeHeard") + "  " + hit.phrase)));
             }
             refresh();
         });

@@ -60,6 +60,7 @@ public final class TestMain {
         testEngineStrings();
         testVadAndWakeWord();
         testArabicNumbers();
+        testPersonas();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -509,6 +510,22 @@ public final class TestMain {
         release.countDown();
         Thread.sleep(200);
         check("a stop throws away what is waiting", q.pendingCount() == 0, "pending=" + q.pendingCount());
+    }
+
+    /** The wake words are data: defaults ship, a phrase finds the voice it selects, and the list is editable. */
+    private static void testPersonas() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-wake-");
+        com.ryxo.ai.chat.Personas p = new com.ryxo.ai.chat.Personas(dir.resolve("wake-words.json"));
+        p.ensureDefaults();
+        check("a wake word ships for each assistant voice", p.phrases().size() == 2, String.valueOf(p.phrases()));
+        com.ryxo.ai.chat.Personas.Entry e = p.forPhrase(p.phrases().get(0));
+        check("a wake word finds the voice it selects", e != null && !e.voiceProfile.isEmpty(),
+                e == null ? "null" : e.voiceProfile);
+        p.add("hello", "soft", "en");
+        check("a wake word can be added and the languages are data too",
+                p.phrases().size() == 3 && p.languageIds().size() == 2, String.valueOf(p.phrases()));
+        check("and removed again", p.remove(p.list().get(2).id) && p.phrases().size() == 2, "");
+        com.ryxo.ai.core.Util.deleteTree(dir);
     }
 
     /** Numbers, times and percentages reach the voice as words, which is what it can actually read. */
