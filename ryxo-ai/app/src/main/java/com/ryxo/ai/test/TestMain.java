@@ -65,6 +65,7 @@ public final class TestMain {
         testPersonas();
         testCommands();
         testProductIdentity();
+        testPackagedEdition();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1072,6 +1073,26 @@ public final class TestMain {
                 com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
         same("nothing at all", null, com.ryxo.ai.tools.Commands.parse("", pages));
         same("a sentence for the assistant", null, com.ryxo.ai.tools.Commands.parse("اشرحلي الفرق بين الاتنين", pages));
+    }
+
+    /** The package's own stamp decides the edition; a data folder left by another edition cannot relabel the build. */
+    private static void testPackagedEdition() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("edition-stamp");
+        check("a build with no stamp leaves the edition to the settings",
+                com.ryxo.ai.core.PackagedEdition.read(dir) == null
+                        && "lite".equals(com.ryxo.ai.core.PackagedEdition.choose(null, "lite")),
+                String.valueOf(com.ryxo.ai.core.PackagedEdition.read(dir)));
+        java.nio.file.Files.writeString(dir.resolve("edition.txt"), "edition=infinity\nremoved_by_code=\n");
+        String stamped = com.ryxo.ai.core.PackagedEdition.read(dir);
+        check("the stamp beside the jar decides the edition, whatever the settings say",
+                "infinity".equals(stamped)
+                        && "infinity".equals(com.ryxo.ai.core.PackagedEdition.choose(stamped, "lite")),
+                String.valueOf(stamped));
+        java.nio.file.Files.delete(dir.resolve("edition.txt"));
+        java.nio.file.Files.writeString(dir.resolve("edition.json"), "{\"edition\":\"max\"}");
+        check("the stamp is read from edition.json when there is no edition.txt",
+                "max".equals(com.ryxo.ai.core.PackagedEdition.read(dir)),
+                String.valueOf(com.ryxo.ai.core.PackagedEdition.read(dir)));
     }
 
     /** The build says what it is, in one place, and says when it cannot. */

@@ -56,7 +56,11 @@ public final class App {
     public static void boot(String[] args) {
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
         settings = Settings.load(AppPaths.settingsFile());
-        editions = EditionRegistry.load(settings.getString("edition.active", "infinity"));
+        // A package knows what it is: the stamp beside the jar decides the edition, so an Infinity package started
+        // against a data folder an older Lite run left behind still runs, and says, Infinity.
+        editions = EditionRegistry.load(com.ryxo.ai.core.PackagedEdition.choose(
+                com.ryxo.ai.core.PackagedEdition.read(),
+                settings.getString("edition.active", "infinity")));
         identity = com.ryxo.ai.core.ProductIdentity.read(AppPaths.root(), editions);
         // A signed record describes the build, so when one is there it decides the edition the whole application runs
         // as, not just the words in the corner of the window.
