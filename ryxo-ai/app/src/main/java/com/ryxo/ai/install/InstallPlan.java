@@ -48,12 +48,12 @@ public final class InstallPlan {
         public final boolean optional;
         public final String note;
 
-        Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
+        public Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
              String license, String dest, boolean available, String note) {
             this(id, component, label, kind, bytes, sha256, url, license, dest, available, false, note);
         }
 
-        Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
+        public Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
              String license, String dest, boolean available, boolean optional, String note) {
             this.id = id;
             this.component = component;
@@ -80,6 +80,11 @@ public final class InstallPlan {
         this.edition = edition;
         this.platform = platform;
         this.steps = steps;
+    }
+
+    /** A plan built from explicit steps, used by the self-test and by the first-run wizard's preview. */
+    public static InstallPlan of(String editionId, String platform, List<Step> steps) {
+        return new InstallPlan(editionId, platform, new ArrayList<Step>(steps));
     }
 
     public static InstallPlan forEdition(String editionId) {
@@ -150,8 +155,11 @@ public final class InstallPlan {
     }
 
     private static Step runtimeStep(RuntimeComponent c, String component, String kind, boolean optional) {
+        String file = c.url;
+        int slash = file.lastIndexOf('/');
+        if (slash >= 0) file = file.substring(slash + 1);
         return new Step("runtime:" + c.id, component, c.id + " " + c.version, kind, c.bytes, c.sha256, c.url,
-                c.license, "runtimes/" + c.id + "/" + c.version, !c.sha256.isEmpty(), optional,
+                c.license, "runtimes/" + c.id + "/" + c.version + "/" + file, !c.sha256.isEmpty(), optional,
                 c.note == null ? "" : c.note);
     }
 

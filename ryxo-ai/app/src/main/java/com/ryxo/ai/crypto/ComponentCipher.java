@@ -129,12 +129,36 @@ public final class ComponentCipher {
         Files.createDirectories(parent);
         Path tmp = parent.resolve(out.getFileName().toString() + ".part");
         Files.deleteIfExists(tmp);
-        Header header;
+        try (OutputStream os = new BufferedOutputStream(Files.newOutputStream(tmp), 1 << 16)) {
+            Header header = process(in, componentId, key, os);
+            os.flush();
+            Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
+            return header;
+        } catch (IOException e) {
+            Files.deleteIfExists(tmp);
+            throw e;
+        }
+    }
+
+    /**
+     * Decrypt the whole file and throw the result away, checking every record, the recorded size and the recorded
+     * SHA-256. This is how a damaged installed component is found: reading the header alone cannot see a flipped byte
+     * in the body. Costs one pass over the file and no extra disk space.
+     */
+    public static boolean verify(Path in, String componentId, InstallKey key) {
+        try {
+            process(in, componentId, key, null);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static Header process(Path in, String componentId, InstallKey key, OutputStream sink) throws IOException {
         try (InputStream raw = new BufferedInputStream(Files.newInputStream(in), 1 << 16);
-             DataInputStream d = new DataInputStream(raw);
-             OutputStream os = new BufferedOutputStream(Files.newOutputStream(tmp), 1 << 16)) {
+             DataInputStream d = new DataInputStream(raw)) {
             byte[] prefix = new byte[4];
-            header = readHeader(d, prefix);
+            Header header = readHeader(d, prefix);
             if (!header.componentId.equals(componentId)) {
                 throw new IOException("this file holds '" + header.componentId + "', not '" + componentId + "'");
             }
@@ -163,27 +187,23 @@ public final class ComponentCipher {
                 } catch (Exception e) {
                     throw new IOException("component file failed its integrity check (wrong key, or it was altered)");
                 }
-                os.write(pt);
+                if (sink != null) sink.write(pt);
                 md.update(pt);
                 written += pt.length;
                 index++;
             }
-            os.flush();
             if (written != header.plainSize) {
                 throw new IOException("component file is short: expected " + header.plainSize + " bytes, got " + written);
             }
             if (!Util.hex(md.digest()).equals(header.plainSha256)) {
                 throw new IOException("component content does not match its recorded SHA-256");
             }
+            return header;
         } catch (IOException e) {
-            Files.deleteIfExists(tmp);
             throw e;
         } catch (Exception e) {
-            Files.deleteIfExists(tmp);
             throw new IOException("cannot decrypt " + in + ": " + e.getMessage(), e);
         }
-        Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
-        return header;
     }
 
     public static byte[] encryptBytes(byte[] plain, String componentId, InstallKey key) throws IOException {

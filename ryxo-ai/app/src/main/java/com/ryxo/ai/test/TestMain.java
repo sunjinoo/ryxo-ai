@@ -11,6 +11,7 @@ import com.ryxo.ai.crypto.InstallKey;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
 import com.ryxo.ai.install.InstallPlan;
+import com.ryxo.ai.install.Installer;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.GgufReader;
 import com.ryxo.ai.models.ModelCatalog;
@@ -26,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -51,6 +53,7 @@ public final class TestMain {
         testEditions();
         testCrypto();
         testInstallPlan();
+        testInstaller();
         testCatalog();
         testResumeAndChecksum();
         if (network) testRealModelInstall();
@@ -283,6 +286,105 @@ public final class TestMain {
         check("every downloadable step carries a real url and a 64-character sha256", bad == 0, ready + " steps ready");
         check("a step that cannot be downloaded yet is marked, not invented",
                 !inf.complete() && lite.complete() && max.complete(), "infinity complete=" + inf.complete());
+    }
+
+
+    /** The installer fetches, verifies, encrypts, records, and never leaves a half-installed component behind. */
+    private static void testInstaller() throws Exception {
+        byte[] a = new byte[300_000];
+        byte[] b = new byte[200_000];
+        new Random(21).nextBytes(a);
+        new Random(22).nextBytes(b);
+        Path dir = Files.createTempDirectory("ryxo-installer-");
+        AtomicLong requests = new AtomicLong();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        serveBytes(server, "/a.bin", a, requests);
+        serveBytes(server, "/b.bin", b, requests);
+        server.start();
+        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        try {
+            List<InstallPlan.Step> steps = Arrays.asList(
+                    new InstallPlan.Step("test:a", "core", "File A", "engine-model", a.length,
+                            Util.sha256(bytesFile(dir, "src-a", a)), base + "/a.bin", "MIT", "models/test/a.bin", true, ""),
+                    new InstallPlan.Step("test:b", "core", "File B", "engine-model", b.length,
+                            Util.sha256(bytesFile(dir, "src-b", b)), base + "/b.bin", "MIT", "models/test/b.bin", true, ""));
+            InstallPlan plan = InstallPlan.of("test", "linux-x64", steps);
+            Installer installer = new Installer(plan, dir);
+            Installer.Result first = installer.run(null, null, null, null);
+            check("the installer installs every step", first.ok && first.installed.size() == 2, first.summary());
+            check("installed components are encrypted and the plaintext is gone",
+                    Files.isRegularFile(installer.encryptedPath(steps.get(0)))
+                            && !Files.exists(dir.resolve("models/test/a.bin")), "");
+            check("an installed component opens back to the original bytes",
+                    Arrays.equals(Files.readAllBytes(installer.open(steps.get(0))), a), "");
+            check("the install state records what was installed",
+                    Files.isRegularFile(installer.stateFile()) && installer.installedBytes() == a.length + b.length,
+                    installer.installedBytes() + " bytes");
+            long after = requests.get();
+            Installer.Result second = installer.run(null, null, null, null);
+            check("re-running the installer downloads nothing again",
+                    second.ok && second.skipped.size() == 2 && requests.get() == after,
+                    second.summary() + ", " + requests.get() + " requests");
+
+            Installer declined = new Installer(plan, Files.createTempDirectory("ryxo-installer-declined-"));
+            Installer.Result none = declined.run(new LinkedHashSet<String>(Arrays.asList("core")), null, null, null);
+            check("a declined component is not downloaded at all",
+                    none.ok && none.declined.size() == 2 && requests.get() == after, none.summary());
+
+            InstallPlan badPlan = InstallPlan.of("test", "linux-x64", Arrays.asList(
+                    new InstallPlan.Step("test:bad", "core", "Bad file", "engine-model", a.length,
+                            Util.sha256(bytesFile(dir, "src-c", new byte[] {1, 2, 3})), base + "/a.bin", "MIT",
+                            "models/test/bad.bin", true, "")));
+            Installer bad = new Installer(badPlan, Files.createTempDirectory("ryxo-installer-bad-"));
+            Installer.Result badResult = bad.run(null, null, null, null);
+            check("a file that does not match its hash is refused and leaves nothing",
+                    !badResult.ok && badResult.failed.size() == 1
+                            && !Files.exists(bad.dataDir().resolve("models/test/bad.bin"))
+                            && !Files.exists(bad.encryptedPath(badPlan.steps().get(0))), badResult.summary());
+
+            Downloader.Control ctl = new Downloader.Control();
+            ctl.cancel();
+            Installer stopped = new Installer(plan, Files.createTempDirectory("ryxo-installer-cancel-"));
+            Installer.Result cancelled = stopped.run(null, null, ctl, null);
+            check("cancelling stops the install before anything is written",
+                    cancelled.cancelled && cancelled.installed.isEmpty(), cancelled.error);
+
+            Path enc = installer.encryptedPath(steps.get(1));
+            byte[] cipher = Files.readAllBytes(enc);
+            cipher[cipher.length - 5] ^= 0x11;
+            Files.write(enc, cipher);
+            check("verification notices a damaged installed component",
+                    installer.verifyInstalled().contains("test:b"), installer.verifyInstalled().toString());
+        } finally {
+            server.stop(0);
+            Util.deleteTree(dir);
+        }
+    }
+
+    private static Path bytesFile(Path dir, String name, byte[] data) throws Exception {
+        Path p = dir.resolve(name);
+        Files.write(p, data);
+        return p;
+    }
+
+    private static void serveBytes(HttpServer server, String path, byte[] data, AtomicLong requests) {
+        server.createContext(path, ex -> {
+            requests.incrementAndGet();
+            String range = ex.getRequestHeaders().getFirst("Range");
+            int start = 0;
+            if (range != null && range.startsWith("bytes=")) {
+                String v = range.substring(6);
+                int dash = v.indexOf('-');
+                if (dash > 0) start = Integer.parseInt(v.substring(0, dash));
+            }
+            byte[] body = Arrays.copyOfRange(data, Math.min(start, data.length), data.length);
+            ex.getResponseHeaders().add("Content-Type", "application/octet-stream");
+            if (start > 0) ex.sendResponseHeaders(206, body.length);
+            else ex.sendResponseHeaders(200, body.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(body);
+            }
+        });
     }
 
     private static void check(String name, boolean ok, String detail) {
