@@ -55,6 +55,7 @@ public final class Main extends Application {
     private NotificationsPage notificationsPage;
     private Region notificationsNode;
     private Label editionBadge;
+    private boolean installMode;
     private Label statusEdition;
     private Region imagesNode;
     private Region permissionsNode;
@@ -79,6 +80,9 @@ public final class Main extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
+        // "--install" is the installer entry point: the setup wizard opens whatever state the profile is in, so a
+        // second run of the installer is a real re-install and not a silent no-op.
+        installMode = getParameters().getRaw().contains("--install");
         App.boot(getParameters().getRaw().toArray(new String[0]));
         I18n.load(App.settings.getString("language.ui", "ar"));
 
@@ -88,10 +92,11 @@ public final class Main extends Application {
         Theme.apply(scene, isDark(), accent());
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
         settingsNode = settingsPanel.build();
-        stage.setTitle("RYXO AI - " + App.editions.active().name);
+        stage.setTitle(installMode ? I18n.t("shell.installerTitle") : "RYXO AI - " + editionLabel());
         stage.setScene(scene);
         stage.show();
-        boolean firstRun = !App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0;
+        boolean firstRun = installMode
+                || (!App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0);
         if (firstRun) {
             root.setCenter(wizardNode);
         } else {

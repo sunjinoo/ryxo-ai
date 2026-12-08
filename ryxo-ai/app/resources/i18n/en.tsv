@@ -20,6 +20,7 @@ shell.micReady	Microphone: ready
 shell.micUnavailable	Microphone: not available
 shell.starting	Starting
 shell.offline	offline
+shell.installerTitle	RYXO AI setup
 shell.noEdition	No edition chosen yet
 shell.edition	{name} edition
 shell.send	Send
