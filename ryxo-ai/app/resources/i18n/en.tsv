@@ -400,3 +400,25 @@ ai.failed	The model could not start: {message}
 ai.noReason	no reason was given
 ai.notChecked	The assistant has not been started yet in this window.
 command.state	Edition {edition}. {ai} Language {language}. Page {page}.
+nav.code	Coding
+code.title	Coding workspace
+code.sub	Put code here and ask about it. Four languages are highlighted in the viewer that comes next: Java, Python, JavaScript and TypeScript. Any other language opens unhighlighted.
+code.neverRuns	This page never runs code. There is no button here that executes anything, generated or otherwise.
+code.language	Language
+code.editorPrompt	Paste or write code here
+code.questionPrompt	What do you want to build, or what else should I know?
+code.outputPrompt	The answer appears here
+code.explain	Explain
+code.errors	Errors
+code.debug	Debug help
+code.generate	Generate
+code.refactor	Refactor
+code.docs	Documentation
+code.export	Export to a file
+code.locked	Coding help is part of Infinity. This edition does not include it.
+code.ready	Ready. Answers come from {name}, running on this machine.
+code.working	Working. You can stop it at any time.
+code.empty	There is no code in the editor yet.
+code.askWhatToBuild	Say what you want to build first, in the question field.
+code.noOutput	There is nothing to export yet.
+code.exported	Saved to {path}

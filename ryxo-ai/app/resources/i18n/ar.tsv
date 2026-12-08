@@ -400,3 +400,25 @@ ai.failed	الموديل مقدرش يبدأ: {message}
 ai.noReason	مفيش سبب مكتوب
 ai.notChecked	المساعد لسه ما اشتغلش في النافذة دي.
 command.state	النسخة {edition}. {ai} اللغة {language}. الصفحة {page}.
+nav.code	البرمجة
+code.title	مساحة البرمجة
+code.sub	حط الكود هنا واسأل عنه. أربع لغات بس بتتلوّن في العارض اللي جاي: Java وPython وJavaScript وTypeScript. أي لغة تانية بتفتح من غير تلوين.
+code.neverRuns	الصفحة دي مش بتنفّذ كود أبدًا. مفيش زرار هنا بيشغّل أي حاجة، لا كودك ولا كود الموديل.
+code.language	اللغة
+code.editorPrompt	الصق الكود أو اكتبه هنا
+code.questionPrompt	عايز تبني إيه، أو فيه حاجة تانية أعرفها؟
+code.outputPrompt	الإجابة هتظهر هنا
+code.explain	اشرح
+code.errors	الأخطاء
+code.debug	مساعدة في التصحيح
+code.generate	اكتب كود
+code.refactor	تحسين الكود
+code.docs	توثيق
+code.export	صدّر لملف
+code.locked	مساعدة البرمجة جزء من Infinity، والنسخة دي مش فيها.
+code.ready	جاهز. الإجابات جاية من {name}، شغال على الجهاز ده.
+code.working	بيشتغل. تقدر توقفه في أي وقت.
+code.empty	مفيش كود في المحرر لسه.
+code.askWhatToBuild	قول عايز تبني إيه الأول، في خانة السؤال.
+code.noOutput	مفيش حاجة تصدّرها لسه.
+code.exported	اتحفظ في {path}

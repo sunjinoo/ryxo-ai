@@ -55,6 +55,8 @@ public final class Main extends Application {
     private NotificationsPage notificationsPage;
     private Region notificationsNode;
     private Label editionBadge;
+    private CodingPage codingPage;
+    private Region codingNode;
     private boolean installMode;
     private Label statusEdition;
     private Region imagesNode;
@@ -143,6 +145,8 @@ public final class Main extends Application {
         documentsNode = documentsPage.build();
         knowledgePage = new KnowledgePage();
         knowledgeNode = knowledgePage.build();
+        codingPage = new CodingPage();
+        codingNode = codingPage.build();
         workflowsPage = new WorkflowsPage();
         workflowsNode = workflowsPage.build();
         extensionsPage = new ExtensionsPage();
@@ -265,6 +269,10 @@ public final class Main extends Application {
         navDocs.getStyleClass().add("nav");
         navDocs.setMaxWidth(Double.MAX_VALUE);
         navDocs.setOnAction(e -> show("documents"));
+        Button navCode = new Button(I18n.t("nav.code"));
+        navCode.getStyleClass().add("nav");
+        navCode.setMaxWidth(Double.MAX_VALUE);
+        navCode.setOnAction(e -> show("code"));
         Button navKb = new Button(I18n.t("nav.knowledge"));
         navKb.getStyleClass().add("nav");
         navKb.setMaxWidth(Double.MAX_VALUE);
@@ -300,7 +308,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navImages, navPerms, navNotes, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navCode, navFlows, navExt, navImages, navPerms, navNotes, navModels, fresh, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
         // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
@@ -497,12 +505,13 @@ public final class Main extends Application {
         boolean setup = "setup".equals(page);
         boolean docs = "documents".equals(page);
         boolean kb = "knowledge".equals(page);
+        boolean code = "code".equals(page);
         boolean flows = "workflows".equals(page);
         boolean ext = "extensions".equals(page);
         boolean imgs = "images".equals(page);
         boolean perms = "permissions".equals(page);
         boolean notes = "notifications".equals(page);
-        root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : flows ? workflowsNode
+        root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
                 : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
                 : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
         if (imgs && imagesPage != null) imagesPage.refresh();
@@ -510,6 +519,7 @@ public final class Main extends Application {
         if (notes && notificationsPage != null) notificationsPage.refresh();
         if (docs && documentsPage != null) documentsPage.refresh();
         if (kb && knowledgePage != null) knowledgePage.refresh();
+        if (code && codingPage != null) codingPage.refresh();
         if (flows && workflowsPage != null) workflowsPage.refresh();
         if (ext && extensionsPage != null) extensionsPage.refresh();
         if (setup && setupPage != null) setupPage.refresh();
@@ -550,7 +560,7 @@ public final class Main extends Application {
     /** One message: its words, every code block with its own copy control, and a copy control for all of it. */
     /** The pages the window really has: a command can only open one of these. */
     private static final java.util.List<String> PAGE_IDS = java.util.Arrays.asList("chat", "voice", "memory",
-            "setup", "documents", "knowledge", "workflows", "extensions", "images", "permissions",
+            "setup", "documents", "knowledge", "code", "workflows", "extensions", "images", "permissions",
             "notifications", "models");
 
     private com.ryxo.ai.tools.CommandRunner commands;
