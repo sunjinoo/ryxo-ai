@@ -441,3 +441,19 @@ code.stop	Stop
 voice.notInEdition	The voice is not part of this edition.
 command.noVoiceInEdition	This edition does not carry the voice, so nothing was spoken.
 shell.promptNoVoice	Write to Lisa
+conv.viewArchived	Archived ({count})
+conv.viewActive	Back to conversations
+conv.rename	Rename...
+conv.renameTitle	Rename conversation
+conv.nameLabel	Name
+conv.pin	Pin to the top
+conv.unpin	Unpin
+conv.folder	File in a folder...
+conv.folderTitle	Folder
+conv.folderLabel	Folder name (leave empty for none)
+conv.archive	Archive
+conv.unarchive	Unarchive
+conv.delete	Delete...
+conv.deleteTitle	Delete conversation
+conv.deleteConfirm	Delete "{title}"? Its messages are removed from this machine and this cannot be undone.
+conv.folderTag	[{name}]

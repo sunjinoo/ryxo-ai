@@ -17,6 +17,8 @@ public final class Conversation {
     public boolean pinned;
     public boolean archived;
     public String folder = "";
+    /** True once the owner named this conversation, so the automatic namer never overwrites a deliberate title. */
+    public boolean renamed;
     public String modelId = "";
     public final List<Message> messages = new ArrayList<Message>();
     public Map<String, Object> summary;
@@ -70,6 +72,7 @@ public final class Conversation {
         m.put("pinned", pinned);
         m.put("archived", archived);
         m.put("folder", folder);
+        m.put("renamed", renamed);
         m.put("modelId", modelId);
         m.put("ended", ended);
         m.put("memoriesWritten", memoriesWritten);
@@ -88,6 +91,7 @@ public final class Conversation {
         c.pinned = Json.bool(m.get("pinned"), false);
         c.archived = Json.bool(m.get("archived"), false);
         c.folder = Json.str(m.get("folder"), "");
+        c.renamed = Json.bool(m.get("renamed"), false);
         c.modelId = Json.str(m.get("modelId"), "");
         c.ended = Json.bool(m.get("ended"), false);
         c.memoriesWritten = Json.i(m.get("memoriesWritten"), 0);

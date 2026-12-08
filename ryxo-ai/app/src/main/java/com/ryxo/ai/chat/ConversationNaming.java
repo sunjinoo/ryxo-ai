@@ -54,6 +54,7 @@ public final class ConversationNaming {
 
     /** True when the stored title is a raw truncation of the first message rather than a name. */
     public static boolean needsRenaming(Conversation c) {
+        if (c.renamed) return false;
         if (c.title == null || c.title.trim().isEmpty()) return true;
         if (c.title.length() > 42 || c.title.endsWith("...")) return true;
         String lower = c.title.toLowerCase();

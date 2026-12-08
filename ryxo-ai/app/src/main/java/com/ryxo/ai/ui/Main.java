@@ -632,8 +632,115 @@ public final class Main extends Application {
                 App.conversations.save(c);
             }
         }
-        conversationList.getItems().setAll(all);
+        conversationList.getItems().setAll(showingArchived ? archived() : all);
         if (current != null) conversationList.getSelectionModel().select(current);
+        if (archiveToggle != null) {
+            int n = archived().size();
+            // The way back to the archive is offered only when there is something in it, so the sidebar carries no
+            // button that opens an empty list.
+            archiveToggle.setText(showingArchived ? I18n.t("conv.viewActive") : I18n.t("conv.viewArchived", "count", n));
+            archiveToggle.setVisible(showingArchived || n > 0);
+            archiveToggle.setManaged(showingArchived || n > 0);
+        }
+    }
+
+    /** Conversations the owner archived. They are hidden from the list and never deleted. */
+    private List<Conversation> archived() {
+        List<Conversation> out = new ArrayList<Conversation>();
+        for (Conversation c : App.conversations.list(true)) if (c.archived) out.add(c);
+        return out;
+    }
+
+    /** A row's name, with the folder it is filed in, and a mark when it is pinned to the top. */
+    private String rowTitle(Conversation c) {
+        String t = c.displayTitle();
+        if (c.folder != null && !c.folder.trim().isEmpty()) t = t + "  " + I18n.t("conv.folderTag", "name", c.folder.trim());
+        if (c.pinned) t = "\u2022 " + t;
+        return t;
+    }
+
+    /** Everything the owner can do to one conversation, on that conversation's row. */
+    private List<MenuItem> rowMenu(Conversation c) {
+        List<MenuItem> items = new ArrayList<MenuItem>();
+        MenuItem rename = new MenuItem(I18n.t("conv.rename"));
+        rename.setOnAction(e -> renameConversation(c));
+        MenuItem pin = new MenuItem(I18n.t(c.pinned ? "conv.unpin" : "conv.pin"));
+        pin.setOnAction(e -> { c.pinned = !c.pinned; App.conversations.save(c); refreshList(); });
+        MenuItem folder = new MenuItem(I18n.t("conv.folder"));
+        folder.setOnAction(e -> fileConversation(c));
+        MenuItem archive = new MenuItem(I18n.t(c.archived ? "conv.unarchive" : "conv.archive"));
+        archive.setOnAction(e -> {
+            c.archived = !c.archived;
+            App.conversations.save(c);
+            refreshList();
+            if (c.archived && !showingArchived && c == current) openFirstOrNew();
+        });
+        MenuItem delete = new MenuItem(I18n.t("conv.delete"));
+        delete.setOnAction(e -> deleteConversation(c));
+        items.add(rename);
+        items.add(pin);
+        items.add(folder);
+        items.add(archive);
+        items.add(new SeparatorMenuItem());
+        items.add(delete);
+        return items;
+    }
+
+    private void renameConversation(Conversation c) {
+        TextInputDialog d = new TextInputDialog(c.title == null ? "" : c.title);
+        d.setTitle(I18n.t("conv.renameTitle"));
+        d.setHeaderText(null);
+        d.setContentText(I18n.t("conv.nameLabel"));
+        d.initOwner(stage);
+        d.showAndWait().ifPresent(v -> {
+            String t = v.trim();
+            if (t.isEmpty()) return;
+            c.title = t;
+            c.renamed = true;
+            App.conversations.save(c);
+            refreshList();
+        });
+    }
+
+    private void fileConversation(Conversation c) {
+        TextInputDialog d = new TextInputDialog(c.folder == null ? "" : c.folder);
+        d.setTitle(I18n.t("conv.folderTitle"));
+        d.setHeaderText(null);
+        d.setContentText(I18n.t("conv.folderLabel"));
+        d.initOwner(stage);
+        d.showAndWait().ifPresent(v -> {
+            c.folder = v.trim();
+            App.conversations.save(c);
+            refreshList();
+        });
+    }
+
+    private void deleteConversation(Conversation c) {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        a.setTitle(I18n.t("conv.deleteTitle"));
+        a.setHeaderText(null);
+        a.setContentText(I18n.t("conv.deleteConfirm", "title", c.displayTitle()));
+        ButtonType yes = new ButtonType(I18n.t("conv.delete"), ButtonBar.ButtonData.OK_DONE);
+        a.getButtonTypes().setAll(yes, ButtonType.CANCEL);
+        a.initOwner(stage);
+        if (a.showAndWait().orElse(ButtonType.CANCEL) != yes) return;
+        App.conversations.delete(c.id);
+        if (c == current) {
+            current = null;
+            openFirstOrNew();
+        }
+        refreshList();
+    }
+
+    private void openFirstOrNew() {
+        List<Conversation> left = App.conversations.list(false);
+        if (left.isEmpty()) {
+            open(App.chat.newConversation());
+            refreshList();
+        } else {
+            open(left.get(0));
+            conversationList.getSelectionModel().select(left.get(0));
+        }
     }
 
     private void open(Conversation c) {

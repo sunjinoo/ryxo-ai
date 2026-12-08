@@ -441,3 +441,19 @@ code.stop	وقف
 voice.notInEdition	الصوت ليس جزءًا من هذه النسخة.
 command.noVoiceInEdition	هذه النسخة لا تحتوي على الصوت، لذلك لم يُنطق شيء.
 shell.promptNoVoice	اكتب إلى ليزا
+conv.viewArchived	المؤرشفة ({count})
+conv.viewActive	العودة إلى المحادثات
+conv.rename	إعادة تسمية...
+conv.renameTitle	إعادة تسمية المحادثة
+conv.nameLabel	الاسم
+conv.pin	تثبيت في الأعلى
+conv.unpin	إلغاء التثبيت
+conv.folder	حفظ في مجلد...
+conv.folderTitle	المجلد
+conv.folderLabel	اسم المجلد (اتركه فارغا لعدم وجود مجلد)
+conv.archive	أرشفة
+conv.unarchive	إلغاء الأرشفة
+conv.delete	حذف...
+conv.deleteTitle	حذف المحادثة
+conv.deleteConfirm	حذف "{title}"؟ ستمسح رسائلها من هذا الجهاز ولا يمكن التراجع.
+conv.folderTag	[{name}]

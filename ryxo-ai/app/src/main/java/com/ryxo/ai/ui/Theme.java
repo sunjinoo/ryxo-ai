@@ -105,6 +105,7 @@ public final class Theme {
                 + ".scroll-bar .increment-button,.scroll-bar .decrement-button{-fx-opacity:0;}"
                 + ".scroll-bar .increment-arrow,.scroll-bar .decrement-arrow{-fx-opacity:0;}"
                 + ".list-cell{-fx-padding:6 8 6 8;-fx-background-radius:8;}"
+                + ".convmenu{-fx-background-color:transparent;-fx-text-fill:" + dim + ";-fx-padding:0 4 0 4;-fx-font-size:15px;}"
                 + ".chip{-fx-background-color:" + card + ";-fx-text-fill:" + dim + ";-fx-background-radius:20;"
                 + "-fx-padding:3 10 3 10;}";
     }
