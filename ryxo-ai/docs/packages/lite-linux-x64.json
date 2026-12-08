@@ -1,0 +1,27 @@
+{
+  "product": "RYXO AI",
+  "edition": "lite",
+  "version": "1.0.0",
+  "platform": "linux-x64",
+  "file": "ryxo-ai-lite-linux-x64.tar.gz",
+  "bytes": 41563286,
+  "sha256": "77a388b48365b7e796089ad6354e9e4f2825efb33e71b47185fc781c37f9b1d6",
+  "built_from_commit": "52c07117e421bb9ebe8f8fba3841a8c67ece359b",
+  "built_at": "2026-12-08T20:10:23+02:00",
+  "unpacked_bytes": 105175872,
+  "verified": "extracted to an empty directory and started with its own bundled runtime; the first-run wizard appeared (s170-package-run.png)",
+  "published": false,
+  "published_reason": "no publishing credentials available to the build sandbox: the surge CLI is not installed, no saved session or token is present, and the stored surge credential is a browser fill that cannot be read out",
+  "contains": [
+    "application jar",
+    "JavaFX and PDFBox jars",
+    "bundled Java runtime",
+    "editions and language tables"
+  ],
+  "does_not_contain": [
+    "any model weights",
+    "the Egyptian voice runtime and weights",
+    "any image model"
+  ],
+  "notes": "The model and the voice components are acquired by the installer at setup; this package is the application only."
+}
