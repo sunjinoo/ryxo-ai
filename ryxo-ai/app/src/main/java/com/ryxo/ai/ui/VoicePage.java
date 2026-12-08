@@ -25,8 +25,9 @@ public final class VoicePage {
     /** One fact per line: an Arabic label and its value, each in its own direction, never glued with separators. */
     private static Region pair(String label, String value) {
         HBox row = new HBox(8, fact(label), fact(value));
+        row.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         row.setAlignment(Pos.CENTER_RIGHT);
-        row.setMaxWidth(Region.USE_PREF_SIZE);
+        row.setMaxWidth(Double.MAX_VALUE);
         return row;
     }
 
@@ -36,12 +37,12 @@ public final class VoicePage {
         l.getStyleClass().add("dim");
         l.setWrapText(false);
         l.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
-        Bidi.apply(l, text);
         return l;
     }
 
     public Region build() {
-        list.setPadding(new Insets(16));
+        // A page margin at the bottom, so the last card's own edge is not flush with the window edge.
+        list.setPadding(new Insets(16, 16, 36, 16));
         ScrollPane scroll = new ScrollPane(list);
         scroll.setFitToWidth(true);
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
@@ -99,18 +100,18 @@ public final class VoicePage {
         voices.getChildren().addAll(pick, voicesNote);
 
         VBox speech = card(I18n.t("voice.speech"));
-        speech.setAlignment(Pos.TOP_RIGHT);
+        speech.setAlignment(Pos.TOP_LEFT);
         var models = App.voice.speechModels();
         Label speechState = fact(models.installed() ? I18n.t("voice.stateInstalled") : I18n.t("voice.stateMissing"));
         HBox stateRow = new HBox(8, fact(I18n.t("voice.stateWord")), speechState);
+        stateRow.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         stateRow.setAlignment(Pos.CENTER_RIGHT);
-        stateRow.setMaxWidth(Region.USE_PREF_SIZE);
+        stateRow.setMaxWidth(Double.MAX_VALUE);
         Region problems = Paragraph.of(String.join("\n", models.verify()), "dim");
         Region filesRow = pair(I18n.t("voice.filesWord"), Util.humanBytes(models.manifest().totalBytes()));
-        Region totalRow = pair(I18n.t("voice.totalWord"), Util.humanBytes(models.manifest().totalBytes()
-                + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES));
         Region licenceRow = pair(I18n.t("voice.licenceWord"), models.manifest().license);
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
+        install.setMaxWidth(Region.USE_PREF_SIZE);
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 models.download((f, done, total, speed) -> Platform.runLater(() ->
@@ -125,7 +126,7 @@ public final class VoicePage {
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
         Region review = Paragraph.of(I18n.t("voice.engineReview"), "dim");
-        speech.getChildren().addAll(review, stateRow, problems, filesRow, totalRow, licenceRow, install, speechLimit);
+        speech.getChildren().addAll(review, stateRow, problems, filesRow, licenceRow, install, speechLimit);
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");
@@ -160,6 +161,8 @@ public final class VoicePage {
     private VBox card(String heading) {
         VBox box = new VBox(6);
         box.getStyleClass().add("card");
+        box.setFillWidth(true);
+        box.setMinHeight(Region.USE_PREF_SIZE);
         Label h = new Label(heading);
         h.getStyleClass().add("label");
         box.getChildren().add(h);

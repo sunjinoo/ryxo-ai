@@ -24,6 +24,8 @@ public final class Paragraph {
             Label one = new Label(t);
             one.setWrapText(true);
             one.getStyleClass().add(styleClass);
+            one.setTextAlignment(TextAlignment.RIGHT);
+            one.setMaxWidth(Double.MAX_VALUE);
             return one;
         }
         VBox box = new VBox(3);
@@ -32,7 +34,7 @@ public final class Paragraph {
             l.setWrapText(false);
             l.getStyleClass().add(styleClass);
             l.setTextAlignment(TextAlignment.RIGHT);
-            Bidi.apply(l, line);
+            l.setMaxWidth(Double.MAX_VALUE);
             box.getChildren().add(l);
         }
         return box;
