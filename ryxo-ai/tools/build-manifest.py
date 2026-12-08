@@ -192,6 +192,35 @@ def build():
             editions=["max", "infinity"], url=c["url"], kind="model", optional=True,
         ))
 
+    # The Egyptian Arabic speech model: one record per weight file, each attributed to the repository publishing it.
+    tts = json.loads((RES / "tts.json").read_text(encoding="utf-8"))
+    voice_requires = ["ai.voice." + p["name"].replace(".tar.gz", "") for p in voice_parts]
+    tts_unmeasured = []
+    for c in tts["components"]:
+        if c["bytes"] <= 0 or len(c.get("sha256") or "") != 64:
+            tts_unmeasured.append(c["name"])
+            continue
+        stem = pathlib.Path(c["name"]).stem
+        out.append(record(
+            id="ai.voice.model." + stem,
+            name="Speech model: " + c["name"],
+            description=("Part of the Egyptian Arabic speech model (%s, %s). Runs locally in the bundled Python; "
+                         "no account, no cloud call." % (tts["name"], tts["license"])),
+            licence=tts["license"],
+            licence_note=("Published by %s under %s, which allows commercial use with attribution. Read from the "
+                          "publisher's own model card on %s." % (c["repo"], tts["license"], tts["verified_on"])),
+            attribution="%s, %s. Model card: %s" % (c["repo"], tts["license"], tts["source_url"]),
+            packed_bytes=c["bytes"],
+            unpacked_bytes=c["bytes"],
+            sha256=c["sha256"],
+            editions=["max", "infinity"],
+            url="https://huggingface.co/%s/resolve/%s/%s" % (c["repo"], c["revision"], c["remote_name"]),
+            kind="model",
+            platform="linux",
+            optional=not c["required"],
+            requires=voice_requires,
+        ))
+
     doc = {
         "schema": "ryxo.components/1",
         "product": "ai",
@@ -200,7 +229,9 @@ def build():
         "source_commit": commit(),
         "note": ("Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root "
                  "measurement; models and runtimes carry the size and sha256 published by their own API and re-checked "
-                 "by the application after every download. Nothing here is published or activated by this file."),
+                 "by the application after every download. Nothing here is published or activated by this file. "
+                 + ("The speech model file %s carries no size or hash from its publisher, so it has no record here "
+                    "and is fetched by name only." % ", ".join(tts_unmeasured) if tts_unmeasured else "")),
         "components": out,
     }
     return doc

@@ -36,36 +36,36 @@ public final class TtsModelManifest {
         this.openQuestions = openQuestions;
     }
 
+    /** Reads the model from app/resources/tts.json, so the manifest, the installer and the site share one record. */
     public static TtsModelManifest namaa() {
-        final String namaa = "NAMAA-Space/NAMAA-Egyptian-TTS";
-        final String namaaRev = "bee585b6bc3a3180e257f57d5fd84fa14c31db83";
-        final String base = "ResembleAI/chatterbox";
-        final String baseRev = "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18";
-        List<TtsComponent> files = new ArrayList<TtsComponent>();
-        files.add(new TtsComponent("t3_mtl23ls_v2.safetensors", "t3_mtl23ls_v2.safetensors", namaa, namaaRev,
-                2143989752L, "091507e8c2b2918061879f5477f5b43b15d13a7569ac38edc32def959fedc567", true));
-        files.add(new TtsComponent("s3gen.pt", "s3gen.pt", base, baseRev,
-                1057165844L, "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3", true));
-        files.add(new TtsComponent("ve.pt", "ve.pt", base, baseRev,
-                5698626L, "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1", true));
-        files.add(new TtsComponent("conds.pt", "conds.pt", base, baseRev,
-                107374L, "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e", true));
-        files.add(new TtsComponent("grapheme_mtl_merged_expanded_v1.json",
-                "grapheme_mtl_merged_expanded_v1.json", base, baseRev, 69989L,
-                "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf", true));
-        files.add(new TtsComponent("tokenizer.json", "tokenizer.json", base, baseRev, 0L, "", false));
-        List<String> open = new ArrayList<String>();
-        open.add("The Chatterbox multilingual pipeline needs Python with the chatterbox package. RYXO AI bundles a "
-                + "pinned portable Python with the exact wheels: 1,977,803,746 bytes once unpacked, shipped as a "
-                + "544,914,003-byte archive, so nothing is fetched at runtime and nothing is resolved from the user's "
-                + "own Python.");
-        open.add("The Egyptian checkpoint is published under the MIT licence, which allows commercial use with "
-                + "attribution. The repository names no training data, so where the weights came from cannot be "
-                + "verified beyond that label.");
-        open.add("The voice is the model's own default speaker. No cloned or celebrity voice is used anywhere.");
-        return new TtsModelManifest("namaa-egyptian-tts", "NAMAA Egyptian Arabic speech", namaaRev,
-                "https://huggingface.co/" + namaa, "NAMAA-Space/NAMAA-Egyptian-TTS, a fine-tune of ResembleAI/chatterbox (MIT)", "MIT", true,
-                "Python worker holding the model, called once per passage", files, open);
+        try (java.io.InputStream in = TtsModelManifest.class.getResourceAsStream("/tts.json")) {
+            if (in == null) throw new IllegalStateException("tts.json missing from resources");
+            java.util.Map<String, Object> root = com.ryxo.ai.core.Json.parseObject(
+                    new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            List<TtsComponent> files = new ArrayList<TtsComponent>();
+            for (Object o : com.ryxo.ai.core.Json.arr(root.get("components"))) {
+                java.util.Map<String, Object> c = com.ryxo.ai.core.Json.obj(o);
+                files.add(new TtsComponent(com.ryxo.ai.core.Json.str(c.get("name"), ""),
+                        com.ryxo.ai.core.Json.str(c.get("remote_name"), ""),
+                        com.ryxo.ai.core.Json.str(c.get("repo"), ""),
+                        com.ryxo.ai.core.Json.str(c.get("revision"), ""),
+                        com.ryxo.ai.core.Json.lng(c.get("bytes"), 0),
+                        com.ryxo.ai.core.Json.str(c.get("sha256"), ""),
+                        Boolean.TRUE.equals(c.get("required"))));
+            }
+            List<String> open = new ArrayList<String>();
+            for (Object o : com.ryxo.ai.core.Json.arr(root.get("open_questions"))) open.add(String.valueOf(o));
+            return new TtsModelManifest(com.ryxo.ai.core.Json.str(root.get("id"), "namaa-egyptian-tts"),
+                    com.ryxo.ai.core.Json.str(root.get("name"), "NAMAA Egyptian Arabic speech"),
+                    com.ryxo.ai.core.Json.str(root.get("revision"), ""),
+                    com.ryxo.ai.core.Json.str(root.get("source_url"), ""),
+                    com.ryxo.ai.core.Json.str(root.get("base_model"), ""),
+                    com.ryxo.ai.core.Json.str(root.get("license"), "MIT"),
+                    Boolean.TRUE.equals(root.get("commercial_use")),
+                    com.ryxo.ai.core.Json.str(root.get("runtime"), ""), files, open);
+        } catch (Exception e) {
+            throw new IllegalStateException("cannot read tts.json: " + e.getMessage(), e);
+        }
     }
 
     public long totalBytes() {

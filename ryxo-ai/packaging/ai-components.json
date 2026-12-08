@@ -2,9 +2,9 @@
   "schema": "ryxo.components/1",
   "product": "ai",
   "version": "1.0.0",
-  "generated": "2026-12-09T00:37:37+02:00",
-  "source_commit": "a163a49ac0db36e952748128050ef2b5ce579213",
-  "note": "Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root measurement; models and runtimes carry the size and sha256 published by their own API and re-checked by the application after every download. Nothing here is published or activated by this file.",
+  "generated": "2026-12-09T00:39:59+02:00",
+  "source_commit": "089b85d6b4aebeb916dee2f117d682794ae842b5",
+  "note": "Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root measurement; models and runtimes carry the size and sha256 published by their own API and re-checked by the application after every download. Nothing here is published or activated by this file. The speech model file tokenizer.json carries no size or hash from its publisher, so it has no record here and is fetched by name only.",
   "components": [
     {
       "id": "ai.installer.lite",
@@ -509,6 +509,126 @@
       "optional": true,
       "licence_note": "CreativeML Open RAIL-M carries use restrictions that travel with the model; the licence text is fetched with the file and must be shown with it.",
       "attribution": "sd15-gguf-q4, CreativeML Open RAIL-M."
+    },
+    {
+      "id": "ai.voice.model.t3_mtl23ls_v2",
+      "name": "Speech model: t3_mtl23ls_v2.safetensors",
+      "description": "Part of the Egyptian Arabic speech model (NAMAA Egyptian Arabic speech, MIT). Runs locally in the bundled Python; no account, no cloud call.",
+      "licence": "MIT",
+      "packed_bytes": 2143989752,
+      "unpacked_bytes": 2143989752,
+      "sha256": "091507e8c2b2918061879f5477f5b43b15d13a7569ac38edc32def959fedc567",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS/resolve/bee585b6bc3a3180e257f57d5fd84fa14c31db83/t3_mtl23ls_v2.safetensors",
+      "available": true,
+      "kind": "model",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by NAMAA-Space/NAMAA-Egyptian-TTS under MIT, which allows commercial use with attribution. Read from the publisher's own model card on 2026-12-08.",
+      "attribution": "NAMAA-Space/NAMAA-Egyptian-TTS, MIT. Model card: https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+      "requires": [
+        "ai.voice.voice-python-linux-x64",
+        "ai.voice.voice-torch-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.voice.model.s3gen",
+      "name": "Speech model: s3gen.pt",
+      "description": "Part of the Egyptian Arabic speech model (NAMAA Egyptian Arabic speech, MIT). Runs locally in the bundled Python; no account, no cloud call.",
+      "licence": "MIT",
+      "packed_bytes": 1057165844,
+      "unpacked_bytes": 1057165844,
+      "sha256": "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ResembleAI/chatterbox/resolve/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18/s3gen.pt",
+      "available": true,
+      "kind": "model",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by ResembleAI/chatterbox under MIT, which allows commercial use with attribution. Read from the publisher's own model card on 2026-12-08.",
+      "attribution": "ResembleAI/chatterbox, MIT. Model card: https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+      "requires": [
+        "ai.voice.voice-python-linux-x64",
+        "ai.voice.voice-torch-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.voice.model.ve",
+      "name": "Speech model: ve.pt",
+      "description": "Part of the Egyptian Arabic speech model (NAMAA Egyptian Arabic speech, MIT). Runs locally in the bundled Python; no account, no cloud call.",
+      "licence": "MIT",
+      "packed_bytes": 5698626,
+      "unpacked_bytes": 5698626,
+      "sha256": "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ResembleAI/chatterbox/resolve/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18/ve.pt",
+      "available": true,
+      "kind": "model",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by ResembleAI/chatterbox under MIT, which allows commercial use with attribution. Read from the publisher's own model card on 2026-12-08.",
+      "attribution": "ResembleAI/chatterbox, MIT. Model card: https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+      "requires": [
+        "ai.voice.voice-python-linux-x64",
+        "ai.voice.voice-torch-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.voice.model.conds",
+      "name": "Speech model: conds.pt",
+      "description": "Part of the Egyptian Arabic speech model (NAMAA Egyptian Arabic speech, MIT). Runs locally in the bundled Python; no account, no cloud call.",
+      "licence": "MIT",
+      "packed_bytes": 107374,
+      "unpacked_bytes": 107374,
+      "sha256": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ResembleAI/chatterbox/resolve/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18/conds.pt",
+      "available": true,
+      "kind": "model",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by ResembleAI/chatterbox under MIT, which allows commercial use with attribution. Read from the publisher's own model card on 2026-12-08.",
+      "attribution": "ResembleAI/chatterbox, MIT. Model card: https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+      "requires": [
+        "ai.voice.voice-python-linux-x64",
+        "ai.voice.voice-torch-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.voice.model.grapheme_mtl_merged_expanded_v1",
+      "name": "Speech model: grapheme_mtl_merged_expanded_v1.json",
+      "description": "Part of the Egyptian Arabic speech model (NAMAA Egyptian Arabic speech, MIT). Runs locally in the bundled Python; no account, no cloud call.",
+      "licence": "MIT",
+      "packed_bytes": 69989,
+      "unpacked_bytes": 69989,
+      "sha256": "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ResembleAI/chatterbox/resolve/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18/grapheme_mtl_merged_expanded_v1.json",
+      "available": true,
+      "kind": "model",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by ResembleAI/chatterbox under MIT, which allows commercial use with attribution. Read from the publisher's own model card on 2026-12-08.",
+      "attribution": "ResembleAI/chatterbox, MIT. Model card: https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+      "requires": [
+        "ai.voice.voice-python-linux-x64",
+        "ai.voice.voice-torch-linux-x64"
+      ]
     }
   ]
 }
