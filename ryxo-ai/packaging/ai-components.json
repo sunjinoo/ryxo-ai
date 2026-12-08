@@ -1,0 +1,514 @@
+{
+  "schema": "ryxo.components/1",
+  "product": "ai",
+  "version": "1.0.0",
+  "generated": "2026-12-09T00:37:37+02:00",
+  "source_commit": "a163a49ac0db36e952748128050ef2b5ce579213",
+  "note": "Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root measurement; models and runtimes carry the size and sha256 published by their own API and re-checked by the application after every download. Nothing here is published or activated by this file.",
+  "components": [
+    {
+      "id": "ai.installer.lite",
+      "name": "RYXO AI Lite (Linux x64)",
+      "description": "The application package for the Lite edition, including the Java application itself.",
+      "licence": "LicenseRef-Proprietary",
+      "packed_bytes": 41510341,
+      "unpacked_bytes": 41510341,
+      "sha256": "0b6cd27930e0125a0b3579ee457c1864cb405cb388b3ce988939e52eda32203b",
+      "editions": [
+        "lite"
+      ],
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-lite-linux-x64.tar.gz",
+      "available": true,
+      "kind": "installer",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "The owner's own application. No redistribution terms are published and nothing is released until the owner approves, so no licence is asserted for these files.",
+      "availability_note": "Measured from the bytes served on 2026-12-08. The packages must be rebuilt from the current source before release; these numbers describe the files that are up now."
+    },
+    {
+      "id": "ai.installer.max",
+      "name": "RYXO AI Max (Linux x64)",
+      "description": "The application package for the Max edition, including the Java application itself.",
+      "licence": "LicenseRef-Proprietary",
+      "packed_bytes": 41538968,
+      "unpacked_bytes": 41538968,
+      "sha256": "a936488990cd7cc2dfb2d8639d6343786d246e15ba1ced7178320faf493509b6",
+      "editions": [
+        "max"
+      ],
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-max-linux-x64.tar.gz",
+      "available": true,
+      "kind": "installer",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "The owner's own application. No redistribution terms are published and nothing is released until the owner approves, so no licence is asserted for these files.",
+      "availability_note": "Measured from the bytes served on 2026-12-08. The packages must be rebuilt from the current source before release; these numbers describe the files that are up now."
+    },
+    {
+      "id": "ai.installer.infinity",
+      "name": "RYXO AI Infinity (Linux x64)",
+      "description": "The application package for the Infinity edition, including the Java application itself.",
+      "licence": "LicenseRef-Proprietary",
+      "packed_bytes": 41574065,
+      "unpacked_bytes": 41574065,
+      "sha256": "107754d35213e8499c379e977bc9607069954f9289651b50857dc62a3f19bc00",
+      "editions": [
+        "infinity"
+      ],
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-infinity-linux-x64.tar.gz",
+      "available": true,
+      "kind": "installer",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "The owner's own application. No redistribution terms are published and nothing is released until the owner approves, so no licence is asserted for these files.",
+      "availability_note": "Measured from the bytes served on 2026-12-08. The packages must be rebuilt from the current source before release; these numbers describe the files that are up now."
+    },
+    {
+      "id": "ai.voice.voice-python-linux-x64",
+      "name": "Voice runtime: python",
+      "description": "Part of the local Python runtime that runs the Egyptian Arabic speech model. No account, no cloud call, nothing leaves the machine.",
+      "licence": "NOASSERTION",
+      "packed_bytes": 102271438,
+      "unpacked_bytes": 338791141,
+      "sha256": "350ca49cc3aa1cd39380caa5728bf1c40bc7f10385de0e11ffd9a467cc67d7ac",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://ryxo-ai-voice.surge.sh/voice-python-linux-x64.tar.gz",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Bundled components: Python 3.11 (PSF-2.0), NumPy 2.4.6 (BSD-3-Clause), PyTorch 2.4.1+cpu and torchaudio 2.4.1+cpu (BSD-3-Clause). Redistribution of these builds is allowed by their licences; the speech model weights themselves are a separate component and are not in these archives.",
+      "attribution": "Python Software Foundation, NumPy, PyTorch and torchaudio; each project's licence text ships inside the archive."
+    },
+    {
+      "id": "ai.voice.voice-torch-linux-x64",
+      "name": "Voice runtime: torch",
+      "description": "Part of the local Python runtime that runs the Egyptian Arabic speech model. No account, no cloud call, nothing leaves the machine.",
+      "licence": "NOASSERTION",
+      "packed_bytes": 204604961,
+      "unpacked_bytes": 760832278,
+      "sha256": "cf3504eba2d965711d510f56f01cbf94360cd24dd0e74df45d24acfbf4e7fff7",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://ryxo-ai-voice.surge.sh/voice-torch-linux-x64.tar.gz",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Bundled components: Python 3.11 (PSF-2.0), NumPy 2.4.6 (BSD-3-Clause), PyTorch 2.4.1+cpu and torchaudio 2.4.1+cpu (BSD-3-Clause). Redistribution of these builds is allowed by their licences; the speech model weights themselves are a separate component and are not in these archives.",
+      "attribution": "Python Software Foundation, NumPy, PyTorch and torchaudio; each project's licence text ships inside the archive.",
+      "requires": [
+        "ai.voice.voice-python-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.model.compact-qwen2.5-0.5b-instruct-q5-k-m.qwen2.5-0.5b-instruct-q5_k_m",
+      "name": "Qwen2.5-0.5B-Instruct Q5_K_M",
+      "description": "Local chat model, Q5_K_M quantisation, 32768 tokens of context. Recommended for the Lite edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 522186592,
+      "unpacked_bytes": 522186592,
+      "sha256": "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q5_k_m.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-0.5B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/raw/9217f5db79a29953eb74d5343926648285ec7e67/LICENSE"
+    },
+    {
+      "id": "ai.model.phi-3.5-mini-instruct-q4_k_m.Phi-3.5-mini-instruct-Q4_K_M",
+      "name": "Phi-3.5-mini-instruct Q4_K_M",
+      "description": "Local chat model, Q4_K_M quantisation, 131072 tokens of context. Recommended for the library edition.",
+      "licence": "MIT",
+      "packed_bytes": 2393232672,
+      "unpacked_bytes": 2393232672,
+      "sha256": "e4165e3a71af97f1b4820da61079826d8752a2088e313af0c7d346796c38eff5",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF/resolve/6d70da17e749a471ccb62ade694486011a75cda3/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at bartowski/Phi-3.5-mini-instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Phi-3.5-mini-instruct, MIT. Licence text: "
+    },
+    {
+      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q5_k_m-00001-of-00002",
+      "name": "Qwen2.5-7B-Instruct Q5_K_M",
+      "description": "Local chat model, Q5_K_M quantisation, 32768 tokens of context. Recommended for the Infinity,max edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 3989841792,
+      "unpacked_bytes": 3989841792,
+      "sha256": "42f6693004793ee6cf1b2b723f0273b10f86a3bb2a949bd9128d4cda5fb866cd",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
+    },
+    {
+      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q5_k_m-00002-of-00002",
+      "name": "Qwen2.5-7B-Instruct Q5_K_M",
+      "description": "Local chat model, Q5_K_M quantisation, 32768 tokens of context. Recommended for the Infinity,max edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 1454989568,
+      "unpacked_bytes": 1454989568,
+      "sha256": "beba9d4f2f5a1fe7d144dcae332e68b52c26705c5310dece2e5d1997e091e134",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
+    },
+    {
+      "id": "ai.runtime.llama-cpp-linux-x64",
+      "name": "llama cpp linux x64",
+      "description": "CPU build for x86-64 Linux, published by the llama.cpp project.",
+      "licence": "MIT",
+      "packed_bytes": 23830744,
+      "unpacked_bytes": 23830744,
+      "sha256": "ea67b978bd53367eb526aa249ea8cbc3a498ec973bdca4bb996a18bfd5783ddc",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13068/llama-b13068-bin-ubuntu-x64.tar.gz",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/llama.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/llama.cpp, MIT. Licence text ships with the archive."
+    },
+    {
+      "id": "ai.runtime.llama-cpp-linux-vulkan-x64",
+      "name": "llama cpp linux vulkan x64",
+      "description": "Vulkan build for x86-64 Linux; used when the machine has a Vulkan capable GPU.",
+      "licence": "MIT",
+      "packed_bytes": 36638893,
+      "unpacked_bytes": 36638893,
+      "sha256": "fe988d9d42522539591ac5a9a67ffc21023277696ec40adb1c2e8dd8c4f801dd",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13068/llama-b13068-bin-ubuntu-vulkan-x64.tar.gz",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/llama.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/llama.cpp, MIT. Licence text ships with the archive."
+    },
+    {
+      "id": "ai.runtime.llama-cpp-windows-cpu-x64",
+      "name": "llama cpp windows cpu x64",
+      "description": "CPU build for x86-64 Windows.",
+      "licence": "MIT",
+      "packed_bytes": 25641741,
+      "unpacked_bytes": 25641741,
+      "sha256": "62ae4261a81cf36a2c156ab3054fa60bbb737b145d1df30ba832d5cd991b4766",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13068/llama-b13068-bin-win-cpu-x64.zip",
+      "available": true,
+      "kind": "runtime",
+      "platform": "windows",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/llama.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/llama.cpp, MIT. Licence text ships with the archive.",
+      "availability_note": "Windows build. Downloadable and hashed, but never run on Windows by this project."
+    },
+    {
+      "id": "ai.runtime.llama-cpp-windows-vulkan-x64",
+      "name": "llama cpp windows vulkan x64",
+      "description": "Vulkan build for x86-64 Windows.",
+      "licence": "MIT",
+      "packed_bytes": 38723395,
+      "unpacked_bytes": 38723395,
+      "sha256": "3f3e779901bc8f353dcaddd363a65630fcb4d32fc3011fc448710f8fb8321755",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13068/llama-b13068-bin-win-vulkan-x64.zip",
+      "available": true,
+      "kind": "runtime",
+      "platform": "windows",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/llama.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/llama.cpp, MIT. Licence text ships with the archive.",
+      "availability_note": "Windows build. Downloadable and hashed, but never run on Windows by this project."
+    },
+    {
+      "id": "ai.runtime.whisper-cpp-linux-x64",
+      "name": "whisper cpp linux x64",
+      "description": "Speech recognition command line for x86-64 Linux.",
+      "licence": "MIT",
+      "packed_bytes": 10413708,
+      "unpacked_bytes": 10413708,
+      "sha256": "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/whisper.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/whisper.cpp, MIT. Licence text ships with the archive.",
+      "requires": [
+        "ai.runtime.llama-cpp-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.runtime.whisper-cpp-windows-x64",
+      "name": "whisper cpp windows x64",
+      "description": "Speech recognition command line for x86-64 Windows.",
+      "licence": "MIT",
+      "packed_bytes": 9168428,
+      "unpacked_bytes": 9168428,
+      "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+      "available": true,
+      "kind": "runtime",
+      "platform": "windows",
+      "optional": false,
+      "licence_note": "Published by https://github.com/ggml-org/whisper.cpp under MIT.",
+      "attribution": "https://github.com/ggml-org/whisper.cpp, MIT. Licence text ships with the archive.",
+      "availability_note": "Windows build. Downloadable and hashed, but never run on Windows by this project.",
+      "requires": [
+        "ai.runtime.llama-cpp-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.runtime.sd-cpp-linux-x64",
+      "name": "sd cpp linux x64",
+      "description": "Image generation runtime for x86-64 Linux, published by stable-diffusion.cpp.",
+      "licence": "MIT",
+      "packed_bytes": 37685079,
+      "unpacked_bytes": 37685079,
+      "sha256": "1137c49e3e4354eb244109d0b52e4044470722a1ea4fe20b6f7ee40fcee3a89b",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1204-682da3a/sd-master-682da3a-bin-Linux-Ubuntu-26.04-x86_64.zip",
+      "available": true,
+      "kind": "runtime",
+      "platform": "linux",
+      "optional": false,
+      "licence_note": "Published by https://github.com/leejet/stable-diffusion.cpp under MIT.",
+      "attribution": "https://github.com/leejet/stable-diffusion.cpp, MIT. Licence text ships with the archive.",
+      "requires": [
+        "ai.runtime.llama-cpp-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.runtime.sd-cpp-windows-cpu-x64",
+      "name": "sd cpp windows cpu x64",
+      "description": "Image generation runtime for x86-64 Windows.",
+      "licence": "MIT",
+      "packed_bytes": 20504647,
+      "unpacked_bytes": 20504647,
+      "sha256": "b4e99e64f7a6abd06f6d830716b522ce4c0ee6fbe824427e61fa3dca1ab19121",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1204-682da3a/sd-master-682da3a-bin-win-cpu-x64.zip",
+      "available": true,
+      "kind": "runtime",
+      "platform": "windows",
+      "optional": false,
+      "licence_note": "Published by https://github.com/leejet/stable-diffusion.cpp under MIT.",
+      "attribution": "https://github.com/leejet/stable-diffusion.cpp, MIT. Licence text ships with the archive.",
+      "availability_note": "Windows build. Downloadable and hashed, but never run on Windows by this project.",
+      "requires": [
+        "ai.runtime.llama-cpp-linux-x64"
+      ]
+    },
+    {
+      "id": "ai.model.whisper-large-v3-turbo-q5",
+      "name": "whisper-large-v3-turbo-q5",
+      "description": "The best recogniser the product ships, in the 5-bit build of the same large-v3-turbo weights: same model, 574 MB instead of 1.62 GB. It is the default for every edition.",
+      "licence": "MIT",
+      "packed_bytes": 574041195,
+      "unpacked_bytes": 574041195,
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the publisher and recorded on 2026-12-08.",
+      "attribution": "whisper-large-v3-turbo-q5, MIT."
+    },
+    {
+      "id": "ai.model.whisper-large-v3-turbo",
+      "name": "Whisper large-v3-turbo",
+      "description": "The default: near large-v3 accuracy at a fraction of the time. Good for Egyptian Arabic and mixed speech.",
+      "licence": "MIT",
+      "packed_bytes": 1624555275,
+      "unpacked_bytes": 1624555275,
+      "sha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the publisher and recorded on 2026-12-08.",
+      "attribution": "Whisper large-v3-turbo, MIT."
+    },
+    {
+      "id": "ai.model.whisper-large-v3",
+      "name": "Whisper large-v3",
+      "description": "The most accurate Whisper model available as GGML. Slower than turbo on the same machine.",
+      "licence": "MIT",
+      "packed_bytes": 3095033483,
+      "unpacked_bytes": 3095033483,
+      "sha256": "64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3.bin",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the publisher and recorded on 2026-12-08.",
+      "attribution": "Whisper large-v3, MIT."
+    },
+    {
+      "id": "ai.model.whisper-medium",
+      "name": "Whisper medium",
+      "description": "Middle option for slower machines.",
+      "licence": "MIT",
+      "packed_bytes": 1533763059,
+      "unpacked_bytes": 1533763059,
+      "sha256": "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-medium.bin",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the publisher and recorded on 2026-12-08.",
+      "attribution": "Whisper medium, MIT."
+    },
+    {
+      "id": "ai.model.whisper-small",
+      "name": "Whisper small",
+      "description": "Smallest useful model; noticeably weaker on Egyptian Arabic.",
+      "licence": "MIT",
+      "packed_bytes": 487601967,
+      "unpacked_bytes": 487601967,
+      "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the publisher and recorded on 2026-12-08.",
+      "attribution": "Whisper small, MIT."
+    },
+    {
+      "id": "ai.model.sd15-gguf-q8",
+      "name": "sd15-gguf-q8",
+      "description": "Stable Diffusion 1.5 in an 8-bit GGUF repack, one file with its own text encoder and VAE, 1.76 GB instead of the 4.27 GB original. The weights and licence are the original model's (CreativeML Open RAIL-M, commercial use allowed under its use restrictions); the repack is published by second-state.",
+      "licence": "CreativeML-OpenRAIL-M",
+      "packed_bytes": 1763578176,
+      "unpacked_bytes": 1763578176,
+      "sha256": "d0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF/resolve/031b5f5df991f511b3f5fa8fed6d99048ababb69/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "CreativeML Open RAIL-M carries use restrictions that travel with the model; the licence text is fetched with the file and must be shown with it.",
+      "attribution": "sd15-gguf-q8, CreativeML Open RAIL-M."
+    },
+    {
+      "id": "ai.model.sd15-gguf-q4",
+      "name": "sd15-gguf-q4",
+      "description": "The 4-bit build of the same model, 1.57 GB, for a machine that wants the smallest image component. Quality is lower than the 8-bit build; the app says which build is installed.",
+      "licence": "CreativeML-OpenRAIL-M",
+      "packed_bytes": 1566768416,
+      "unpacked_bytes": 1566768416,
+      "sha256": "b8944e9fe0b69b36ae1b5bb0185b3a7b8ef14347fe0fa9af6c64c4829022261f",
+      "editions": [
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF/resolve/031b5f5df991f511b3f5fa8fed6d99048ababb69/stable-diffusion-v1-5-pruned-emaonly-Q4_0.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "CreativeML Open RAIL-M carries use restrictions that travel with the model; the licence text is fetched with the file and must be shown with it.",
+      "attribution": "sd15-gguf-q4, CreativeML Open RAIL-M."
+    }
+  ]
+}

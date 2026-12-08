@@ -23,3 +23,13 @@ if command -v python3 >/dev/null 2>&1; then
     exit 1
   fi
 fi
+
+# The AI component manifest the site and the installer share is generated, so it cannot drift from its sources.
+if command -v python3 >/dev/null 2>&1; then
+  if python3 tools/build-manifest.py --check >/dev/null; then
+    echo "  ok the AI component manifest matches its records"
+  else
+    echo "  FAIL the AI component manifest is stale: run python3 tools/build-manifest.py"
+    exit 1
+  fi
+fi
