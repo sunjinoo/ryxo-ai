@@ -6,10 +6,11 @@ cd "$(dirname "$0")"
 if [ -z "${JH:-}" ]; then
   JH=$(ls -d "$HOME"/jdk/jdk-2* "$HOME"/jdk/jdk-17* 2>/dev/null | head -1 || true)
 fi
+if [ -z "${JH:-}" ] && [ -n "${JAVA_HOME:-}" ]; then JH="$JAVA_HOME"; fi
 if [ -z "${JH:-}" ]; then echo "No JDK found. Set JH=/path/to/jdk"; exit 1; fi
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-FXCP=$(ls "$JFX"/javafx-*-linux.jar 2>/dev/null | tr '\n' ':')
+FXCP=$((ls "$JFX"/javafx-*-linux.jar "$JFX"/javafx-*-win.jar 2>/dev/null || true) | tr '\n' ':')
 if [ -z "$FXCP" ]; then echo "JavaFX jars not found in $JFX (run tools/fetch-deps.sh)"; exit 1; fi
 CP="$FXCP$(ls "$LIBS"/*.jar 2>/dev/null | tr '\n' ':')"
 rm -rf build/classes && mkdir -p build/classes

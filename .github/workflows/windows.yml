@@ -1,0 +1,109 @@
+# RYXO on Windows. One run covers both products.
+# The RYXO AI job builds the real tree with the Windows JavaFX natives and runs the full self-test.
+# The RYXO Desktop job detects that repository's own build and runs it.
+name: windows
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ryxo-ai-windows:
+    name: RYXO AI on Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Locate the RYXO AI tree
+        id: locate
+        run: |
+          for d in ryxo-ai .; do
+            if [ -f "$d/build.sh" ]; then
+              echo "dir=$d" >> "$GITHUB_OUTPUT"
+              echo "RYXO AI tree: $d"
+              exit 0
+            fi
+          done
+          echo "no build.sh found in ryxo-ai/ or the repository root" >&2
+          exit 1
+
+      - name: Fetch the pinned build dependencies (checks every SHA-256)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: ./tools/fetch-deps-win.sh
+
+      - name: Build
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: ./build.sh
+
+      - name: Self-test
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -o pipefail
+          ./selftest.sh 2>&1 | tee selftest-windows.log
+          grep -E '[0-9]+ passed, [0-9]+ failed' selftest-windows.log | tail -1
+
+      - name: Upload the built jar and the self-test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ryxo-ai-windows
+          path: |
+            ${{ steps.locate.outputs.dir }}/build/ryxo-ai.jar
+            ${{ steps.locate.outputs.dir }}/selftest-windows.log
+          if-no-files-found: warn
+
+  ryxo-desktop-windows:
+    name: RYXO Desktop on Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Builds whatever this repository's own desktop project is, in this order:
+      # Gradle wrapper, Maven wrapper, npm. Adjust these steps to the real project.
+      - name: Build
+        run: |
+          set -e
+          if [ -f gradlew ]; then
+            chmod +x gradlew && ./gradlew build --no-daemon
+          elif [ -f mvnw ]; then
+            chmod +x mvnw && ./mvnw -B package
+          elif [ -f package.json ]; then
+            npm ci && npm test
+          else
+            echo "no gradlew, mvnw or package.json at the repository root - point this job at the desktop project" >&2
+            exit 1
+          fi
+
+      - name: Upload build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ryxo-desktop-windows
+          path: |
+            build/
+            dist/
+          if-no-files-found: warn
