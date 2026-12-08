@@ -81,6 +81,21 @@ public final class Theme {
                 + ".text-field,.text-area{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";"
                 + "-fx-prompt-text-fill:" + dim + ";-fx-background-radius:8;}"
                 + ".combo-box{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";}"
+                // The permission picker is a ChoiceBox, which carries its own style class and paints its face
+                // and its arrow itself; without these rules it kept the light default face and the value
+                // printed light on light.
+                + ".choice-box{-fx-background-color:" + card + ";-fx-background-radius:8;}"
+                + ".choice-box .label{-fx-text-fill:" + text + ";}"
+                + ".choice-box .arrow{-fx-background-color:" + dim + ";}"
+                + ".choice-box .context-menu{-fx-background-color:" + panel + ";}"
+                + ".choice-box .menu-item .label{-fx-text-fill:" + text + ";}"
+                // A combo box paints itself through its base and shows its value in a cell, so the plain
+                // .combo-box rule left it light grey with light grey text: the chosen permission was unreadable.
+                + ".combo-box-base{-fx-background-color:" + card + ";-fx-background-radius:8;}"
+                + ".combo-box .list-cell{-fx-background-color:transparent;-fx-text-fill:" + text + ";}"
+                + ".combo-box .arrow{-fx-background-color:" + dim + ";}"
+                + ".combo-box-popup .list-view{-fx-background-color:" + panel + ";}"
+                + ".combo-box-popup .list-cell{-fx-text-fill:" + text + ";}"
                 + ".status{-fx-background-color:" + panel + ";-fx-padding:6 10 6 10;}"
                 + ".text-area .content{-fx-background-color:" + card + ";-fx-background-radius:8;}"
                 + ".text-area .scroll-pane,.text-area .scroll-pane .viewport{-fx-background-color:transparent;}"

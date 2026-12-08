@@ -283,8 +283,17 @@ public final class Main extends Application {
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
         side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navImages, navPerms, navNotes, navModels, fresh, conversationList, mic);
-        sidebarNode = side;
-        return side;
+        // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
+        // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
+        // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
+        ScrollPane sideScroll = new ScrollPane(side);
+        sideScroll.setFitToWidth(true);
+        sideScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        sideScroll.setMinWidth(0);
+        sideScroll.setPrefWidth(268);
+        sideScroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        sidebarNode = sideScroll;
+        return sideScroll;
     }
 
     private Region chatArea() {
