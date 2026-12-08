@@ -17,5 +17,5 @@ find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
 printf '%s' "$CP" > build/classpath.txt
-"$JH/bin/jar" --create --file build/ryxo-ai.jar --main-class com.ryxo.ai.ui.Main -C build/classes .
+"$JH/bin/jar" --create --file build/ryxo-ai.jar --main-class com.ryxo.ai.ui.Launcher -C build/classes .
 echo "built build/ryxo-ai.jar with $(wc -l < build/sources.txt) source files"

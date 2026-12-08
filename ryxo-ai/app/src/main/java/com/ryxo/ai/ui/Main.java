@@ -32,6 +32,8 @@ import java.util.List;
 public final class Main extends Application {
 
     private final VBox transcript = new VBox(10);
+
+    { transcript.setPadding(new Insets(14)); }
     private final ListView<Conversation> conversationList = new ListView<Conversation>();
     private Conversation current;
     private Label status;

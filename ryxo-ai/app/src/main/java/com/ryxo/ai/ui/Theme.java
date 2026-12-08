@@ -39,7 +39,15 @@ public final class Theme {
                 + ".list-cell:filled:selected{-fx-background-color:" + CARD_HI + ";}"
                 + ".text-field,.text-area{-fx-background-color:" + CARD + ";-fx-text-fill:" + TEXT + ";"
                 + "-fx-prompt-text-fill:" + DIM + ";-fx-background-radius:8;}"
-                + ".status{-fx-background-color:" + PANEL + ";-fx-padding:6 10 6 10;}";
+                + ".status{-fx-background-color:" + PANEL + ";-fx-padding:6 10 6 10;}"
+                + ".text-area .content{-fx-background-color:" + CARD + ";-fx-background-radius:8;}"
+                + ".text-area .scroll-pane,.text-area .scroll-pane .viewport{-fx-background-color:transparent;}"
+                + ".list-view .scroll-bar:horizontal{-fx-opacity:0;-fx-pref-height:0;-fx-max-height:0;}"
+                + ".scroll-bar{-fx-background-color:transparent;}"
+                + ".scroll-bar .thumb{-fx-background-color:" + LINE + ";-fx-background-radius:4;}"
+                + ".scroll-bar .increment-button,.scroll-bar .decrement-button{-fx-opacity:0;}"
+                + ".scroll-bar .increment-arrow,.scroll-bar .decrement-arrow{-fx-opacity:0;}"
+                + ".list-cell{-fx-padding:6 8 6 8;-fx-background-radius:8;}";
     }
 
     public static void apply(Scene scene) {
