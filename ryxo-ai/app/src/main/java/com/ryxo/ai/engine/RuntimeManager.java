@@ -34,15 +34,51 @@ public final class RuntimeManager {
         return findBinary(c) != null;
     }
 
+    /**
+     * Where the runtime binary can be run from.
+     *
+     * A runtime installed by the installer sits as an encrypted archive, so it is decrypted into the cache, unpacked
+     * there once, and run from that copy, which is deleted when the application exits. A runtime installed the older
+     * way, already unpacked in the data directory, is used where it is.
+     */
     public Path findBinary(RuntimeComponent c) {
         if (c == null) return null;
         Path direct = componentDir(c).resolve(c.binary);
         if (Files.isExecutable(direct)) return direct;
-        Path root = runtimesDir.resolve(c.id);
-        if (!Files.isDirectory(root)) return null;
-        try (var stream = Files.walk(root, 4)) {
+        Path unpacked = search(runtimesDir.resolve(c.id), c.binary);
+        if (unpacked != null) return unpacked;
+        Path encrypted = componentDir(c).resolve(c.fileName() + ".ryxo");
+        if (!Files.isRegularFile(encrypted)) return null;
+        try {
+            String name = c.fileName();
+            int dot = name.indexOf('.');
+            String suffix = dot > 0 ? name.substring(dot) : ".bin";
+            Path archive = com.ryxo.ai.crypto.ComponentVault.plaintext("runtime:" + c.id, encrypted, suffix);
+            Path dir = com.ryxo.ai.core.AppPaths.cache().resolve("components")
+                    .resolve("rt-" + c.id + "-" + c.version);
+            Path found = search(dir, c.binary);
+            if (found == null) {
+                Util.deleteTree(dir);
+                Files.createDirectories(dir);
+                Archives.extract(archive, dir);
+                makeExecutable(dir);
+                found = search(dir, c.binary);
+            }
+            if (found == null) {
+                Log.warn("runtime", c.binary + " is not inside the installed archive for " + c.id);
+            }
+            return found;
+        } catch (Exception e) {
+            Log.error("runtime", "cannot open the encrypted runtime " + c.id, e);
+            return null;
+        }
+    }
+
+    private static Path search(Path root, String binary) {
+        if (root == null || !Files.isDirectory(root)) return null;
+        try (var stream = Files.walk(root, 5)) {
             for (Path p : (Iterable<Path>) stream::iterator) {
-                if (p.getFileName().toString().equals(c.binary) && Files.isRegularFile(p)) return p;
+                if (p.getFileName().toString().equals(binary) && Files.isRegularFile(p)) return p;
             }
         } catch (IOException ignored) { }
         return null;

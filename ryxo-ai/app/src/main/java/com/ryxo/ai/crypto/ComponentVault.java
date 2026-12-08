@@ -25,11 +25,20 @@ public final class ComponentVault {
     private ComponentVault() {}
 
     public static synchronized Path plaintext(String componentId, Path encrypted) throws IOException {
+        return plaintext(componentId, encrypted, ".bin");
+    }
+
+    /**
+     * Same, but the decrypted copy keeps a file suffix, so tools that decide by extension, such as the archive
+     * unpacker, still recognise what they are given.
+     */
+    public static synchronized Path plaintext(String componentId, Path encrypted, String suffix) throws IOException {
         if (!Files.isRegularFile(encrypted)) throw new IOException("component is not installed: " + encrypted);
         InstallKey key = InstallKey.loadOrCreate();
         Path cache = AppPaths.cache().resolve("components");
         Files.createDirectories(cache);
-        Path target = cache.resolve(Util.safeName(componentId) + "-" + key.keyIdHex() + ".bin");
+        String ext = suffix == null || suffix.isEmpty() ? ".bin" : suffix;
+        Path target = cache.resolve(Util.safeName(componentId) + "-" + key.keyIdHex() + ext);
         ComponentCipher.Header header = ComponentCipher.readHeader(encrypted);
         if (!header.componentId.equals(componentId)) {
             throw new IOException("this file holds '" + header.componentId + "', not '" + componentId + "'");
@@ -53,7 +62,8 @@ public final class ComponentVault {
         try {
             Files.list(cache).forEach(p -> {
                 try {
-                    Files.deleteIfExists(p);
+                    if (Files.isDirectory(p)) Util.deleteTree(p);
+                    else Files.deleteIfExists(p);
                 } catch (IOException e) {
                     Log.warn("ComponentVault", "cannot delete " + p + ": " + e.getMessage());
                 }

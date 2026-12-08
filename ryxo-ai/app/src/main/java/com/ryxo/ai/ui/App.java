@@ -9,6 +9,7 @@ import com.ryxo.ai.docs.DocumentService;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.engine.EngineManager;
 import com.ryxo.ai.engine.RuntimeCatalog;
+import com.ryxo.ai.engine.LlamaCppEngine;
 import com.ryxo.ai.engine.RuntimeManager;
 import com.ryxo.ai.image.ImageService;
 import com.ryxo.ai.kb.KnowledgeBase;
@@ -69,6 +70,8 @@ public final class App {
         modelManager = new ModelManager(models, AppPaths.models());
         runtimes = RuntimeCatalog.load();
         runtimeManager = new RuntimeManager(runtimes, AppPaths.runtimes());
+        LlamaCppEngine.resolver = runtimeManager;
+        modelManager.autoSelectIfNone("lite".equals(editions.activeId()) ? "compact" : "large");
         engines = new EngineManager(modelManager, runtimeManager, settings);
         conversations = new ConversationStore(AppPaths.conversations());
         memory = new MemoryStore(AppPaths.memory());

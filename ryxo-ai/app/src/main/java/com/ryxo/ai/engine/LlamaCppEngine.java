@@ -45,6 +45,9 @@ public final class LlamaCppEngine implements InferenceEngine {
 
     @Override public String name() { return "llama.cpp llama-server"; }
 
+    /** Set at start-up so an encrypted runtime can be reached. */
+    public static RuntimeManager resolver;
+
     public Path binary() {
         String override = System.getenv("RYXO_AI_LLAMA_SERVER");
         if (override != null && !override.isBlank()) {
@@ -61,6 +64,13 @@ public final class LlamaCppEngine implements InferenceEngine {
                     if (c.getFileName().toString().equals(n) && Files.isExecutable(c)) return c;
                 }
             } catch (IOException ignored) { }
+        }
+        // A runtime the installer put on disk sits encrypted, so it is reached through the runtime manager, which
+        // decrypts and unpacks it into the cache.
+        if (resolver != null) {
+            RuntimeComponent c = RuntimeCatalog.load().forPlatform("llm", RuntimeCatalog.platformId(), false);
+            Path fromStore = resolver.findBinary(c);
+            if (fromStore != null) return fromStore;
         }
         return null;
     }

@@ -333,6 +333,29 @@ public final class ModelManager {
         for (ModelSpec s : catalog.all()) publish(s);
     }
 
+    /**
+     * When nothing is active but an engine is installed, use it. A user who has just installed an edition should not
+     * then be told there is no model: the installed engine is the one they agreed to.
+     */
+    public boolean autoSelectIfNone(String preferredLevel) {
+        if (!activeId.get().isEmpty()) {
+            ModelSpec current = catalog.byId(activeId.get());
+            if (current != null && allFilesPresent(current)) return false;
+        }
+        ModelSpec preferred = preferredLevel == null || preferredLevel.isEmpty() ? null : catalog.byLevel(preferredLevel);
+        if (preferred != null && allFilesPresent(preferred)) {
+            activate(preferred);
+            return true;
+        }
+        for (ModelSpec s : catalog.all()) {
+            if (allFilesPresent(s)) {
+                activate(s);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void deactivate() {
         activeId.set("");
         saveState();
