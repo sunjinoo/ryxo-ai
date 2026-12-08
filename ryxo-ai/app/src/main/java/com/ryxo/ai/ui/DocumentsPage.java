@@ -25,6 +25,9 @@ public final class DocumentsPage implements Page {
     private final Label status = new Label();
     private final TextField query = new TextField();
     private final VBox results = new VBox(6);
+    private final TextField question = new TextField();
+    private final Button askButton = new Button();
+    private final VBox answer = new VBox(6);
     private String selected;
 
     public Region build() {
@@ -61,6 +64,16 @@ public final class DocumentsPage implements Page {
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(title, sub, tools, status, results);
+
+        question.setPromptText(I18n.t("docs.askPrompt"));
+        question.setPrefWidth(320);
+        question.setOnAction(e -> ask());
+        askButton.setText(I18n.t("docs.ask"));
+        askButton.setOnAction(e -> ask());
+        HBox askRow = new HBox(8, question, askButton);
+        askRow.setAlignment(Pos.CENTER_LEFT);
+        askRow.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        list.getChildren().addAll(askRow, answer);
 
         List<DocumentService.Document> docs = App.documents.all();
         if (docs.isEmpty()) {
@@ -104,6 +117,41 @@ public final class DocumentsPage implements Page {
         } catch (Exception e) {
             status.setText(I18n.t("docs.cannotRead", "error", e.getMessage()));
         }
+    }
+
+    /** Ask the model about the document that is selected, and show what it says. */
+    private void ask() {
+        answer.getChildren().clear();
+        if (selected == null) {
+            answer.getChildren().add(dim(I18n.t("docs.needSelect")));
+            return;
+        }
+        String q = question.getText().trim();
+        if (q.isEmpty()) return;
+        if (App.engines == null || App.engines.state() != com.ryxo.ai.engine.EngineManager.State.READY) {
+            answer.getChildren().add(dim(I18n.t("docs.needModel")));
+            return;
+        }
+        askButton.setDisable(true);
+        answer.getChildren().add(dim(I18n.t("docs.asking")));
+        final String id = selected;
+        Thread t = new Thread(() -> {
+            final String said = App.documents.ask(id, q, App.engines, 4);
+            Platform.runLater(() -> {
+                answer.getChildren().clear();
+                askButton.setDisable(false);
+                if (said == null || said.trim().isEmpty()) {
+                    answer.getChildren().add(dim(I18n.t("docs.askEmpty")));
+                    return;
+                }
+                Label a = new Label(said);
+                a.setWrapText(true);
+                a.getStyleClass().add("label");
+                answer.getChildren().add(a);
+            });
+        }, "doc-ask");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void search() {

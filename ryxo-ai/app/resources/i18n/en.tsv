@@ -75,6 +75,11 @@ docs.sub	Files you add are read on this machine and kept in the application data
 docs.add	Add a file
 docs.removeSelected	Remove selected
 docs.search	Search
+docs.askPrompt	Ask a question about this document
+docs.ask	Ask
+docs.asking	Reading the document...
+docs.needModel	No model is active. Activate one from Models, then ask again.
+docs.askEmpty	The model had nothing to say about that. Try a narrower question.
 docs.searchPrompt	Search inside the selected document
 docs.none	No documents yet.
 docs.passagesOne	1 passage

@@ -75,6 +75,11 @@ docs.sub	الملفات التي تضيفها تُقرأ على هذا الجه�
 docs.add	إضافة ملف
 docs.removeSelected	إزالة المحدد
 docs.search	بحث
+docs.askPrompt	اسأل سؤالاً عن هذا المستند
+docs.ask	اسأل
+docs.asking	يقرأ المستند...
+docs.needModel	لا يوجد نموذج مفعّل. فعّل واحداً من صفحة Models ثم اسأل مرة أخرى.
+docs.askEmpty	لم يجد النموذج ما يقوله عن ذلك. جرّب سؤالاً أضيق.
 docs.searchPrompt	ابحث داخل المستند المحدد
 docs.none	لا مستندات بعد.
 docs.passagesOne	مقطع واحد
