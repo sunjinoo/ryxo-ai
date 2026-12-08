@@ -759,7 +759,7 @@
    "requirement": "Reorder, hide and restore dashboard widgets, existing visual system preserved",
    "files": "(none)",
    "tests": "none",
-   "missing": "no dashboard exists",
+   "missing": "the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it.",
    "depends_on": "a dashboard",
    "verification": "UI test",
    "platform": "LINUX-VERIFIED"

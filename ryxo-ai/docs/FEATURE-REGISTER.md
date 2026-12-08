@@ -96,7 +96,7 @@ Records that are not built features (9 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 
 | ID | Feature | Status | Priority | Original requirement | Source files | Tests | What is missing | Depends on | How it will be verified | Platform |
 |---|---|---|---|---|---|---|---|---|---|---|
-| N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | no dashboard exists | a dashboard | UI test | LINUX-VERIFIED |
+| N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
 | N-003 | Advanced documents | NOT IMPLEMENTED | P2 | Section navigation, comparison, section-aware questions, source references, large files | docs/, ui/DocumentsPage.java | none | no comparison, no section navigation, no questioning from the page | F-005 | page question answered and grounded | LINUX-VERIFIED |
 | N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |
 | N-005 | Image understanding | NOT IMPLEMENTED | P2 | Image questions through supported local models | chat/, models/ModelSpec.java | none | no image is ever sent to a model; the vision flag is read nowhere | a vision-capable model | real inference on an image | LINUX-VERIFIED |

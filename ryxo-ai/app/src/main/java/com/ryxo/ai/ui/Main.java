@@ -259,10 +259,12 @@ public final class Main extends Application {
                 if (empty || c == null) { setText(null); setGraphic(null); return; }
                 Label name = new Label(rowTitle(c));
                 // A long name, or a name with a folder tag after it, used to push the row's own menu button out of the
-                // sidebar. The label now gives up width first and ends in an ellipsis, so the button is always there.
+                // sidebar. The label now gives up width first, so the button is always there, and a name too long for
+                // the column wraps onto a second line instead of ending in an ellipsis: a conversation is told apart by
+                // its name, not by its first few words.
                 name.setMinWidth(0);
                 name.setMaxWidth(Double.MAX_VALUE);
-                name.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+                name.setWrapText(true);
                 Bidi.apply(name, rowTitle(c));
                 HBox.setHgrow(name, Priority.ALWAYS);
                 // The glyph is a label, and the row itself answers the click. A button here took the click and then
@@ -280,11 +282,17 @@ public final class Main extends Application {
                 if (folder.isEmpty()) {
                     row = new HBox(4, name, more);
                 } else {
+                    // The folder goes under the name, not beside it: in a column this narrow a tag on the same line
+                    // cut the name down to "Store listing c...". The name keeps the full width and the tag sits
+                    // below it, where a long name cannot squeeze it out either.
                     Label tag = new Label(folder);
                     tag.getStyleClass().addAll("dim", "convtagn");
                     tag.setMinWidth(Region.USE_PREF_SIZE);
                     Bidi.apply(tag, folder);
-                    row = new HBox(4, name, tag, more);
+                    VBox lines = new VBox(1, name, tag);
+                    lines.setMinWidth(0);
+                    HBox.setHgrow(lines, Priority.ALWAYS);
+                    row = new HBox(4, lines, more);
                 }
                 row.setAlignment(Pos.CENTER_LEFT);
                 // The row is tied to the width of the cell. Without this the row grew to fit the longest name and the
