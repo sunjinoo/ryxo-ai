@@ -741,12 +741,12 @@
   {
    "id": "N-001",
    "feature": "Conversation organisation",
-   "status": "NOT IMPLEMENTED",
+   "status": "VERIFIED COMPLETE",
    "priority": "P2",
    "requirement": "Rename, pin, archive, folders, delete with confirmation, local persistence",
-   "files": "ui/Main.java, chat/Conversation.java",
-   "tests": "none",
-   "missing": "no interface uses the pinned, archived or folder fields; no rename; no export",
+   "files": "ui/Main.java, chat/Conversation.java, chat/ConversationStore.java",
+   "tests": "self-test: rename, pin, folder, archive and delete survive a restart; captured run on Linux of rename, pin, file in a folder, archive, delete with confirmation and the state after a restart",
+   "missing": "export is not offered yet",
    "depends_on": "F-003",
    "verification": "UI test plus persistence across restart",
    "platform": "LINUX-VERIFIED"

@@ -24,16 +24,16 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 
 | Status | Count |
 |---|---|
-| VERIFIED COMPLETE | 49 |
+| VERIFIED COMPLETE | 50 |
 | IMPLEMENTED NOT FULLY VERIFIED | 2 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 10 |
+| NOT IMPLEMENTED | 9 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (10 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (9 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -96,7 +96,6 @@ Records that are not built features (10 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONA
 
 | ID | Feature | Status | Priority | Original requirement | Source files | Tests | What is missing | Depends on | How it will be verified | Platform |
 |---|---|---|---|---|---|---|---|---|---|---|
-| N-001 | Conversation organisation | NOT IMPLEMENTED | P2 | Rename, pin, archive, folders, delete with confirmation, local persistence | ui/Main.java, chat/Conversation.java | none | no interface uses the pinned, archived or folder fields; no rename; no export | F-003 | UI test plus persistence across restart | LINUX-VERIFIED |
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | no dashboard exists | a dashboard | UI test | LINUX-VERIFIED |
 | N-003 | Advanced documents | NOT IMPLEMENTED | P2 | Section navigation, comparison, section-aware questions, source references, large files | docs/, ui/DocumentsPage.java | none | no comparison, no section navigation, no questioning from the page | F-005 | page question answered and grounded | LINUX-VERIFIED |
 | N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |

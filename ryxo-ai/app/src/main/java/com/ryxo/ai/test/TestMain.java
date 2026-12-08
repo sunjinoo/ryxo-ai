@@ -93,6 +93,38 @@ public final class TestMain {
     }
 
 
+    /**
+     * Rename, pin, folder, archive and delete must survive a restart, which is a new store reading the same folder.
+     * The row menu in the sidebar writes exactly these fields, so this fails if one of them stops being written, if
+     * a deliberate title is renamed over, or if delete leaves the file behind.
+     */
+    private static boolean conversationOrganisation() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-conv-test");
+            com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
+            com.ryxo.ai.chat.Conversation c = store.create("");
+            c.messages.add(com.ryxo.ai.chat.Message.user("Write a short description for the app."));
+            c.title = "Store listing copy";
+            c.renamed = true;
+            c.pinned = true;
+            c.folder = "Work";
+            store.save(c);
+            com.ryxo.ai.chat.Conversation back = new com.ryxo.ai.chat.ConversationStore(dir).load(c.id);
+            boolean named = back != null && "Store listing copy".equals(back.displayTitle())
+                    && !com.ryxo.ai.chat.ConversationNaming.needsRenaming(back);
+            boolean marked = back != null && back.pinned && "Work".equals(back.folder) && !back.archived;
+            back.archived = true;
+            new com.ryxo.ai.chat.ConversationStore(dir).save(back);
+            boolean filed = new com.ryxo.ai.chat.ConversationStore(dir).load(c.id).archived;
+            store.delete(c.id);
+            boolean gone = !java.nio.file.Files.exists(store.fileFor(c.id));
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return named && marked && filed && gone;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Adding the same fact twice must leave one entry, not two. */
     private static boolean duplicateMemoryIsOne() {
         try {
@@ -884,6 +916,7 @@ public final class TestMain {
                         "my name is Mohamed. Then say hello in one short sentence.")));
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
         check("a conversation gets a readable name", conversationName(), "");
+        check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")

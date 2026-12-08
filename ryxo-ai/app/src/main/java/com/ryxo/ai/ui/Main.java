@@ -689,7 +689,18 @@ public final class Main extends Application {
         if (current != null) conversationList.getSelectionModel().select(current);
         if (keep >= 0) {
             final double v = keep;
-            javafx.application.Platform.runLater(() -> ((ScrollPane) sidebarNode).setVvalue(v));
+            // Two passes. The list is emptied and refilled in one change, and the scroll pane clamps the first value
+            // while the column is still short, so the position has to be set again after the layout pass. Without
+            // the second pass the sidebar jumped back to the top after every rename, pin, folder or archive.
+            Runnable restore = () -> { if (sidebarNode instanceof ScrollPane) ((ScrollPane) sidebarNode).setVvalue(v); };
+            javafx.application.Platform.runLater(() -> {
+                restore.run();
+                javafx.application.Platform.runLater(restore);
+            });
+            // A dialog hands focus back to whatever held it before, which can be a nav button at the top of the
+            // column; the scroll pane then scrolls up to show it. Keeping focus on the list leaves the owner looking
+            // at the row they just acted on.
+            if (!conversationList.getItems().isEmpty()) conversationList.requestFocus();
         }
         if (archiveToggle != null) {
             int n = archived().size();
