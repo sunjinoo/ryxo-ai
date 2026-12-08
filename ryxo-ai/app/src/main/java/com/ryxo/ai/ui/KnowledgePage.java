@@ -2,12 +2,18 @@ package com.ryxo.ai.ui;
 
 import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
+import com.ryxo.ai.engine.ChatMessage;
+import com.ryxo.ai.engine.EngineManager;
+import com.ryxo.ai.engine.TokenListener;
+import com.ryxo.ai.kb.GroundedAnswer;
 import com.ryxo.ai.kb.KnowledgeBase;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -16,6 +22,7 @@ import javafx.stage.DirectoryChooser;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Local knowledge: folders the user approved, what was indexed from them, and search with citations. */
@@ -25,6 +32,8 @@ public final class KnowledgePage {
     private final Label status = new Label();
     private final VBox results = new VBox(6);
     private final TextField query = new TextField();
+    private final TextArea answer = new TextArea();
+    private boolean asking;
 
     public Region build() {
         list.setPadding(new Insets(16));
@@ -54,10 +63,17 @@ public final class KnowledgePage {
         });
         Button search = new Button(I18n.t("kb.search"));
         search.setOnAction(e -> search());
+        Button ask = new Button(I18n.t("kb.answer"));
+        ask.setOnAction(e -> ask());
+        ask.setDisable(asking);
         query.setPrefWidth(320);
-        HBox actions = new HBox(8, add, reindex, query, search);
+        HBox actions = new HBox(8, add, reindex, query, search, ask);
         actions.setAlignment(Pos.CENTER_LEFT);
         actions.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        answer.setEditable(false);
+        answer.setWrapText(true);
+        answer.setPrefRowCount(10);
+        answer.setPromptText(I18n.t("kb.answerPrompt"));
         list.getChildren().addAll(title, sub, actions, status, results);
 
         List<KnowledgeBase.Source> sources = App.knowledge.sources();
@@ -84,6 +100,8 @@ public final class KnowledgePage {
             box.getChildren().addAll(name, meta, remove);
             list.getChildren().add(box);
         }
+        // The answer sits below the sources it came from, so the pane reads as a result of them rather than above them.
+        list.getChildren().add(answer);
         status.setText(sources.isEmpty() ? I18n.t("kb.indexedZero") : I18n.t(sources.size() == 1 ? "kb.indexedOne" : "kb.indexed", "count", sources.size()));
     }
 
@@ -120,6 +138,89 @@ public final class KnowledgePage {
             results.getChildren().add(l);
         }
         status.setText(I18n.t(hits.size() == 1 ? "kb.matchedOne" : "kb.matched", "count", hits.size()));
+    }
+
+    /**
+     * Asks the model over the passages that matched, then shows the answer with the passages it used. The answer is
+     * only called grounded when it names at least one of them; {@link GroundedAnswer} decides that and says so.
+     */
+    private void ask() {
+        String q = query.getText() == null ? "" : query.getText().trim();
+        if (q.isEmpty()) {
+            status.setText(I18n.t("kb.prompt"));
+            return;
+        }
+        List<KnowledgeBase.Hit> hits = App.knowledge.search(q, 5);
+        if (hits.isEmpty()) {
+            answer.setText("");
+            status.setText(I18n.t("kb.noMatch", "query", q));
+            return;
+        }
+        if (App.engines == null) {
+            status.setText(I18n.t("ai.notChecked"));
+            return;
+        }
+        if (App.engines.state() != EngineManager.State.READY) {
+            // The page starts the model itself, so asking a question on a fresh start does not look broken.
+            status.setText(I18n.t("kb.starting"));
+            App.engines.prepareAsync(() -> Platform.runLater(() -> answerFrom(q, hits)),
+                    err -> Platform.runLater(() -> status.setText(err == null ? I18n.t("ai.noReason") : err)));
+            return;
+        }
+        answerFrom(q, hits);
+    }
+
+    private void answerFrom(String q, List<KnowledgeBase.Hit> hits) {
+        List<ChatMessage> messages = new ArrayList<ChatMessage>();
+        messages.add(ChatMessage.system("You answer from the user's own files, in "
+                + ("ar".equals(I18n.lang()) ? "Egyptian Arabic" : "English")
+                + ". You never invent a fact the passages do not contain, and you always name the passage a sentence "
+                + "came from, exactly as it was labelled for you."));
+        messages.add(ChatMessage.user(GroundedAnswer.prompt(q, hits)));
+        asking = true;
+        refresh();
+        answer.setText("");
+        status.setText(I18n.t("kb.answering", "count", hits.size()));
+        StringBuilder full = new StringBuilder();
+        Thread worker = new Thread(() -> {
+            try {
+                App.engines.generate(messages, new TokenListener() {
+                    @Override public void onToken(String piece) {
+                        full.append(piece);
+                        Platform.runLater(() -> answer.setText(GroundedAnswer.render(full.toString(), hits)));
+                    }
+
+                    @Override public void onDone(String text) {
+                        Platform.runLater(() -> {
+                            asking = false;
+                            String shown = GroundedAnswer.render(full.length() == 0 ? text : full.toString(), hits);
+                            answer.setText(shown);
+                            refresh();
+                            int used = GroundedAnswer.cited(shown, hits).size();
+                            status.setText(used == 0 ? I18n.t("kb.answeredUnsourced")
+                                    : used == 1 ? I18n.t("kb.answeredOne")
+                                    : I18n.t("kb.answered", "count", used));
+                        });
+                    }
+
+                    @Override public void onError(String message) {
+                        Platform.runLater(() -> {
+                            asking = false;
+                            refresh();
+                            status.setText(message);
+                        });
+                    }
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    asking = false;
+                    refresh();
+                    status.setText(e.getMessage() == null ? e.toString() : e.getMessage());
+                });
+            }
+        }, "knowledge");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private Label dim(String text) {

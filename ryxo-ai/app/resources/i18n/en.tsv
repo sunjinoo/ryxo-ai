@@ -114,6 +114,15 @@ kb.cannotIndex	Could not index that folder: {error}
 kb.noMatch	Nothing indexed matches "{query}".
 kb.matchedOne	1 passage matched.
 kb.matched	{count} passages matched.
+kb.answer	Answer
+kb.answerPrompt	The answer appears here with the files it came from.
+kb.starting	Starting the model.
+kb.answering	Asking the model over {count} matched passages.
+kb.answered	Answered, citing {count} passages.
+kb.answeredOne	Answered, citing 1 passage.
+kb.answeredUnsourced	Answered, but it named none of your files, so it is not grounded.
+kb.sources	Sources used
+kb.unsourced	This answer named none of your files, so it is not grounded in them. Nothing above is quoted from your knowledge base.
 wf.title	Workflows
 wf.sub	A workflow is a named list of local tool steps. It runs on this machine, and each step's result is shown, so a failure is visible instead of hidden.
 wf.create	Create

@@ -55,6 +55,7 @@ public final class TestMain {
         testInstallPlan();
         testInstaller();
         testSpokenText();
+        testKnowledgeCitations();
         testPersona();
         testSpeechQueue();
         testEngineStrings();
@@ -243,6 +244,46 @@ public final class TestMain {
 
 
     /** The install plan is the single source of the sizes the installer shows, and it must match what ships. */
+    /**
+     * A grounded answer has to name the passage it came from. The page's own subtitle promises that answers quote the
+     * file and the passage; this test fails if a citation stops reaching the answer, or if an answer that names
+     * nothing is passed off as sourced.
+     */
+    private static void testKnowledgeCitations() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-kb-");
+        com.ryxo.ai.docs.DocumentService docs = new com.ryxo.ai.docs.DocumentService(dir.resolve("docs"));
+        com.ryxo.ai.kb.KnowledgeBase kb = new com.ryxo.ai.kb.KnowledgeBase(dir.resolve("kb"), docs);
+        Path folder = Files.createDirectories(dir.resolve("notes"));
+        Files.writeString(folder.resolve("bakery.txt"),
+                "The bakery opens at seven in the morning. The receipt printer is the Epson TM-T20. "
+                        + "Flour is ordered every Monday from the mill on Saeed Street.");
+        com.ryxo.ai.kb.KnowledgeBase.Source src = kb.addSource(folder);
+        check("a folder is indexed into passages", src.files == 1 && src.passages >= 1,
+                src.files + " files, " + src.passages + " passages");
+        List<com.ryxo.ai.kb.KnowledgeBase.Hit> hits = kb.search("bakery", 3);
+        check("search finds the passage", !hits.isEmpty(), "hits=" + hits.size());
+        String citation = hits.get(0).citation();
+        String prompt = com.ryxo.ai.kb.GroundedAnswer.prompt("When does the bakery open?", hits);
+        check("the prompt labels the passage so the answer can cite it", prompt.contains("[" + citation + "]"), citation);
+
+        String withCitation = "It opens at seven in the morning. [" + citation + "]";
+        String shown = com.ryxo.ai.kb.GroundedAnswer.render(withCitation, hits);
+        check("the citation reaches the answer the page shows",
+                shown.contains(withCitation) && shown.contains(citation)
+                        && shown.contains(com.ryxo.ai.core.I18n.t("kb.sources")),
+                shown.replace('\n', ' ').substring(0, Math.min(110, shown.length())));
+        check("only the passage the answer used is listed",
+                com.ryxo.ai.kb.GroundedAnswer.cited(withCitation, hits).size() == 1, "");
+
+        String bare = "It opens at seven in the morning.";
+        String unsourced = com.ryxo.ai.kb.GroundedAnswer.render(bare, hits);
+        check("an answer that names no passage is marked unsourced",
+                com.ryxo.ai.kb.GroundedAnswer.cited(bare, hits).isEmpty()
+                        && unsourced.contains(com.ryxo.ai.core.I18n.t("kb.unsourced")), "");
+        check("a made-up citation is not counted as a source",
+                com.ryxo.ai.kb.GroundedAnswer.cited("It opens at seven. [missing.txt #9]", hits).isEmpty(), "");
+    }
+
     /** The spoken-text layer: reuse a rewrite, and never speak one that changed the sentence. */
     private static void testSpokenText() throws Exception {
         Path dir = Files.createTempDirectory("ryxo-spoken-");

@@ -24,15 +24,15 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 
 | Status | Count |
 |---|---|
-| VERIFIED COMPLETE | 48 |
+| VERIFIED COMPLETE | 49 |
 | IMPLEMENTED NOT FULLY VERIFIED | 2 |
-| PARTIALLY IMPLEMENTED | 2 |
+| PARTIALLY IMPLEMENTED | 1 |
 | NOT IMPLEMENTED | 10 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
-Built feature records: 52 (48 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 2 PARTIALLY IMPLEMENTED).
+Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
 Records that are not built features (10 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
@@ -44,7 +44,7 @@ Records that are not built features (10 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONA
 | F-003 | Inference engine and chat | VERIFIED COMPLETE | P1 | Chat with a local model, streaming, unlimited length | engine/EngineManager.java, engine/LlamaCppEngine.java, chat/ChatService.java | round-trip test, chat tests | nothing | F-002 | one real message, first token measured | LINUX-VERIFIED |
 | F-004 | Memory store and recall | VERIFIED COMPLETE | P1 | Store approved facts once and use them across conversations | memory/MemoryStore.java, chat/ContextBuilder.java | memory tests | nothing | none | store, dedupe, recall tests | LINUX-VERIFIED |
 | F-005 | Documents import and extraction | VERIFIED COMPLETE | P1 | Import files, extract text, chunk, search inside one | docs/DocumentService.java | document tests | nothing | none | import and extract tests | LINUX-VERIFIED |
-| F-006 | Knowledge base with citations | PARTIALLY IMPLEMENTED | P2 | Index approved sources and answer with citations | kb/KnowledgeBase.java | kb tests | answers are grounded through context, but no page proves a citation reaches an answer | F-005, F-003 | a question asked on the knowledge page with the cited source shown | LINUX-VERIFIED |
+| F-006 | Knowledge base with citations | VERIFIED COMPLETE | P1 | Index approved sources and answer with citations | kb/KnowledgeBase.java, kb/GroundedAnswer.java, ui/KnowledgePage.java | knowledge citations test (7 checks in TestMain) | nothing on the local path; a scanned PDF with no text layer still yields no passages, and the source card says so | F-005, F-003 | asked on the knowledge page against an indexed folder: the answer named [bakery-notes.txt #2] and the page listed that passage under Sources used (/downloads/s172-kb-answer.png) | LINUX-VERIFIED |
 | F-007 | Tools library | VERIFIED COMPLETE | P1 | Ten tools, each gated, confirmation before destructive work | tools/ToolRegistry.java | tool tests | nothing | F-003 | per-tool tests | LINUX-VERIFIED |
 | F-008 | Workflows | VERIFIED COMPLETE | P2 | Reusable local steps with confirmation gates | workflow/WorkflowEngine.java, ui/WorkflowsPage.java | workflow tests | nothing | F-007 | workflow run tests | LINUX-VERIFIED |
 | F-009 | Extensions | VERIFIED COMPLETE | P3 | Manifest scanning and permissions | ext/ExtensionManager.java, ui/ExtensionsPage.java | extension tests | nothing | none | scan and permission tests | LINUX-VERIFIED |
