@@ -41,11 +41,11 @@ public final class Util {
 
     public static String humanBytes(long b) {
         if (b < 0) return "unknown";
-        if (b < 1024) return b + " B";
+        if (b < 1000) return b + " B";
         double v = b;
         String[] units = {"KB", "MB", "GB", "TB"};
         int u = -1;
-        while (v >= 1024 && u < units.length - 1) { v /= 1024; u++; }
+        while (v >= 1000 && u < units.length - 1) { v /= 1000; u++; }
         if (u < 0) return b + " B";
         return String.format(Locale.ROOT, v >= 100 ? "%.0f %s" : v >= 10 ? "%.1f %s" : "%.2f %s", v, units[u]);
     }

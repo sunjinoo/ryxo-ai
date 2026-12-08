@@ -1,0 +1,235 @@
+package com.ryxo.ai.install;
+
+import com.ryxo.ai.editions.EditionRegistry;
+import com.ryxo.ai.engine.RuntimeCatalog;
+import com.ryxo.ai.engine.RuntimeComponent;
+import com.ryxo.ai.models.ModelCatalog;
+import com.ryxo.ai.models.ModelFile;
+import com.ryxo.ai.models.ModelSpec;
+import com.ryxo.ai.voice.tts.TtsComponent;
+import com.ryxo.ai.voice.tts.TtsModelManifest;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What an edition actually downloads, file by file, with the publisher's own sizes and checksums.
+ *
+ * The plan is computed from the model catalog, the runtime catalog and the speech manifest, so there is one source of
+ * truth for every number the installer shows. Nothing here is estimated: a step's size is the byte count recorded by
+ * the publisher, or measured on a file we built ourselves, and a step that cannot be downloaded yet says so instead
+ * of pretending to be ready.
+ */
+public final class InstallPlan {
+
+    public static final String COMPONENT_CORE = "core";
+    public static final String COMPONENT_IMAGES = "image-generation";
+    public static final String COMPONENT_VOICE = "voice-output";
+
+    /** The recognition model an edition installs by default. */
+    public static final String DEFAULT_STT_MODEL = "whisper-large-v3-turbo-q5";
+
+    /** The measured size of the portable Python tree the Egyptian voice runs on. */
+    public static final long PORTABLE_PYTHON_BYTES = 1_977_803_746L;
+
+    public static final class Step {
+        public final String id;
+        public final String component;
+        public final String label;
+        public final String kind;
+        public final long bytes;
+        public final String sha256;
+        public final String url;
+        public final String license;
+        public final String dest;
+        public final boolean available;
+        public final boolean optional;
+        public final String note;
+
+        Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
+             String license, String dest, boolean available, String note) {
+            this(id, component, label, kind, bytes, sha256, url, license, dest, available, false, note);
+        }
+
+        Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
+             String license, String dest, boolean available, boolean optional, String note) {
+            this.id = id;
+            this.component = component;
+            this.label = label;
+            this.kind = kind;
+            this.bytes = bytes;
+            this.sha256 = sha256;
+            this.url = url;
+            this.license = license;
+            this.dest = dest;
+            this.available = available;
+            this.optional = optional;
+            this.note = note;
+        }
+
+        public String sizeLabel() { return com.ryxo.ai.core.Util.humanBytes(bytes); }
+    }
+
+    private final String edition;
+    private final String platform;
+    private final List<Step> steps;
+
+    private InstallPlan(String edition, String platform, List<Step> steps) {
+        this.edition = edition;
+        this.platform = platform;
+        this.steps = steps;
+    }
+
+    public static InstallPlan forEdition(String editionId) {
+        return forEdition(editionId, RuntimeCatalog.platformId(), false);
+    }
+
+    public static InstallPlan forEdition(String editionId, String platform, boolean vulkan) {
+        EditionRegistry registry = EditionRegistry.load(editionId);
+        EditionRegistry.Edition edition = registry.byId(editionId);
+        if (edition == null) throw new IllegalArgumentException("no such edition: " + editionId);
+        ModelCatalog models = ModelCatalog.load();
+        RuntimeCatalog runtimes = RuntimeCatalog.load();
+        List<Step> steps = new ArrayList<Step>();
+
+        if (edition.components.contains(COMPONENT_CORE)) {
+            String level = "lite".equals(editionId) ? "compact" : "large";
+            ModelSpec spec = models.byLevel(level);
+            if (spec == null) throw new IllegalStateException("the model catalog has no '" + level + "' engine");
+            for (ModelFile f : spec.files) {
+                steps.add(new Step("engine:" + f.name, COMPONENT_CORE, spec.name, "engine-model", f.bytes, f.sha256,
+                        f.url, spec.license, "models/" + spec.id + "/" + f.name, true, ""));
+            }
+            RuntimeComponent llama = runtimes.forPlatform("llm", platform, vulkan);
+            if (llama == null) throw new IllegalStateException("no llama.cpp runtime for " + platform);
+            steps.add(runtimeStep(llama, COMPONENT_CORE, "llama-runtime"));
+            if (edition.has("stt")) {
+                RuntimeComponent stt = runtimes.forPlatform("stt", platform, false);
+                if (stt != null) steps.add(runtimeStep(stt, COMPONENT_CORE, "recognition-runtime"));
+                RuntimeComponent sttModel = runtimes.byId(DEFAULT_STT_MODEL);
+                if (sttModel != null) {
+                    steps.add(new Step("stt-model:" + sttModel.id, COMPONENT_CORE, "Speech recognition model",
+                            "recognition-model", sttModel.bytes, sttModel.sha256, sttModel.url, sttModel.license,
+                            "runtimes/stt-models/" + sttModel.id, !sttModel.sha256.isEmpty(), ""));
+                }
+            }
+        }
+
+        if (edition.components.contains(COMPONENT_IMAGES) || edition.components.contains("image-generation-optional")) {
+            boolean optional = !edition.components.contains(COMPONENT_IMAGES);
+            RuntimeComponent sd = runtimes.forPlatform("image", platform, false);
+            if (sd != null) steps.add(runtimeStep(sd, COMPONENT_IMAGES, "image-runtime", optional));
+            RuntimeComponent sdModel = runtimes.byId("sd15-gguf-q8");
+            if (sdModel != null) {
+                steps.add(new Step("image-model:" + sdModel.id, COMPONENT_IMAGES, "Image model (SD 1.5, Q8_0)",
+                        "image-model", sdModel.bytes, sdModel.sha256, sdModel.url, sdModel.license,
+                        "runtimes/image-models/" + sdModel.id, !sdModel.sha256.isEmpty(), optional, ""));
+            }
+        }
+
+        if (edition.components.contains(COMPONENT_VOICE)) {
+            steps.add(new Step("voice:python", COMPONENT_VOICE, "Portable Python runtime for the voice",
+                    "voice-runtime", PORTABLE_PYTHON_BYTES, "", "", "Python (PSF) and pinned wheels (BSD/MIT/Apache-2.0)",
+                    "voice/python", false,
+                    "Built and measured on the build machine. The distributable archive is not produced yet, so this "
+                            + "step is listed but cannot be downloaded until it is."));
+            TtsModelManifest voice = TtsModelManifest.namaa();
+            for (TtsComponent c : voice.components) {
+                if (!c.required || c.bytes <= 0) continue;
+                steps.add(new Step("voice:" + c.name, COMPONENT_VOICE, "Egyptian voice: " + c.name, "voice-model",
+                        c.bytes, c.sha256, c.url(), voice.license, "voice/model/" + c.name, !c.sha256.isEmpty(), ""));
+            }
+        }
+        return new InstallPlan(editionId, platform, steps);
+    }
+
+    private static Step runtimeStep(RuntimeComponent c, String component, String kind) {
+        return runtimeStep(c, component, kind, false);
+    }
+
+    private static Step runtimeStep(RuntimeComponent c, String component, String kind, boolean optional) {
+        return new Step("runtime:" + c.id, component, c.id + " " + c.version, kind, c.bytes, c.sha256, c.url,
+                c.license, "runtimes/" + c.id + "/" + c.version, !c.sha256.isEmpty(), optional,
+                c.note == null ? "" : c.note);
+    }
+
+    public String edition() { return edition; }
+
+    public String platform() { return platform; }
+
+    public List<Step> steps() { return new ArrayList<Step>(steps); }
+
+    public long totalBytes() {
+        long t = 0;
+        for (Step s : steps) if (!s.optional) t += s.bytes;
+        return t;
+    }
+
+    /** The optional components, which the user can decline without losing the edition's main capability. */
+    public long optionalBytes() {
+        long t = 0;
+        for (Step s : steps) if (s.optional) t += s.bytes;
+        return t;
+    }
+
+    public long bytesFor(String component) {
+        long t = 0;
+        for (Step s : steps) if (s.component.equals(component)) t += s.bytes;
+        return t;
+    }
+
+    public Map<String, Long> componentTotals() {
+        Map<String, Long> m = new LinkedHashMap<String, Long>();
+        for (Step s : steps) {
+            Long prev = m.get(s.component);
+            m.put(s.component, (prev == null ? 0 : prev) + s.bytes);
+        }
+        return m;
+    }
+
+    public boolean complete() {
+        for (Step s : steps) if (!s.available) return false;
+        return true;
+    }
+
+    /** Gigabytes as the product quotes them: decimal, two places. */
+    public String totalGb() {
+        return String.format("%.2f GB", totalBytes() / 1_000_000_000.0);
+    }
+
+    /** One line for the installer header: what is required, and what is optional on top. */
+    public String summary() {
+        StringBuilder b = new StringBuilder(totalGb());
+        if (optionalBytes() > 0) {
+            b.append(" plus ").append(String.format("%.2f GB", optionalBytes() / 1_000_000_000.0))
+                    .append(" optional");
+        }
+        return b.toString();
+    }
+
+    public String table() {
+        StringBuilder b = new StringBuilder();
+        b.append(edition).append(" on ").append(platform).append('\n');
+        String component = null;
+        for (Step s : steps) {
+            if (!s.component.equals(component)) {
+                component = s.component;
+                b.append("  ").append(component).append("  ")
+                        .append(String.format("%.2f GB", bytesFor(component) / 1_000_000_000.0)).append('\n');
+            }
+            b.append("    ").append(pad(s.label, 54)).append(pad(s.sizeLabel(), 11))
+                    .append(s.optional ? "optional  " : "")
+                    .append(s.available ? "" : "(not downloadable yet)").append('\n');
+        }
+        b.append("  total ").append(summary()).append('\n');
+        return b.toString();
+    }
+
+    private static String pad(String s, int n) {
+        StringBuilder b = new StringBuilder(s == null ? "" : s);
+        while (b.length() < n) b.append(' ');
+        return b.toString();
+    }
+}

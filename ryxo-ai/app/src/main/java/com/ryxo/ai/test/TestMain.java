@@ -10,6 +10,7 @@ import com.ryxo.ai.crypto.ComponentVault;
 import com.ryxo.ai.crypto.InstallKey;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
+import com.ryxo.ai.install.InstallPlan;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.GgufReader;
 import com.ryxo.ai.models.ModelCatalog;
@@ -49,6 +50,7 @@ public final class TestMain {
         testSettings();
         testEditions();
         testCrypto();
+        testInstallPlan();
         testCatalog();
         testResumeAndChecksum();
         if (network) testRealModelInstall();
@@ -245,6 +247,42 @@ public final class TestMain {
 
     private interface IoRunnable {
         void run() throws Exception;
+    }
+
+
+    /** The install plan is the single source of the sizes the installer shows, and it must match what ships. */
+    private static void testInstallPlan() throws Exception {
+        InstallPlan lite = InstallPlan.forEdition("lite", "linux-x64", false);
+        InstallPlan max = InstallPlan.forEdition("max", "linux-x64", false);
+        InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
+        check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
+        check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
+        check("Infinity is 11.24 GB with images optional on top",
+                inf.totalBytes() == 11_237_952_338L && inf.optionalBytes() == 1_801_263_255L,
+                inf.totalBytes() + " + " + inf.optionalBytes() + " optional, " + inf.totalGb());
+        boolean maxVoice = false, maxStt = false, maxImages = false;
+        for (InstallPlan.Step s : max.steps()) {
+            if ("voice-model".equals(s.kind) || "voice-runtime".equals(s.kind)) maxVoice = true;
+            if ("recognition-model".equals(s.kind) || "recognition-runtime".equals(s.kind)) maxStt = true;
+            if ("image-model".equals(s.kind)) maxImages = true;
+        }
+        check("Max carries the full engine and images, and no voice or recognition files",
+                maxImages && !maxVoice && !maxStt, "images=" + maxImages + " voice=" + maxVoice + " stt=" + maxStt);
+        boolean liteExtra = false;
+        for (InstallPlan.Step s : lite.steps()) if (!"core".equals(s.component)) liteExtra = true;
+        check("Lite downloads nothing but the core", !liteExtra, "");
+        check("Infinity keeps recognition and the Egyptian voice", inf.bytesFor("voice-output") > 5_000_000_000L
+                && inf.bytesFor("core") == 6_053_117_007L, inf.bytesFor("core") + " core");
+        int bad = 0, ready = 0;
+        for (InstallPlan.Step s : inf.steps()) {
+            if (s.available) {
+                ready++;
+                if (s.sha256.length() != 64 || s.url.isEmpty()) bad++;
+            }
+        }
+        check("every downloadable step carries a real url and a 64-character sha256", bad == 0, ready + " steps ready");
+        check("a step that cannot be downloaded yet is marked, not invented",
+                !inf.complete() && lite.complete() && max.complete(), "infinity complete=" + inf.complete());
     }
 
     private static void check(String name, boolean ok, String detail) {

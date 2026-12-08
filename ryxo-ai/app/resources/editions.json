@@ -20,7 +20,7 @@
         "Any subject, with no topic limits added by the app",
         "Egyptian Arabic voice"
       ],
-      "limit": "Core install is about 6.1 GB, plus the 5.18 GB Egyptian voice component and the optional 1.76 GB image component. Each component is downloaded during installation, only after its size and licence are shown.",
+      "limit": "11.24 GB: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.",
       "removes": [],
       "capabilities_added": [],
       "components": [
@@ -36,12 +36,12 @@
       "tagline": "The assistant, without the workshop.",
       "description": "The full Infinity engine with image generation, and no voice at all. Chat and images, the whole brain.",
       "features": [
-        "Engine around 5.4 GB (Qwen2.5-7B, the same as Infinity)",
+        "Engine 5.47 GB with its runtime (Qwen2.5-7B, the same as Infinity)",
         "Image generation",
         "Any subject, with no topic limits added by the app",
         "Everything stays on the machine"
       ],
-      "limit": "About 7.85 GB: the full engine, recognition-free core of 6.05 GB plus the 1.80 GB image component. No voice at all.",
+      "limit": "About 7.27 GB: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.",
       "removes": [
         "wake-word-custom",
         "voice-egyptian",
