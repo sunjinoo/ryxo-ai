@@ -46,6 +46,14 @@ public final class Main extends Application {
     private SetupPage setupPage;
     private Region setupNode;
     private Region wizardNode;
+    private DocumentsPage documentsPage;
+    private KnowledgePage knowledgePage;
+    private WorkflowsPage workflowsPage;
+    private ExtensionsPage extensionsPage;
+    private Region documentsNode;
+    private Region knowledgeNode;
+    private Region workflowsNode;
+    private Region extensionsNode;
     private Region voiceNode;
     private Region memoryNode;
     private Scene scene;
@@ -74,6 +82,14 @@ public final class Main extends Application {
         voiceNode = voicePage.build();
         setupPage = new SetupPage();
         setupNode = setupPage.build();
+        documentsPage = new DocumentsPage();
+        documentsNode = documentsPage.build();
+        knowledgePage = new KnowledgePage();
+        knowledgeNode = knowledgePage.build();
+        workflowsPage = new WorkflowsPage();
+        workflowsNode = workflowsPage.build();
+        extensionsPage = new ExtensionsPage();
+        extensionsNode = extensionsPage.build();
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
             // working chat rather than a window that says no model is active.
@@ -165,6 +181,22 @@ public final class Main extends Application {
         navSetup.getStyleClass().add("nav");
         navSetup.setMaxWidth(Double.MAX_VALUE);
         navSetup.setOnAction(e -> show("setup"));
+        Button navDocs = new Button("Documents");
+        navDocs.getStyleClass().add("nav");
+        navDocs.setMaxWidth(Double.MAX_VALUE);
+        navDocs.setOnAction(e -> show("documents"));
+        Button navKb = new Button("Knowledge");
+        navKb.getStyleClass().add("nav");
+        navKb.setMaxWidth(Double.MAX_VALUE);
+        navKb.setOnAction(e -> show("knowledge"));
+        Button navFlows = new Button("Workflows");
+        navFlows.getStyleClass().add("nav");
+        navFlows.setMaxWidth(Double.MAX_VALUE);
+        navFlows.setOnAction(e -> show("workflows"));
+        Button navExt = new Button("Extensions");
+        navExt.getStyleClass().add("nav");
+        navExt.setMaxWidth(Double.MAX_VALUE);
+        navExt.setOnAction(e -> show("extensions"));
         Button navModels = new Button("Models");
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -176,7 +208,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navModels, fresh, conversationList, mic);
         sidebarNode = side;
         return side;
     }
@@ -318,7 +350,16 @@ public final class Main extends Application {
         boolean mem = "memory".equals(page);
         boolean voi = "voice".equals(page);
         boolean setup = "setup".equals(page);
-        root.setCenter(setup ? setupNode : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        boolean docs = "documents".equals(page);
+        boolean kb = "knowledge".equals(page);
+        boolean flows = "workflows".equals(page);
+        boolean ext = "extensions".equals(page);
+        root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : flows ? workflowsNode
+                : ext ? extensionsNode : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        if (docs && documentsPage != null) documentsPage.refresh();
+        if (kb && knowledgePage != null) knowledgePage.refresh();
+        if (flows && workflowsPage != null) workflowsPage.refresh();
+        if (ext && extensionsPage != null) extensionsPage.refresh();
         if (setup && setupPage != null) setupPage.refresh();
         if (voi && voicePage != null) voicePage.refresh();
         if (models && modelsPage != null) modelsPage.refresh();

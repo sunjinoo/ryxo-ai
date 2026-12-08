@@ -38,6 +38,11 @@ public final class App {
     public static VoiceService voice;
     public static DocumentService documents;
     public static KnowledgeBase knowledge;
+    public static com.ryxo.ai.tools.ToolRegistry tools;
+    public static com.ryxo.ai.workflow.WorkflowEngine workflows;
+    public static com.ryxo.ai.ext.ExtensionManager extensions;
+    public static com.ryxo.ai.assistant.PermissionStore permissions;
+    public static com.ryxo.ai.assistant.AuditLog audit;
 
     private App() { }
 
@@ -83,6 +88,12 @@ public final class App {
         com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> history.recall(q, 3);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
         modelManager.addListener(status -> writeLinkFile());
+        tools = new com.ryxo.ai.tools.ToolRegistry(documents, engines);
+        workflows = new com.ryxo.ai.workflow.WorkflowEngine(AppPaths.workflows(), tools);
+        extensions = new com.ryxo.ai.ext.ExtensionManager(AppPaths.extensions());
+        extensions.scan();
+        permissions = new com.ryxo.ai.assistant.PermissionStore(AppPaths.root().resolve("permissions"));
+        audit = new com.ryxo.ai.assistant.AuditLog(AppPaths.root().resolve("audit"));
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
         voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());
         writeLinkFile();
