@@ -194,8 +194,12 @@ public final class TestMain {
         check("infinity has everything", master.has("knowledge-base") && master.has("workflows")
                 && master.has("lisa-desktop-control") && master.has("extensions"), "");
         EditionRegistry max = EditionRegistry.load("max");
-        check("max has lisa", max.has("lisa-voice") && max.has("stt") && max.has("tts"), "");
-        check("max keeps everything but the Egyptian voice", max.has("knowledge-base") && max.has("workflows") && !max.has("voice-egyptian") && max.has("voice-piper"), "");
+        check("max has no voice stack at all", !max.has("lisa-voice") && !max.has("stt") && !max.has("tts"), "");
+        check("max has the full brain and images but no voice", max.has("knowledge-base") && max.has("workflows")
+                && max.has("image-generation") && !max.has("voice-egyptian") && !max.has("voice-piper")
+                && !max.has("tts") && !max.has("stt"),
+                "kb=" + max.has("knowledge-base") + " wf=" + max.has("workflows") + " img=" + max.has("image-generation")
+                + " tts=" + max.has("tts") + " stt=" + max.has("stt"));
         EditionRegistry lite = EditionRegistry.load("lite");
         check("lite has chat", lite.has("chat") && lite.has("models-basic") && lite.has("memory-basic"), "");
         check("lite has no voice assistant", !lite.has("lisa-voice") && !lite.has("stt"), "");
@@ -210,6 +214,8 @@ public final class TestMain {
         for (com.ryxo.ai.editions.EditionRegistry.Edition e : master.all()) if ("lite".equals(e.id)) liteEdition = e;
         check("Infinity adds no topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(master.master())
                 .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
+        check("Max adds no topic limits either", com.ryxo.ai.editions.TopicPolicy.forEdition(
+                EditionRegistry.load("max").active()).equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
         check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
                 .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
         check("a memory is the fact, not the whole message",

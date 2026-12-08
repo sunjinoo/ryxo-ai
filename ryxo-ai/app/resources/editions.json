@@ -22,27 +22,11 @@
       ],
       "limit": "Core install is about 6.1 GB, plus the 5.18 GB Egyptian voice component and the optional 1.76 GB image component. Each component is downloaded during installation, only after its size and licence are shown.",
       "removes": [],
-      "capabilities_added": [
-        "knowledge-base",
-        "doc-advanced",
-        "coding-workspace",
-        "workflows",
-        "extensions",
-        "image-understanding",
-        "audio-tools",
-        "model-config",
-        "advanced-permissions",
-        "personalization",
-        "advanced-customization",
-        "extension-dev",
-        "structured-notes",
-        "wake-word-custom",
-        "image-generation"
-      ],
+      "capabilities_added": [],
       "components": [
         "core",
         "voice-output",
-        "image-generation",
+        "image-generation-optional",
         "wake-word-custom"
       ]
     },
@@ -50,44 +34,27 @@
       "id": "max",
       "name": "Max",
       "tagline": "The assistant, without the workshop.",
-      "description": "Everything Infinity has, with the lighter Arabic voice instead of the Egyptian one. Same engine, same features.",
+      "description": "The full Infinity engine with image generation, and no voice at all. Chat and images, the whole brain.",
       "features": [
-        "Everything in Lite",
-        "Lisa voice assistant and desktop control",
-        "Speech recognition and speech output",
-        "Document analysis, writing and coding help",
-        "Advanced memory and conversation search",
-        "Model switching",
-        "Any subject, with no topic limits added by the app",
         "Engine around 5.4 GB (Qwen2.5-7B, the same as Infinity)",
-        "Lightweight Arabic voice (Modern Standard Arabic)"
+        "Image generation",
+        "Any subject, with no topic limits added by the app",
+        "Everything stays on the machine"
       ],
-      "limit": "Core install is about 6.1 GB: the same engine, recognition, runtimes and application as Infinity. The voice is the difference: about 0.09 GB here instead of Infinity's 5.18 GB Egyptian voice.",
+      "limit": "About 7.85 GB: the full engine, recognition-free core of 6.05 GB plus the 1.80 GB image component. No voice at all.",
       "removes": [
         "wake-word-custom",
-        "voice-egyptian"
-      ],
-      "capabilities_added": [
-        "memory-advanced",
+        "voice-egyptian",
+        "voice-piper",
         "voice-full",
         "lisa-voice",
-        "lisa-desktop-control",
         "stt",
         "tts",
-        "doc-analysis",
-        "writing-tools",
-        "coding-assist",
-        "conversation-org",
-        "history-search",
-        "model-switch",
-        "tools-library",
-        "context-management",
-        "dashboard-custom",
-        "conversation-summary"
+        "audio-tools"
       ],
+      "capabilities_added": [],
       "components": [
         "core",
-        "voice-piper",
         "image-generation"
       ]
     },
