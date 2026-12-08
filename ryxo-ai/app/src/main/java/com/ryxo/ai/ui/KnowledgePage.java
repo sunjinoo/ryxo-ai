@@ -84,7 +84,7 @@ public final class KnowledgePage {
             box.getChildren().addAll(name, meta, remove);
             list.getChildren().add(box);
         }
-        status.setText(I18n.t(sources.size() == 1 ? "kb.indexedOne" : "kb.indexed", "count", sources.size()));
+        status.setText(sources.isEmpty() ? I18n.t("kb.indexedZero") : I18n.t(sources.size() == 1 ? "kb.indexedOne" : "kb.indexed", "count", sources.size()));
     }
 
     private void chooseFolder() {

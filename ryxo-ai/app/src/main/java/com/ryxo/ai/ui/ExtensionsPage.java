@@ -66,7 +66,7 @@ public final class ExtensionsPage {
             list.getChildren().add(box);
         }
         int n = App.extensions.all().size();
-        status.setText(n == 1 ? I18n.t("extensions.one") : I18n.t("extensions.many", "count", n));
+        status.setText(n == 0 ? I18n.t("extensions.zero") : n == 1 ? I18n.t("extensions.one") : I18n.t("extensions.many", "count", n));
         // The folder is a path, so it is read left to right and keeps its own direction on a line of its own.
         // On the same line as the count, the path's leading slash landed at the far end and the pair read as a fraction.
         Label where = new Label(String.valueOf(App.extensions.dir()));

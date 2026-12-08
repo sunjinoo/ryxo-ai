@@ -47,6 +47,7 @@ extensions.enable	تشغيل
 extensions.disable	إيقاف
 extensions.remove	إزالة
 extensions.one	إضافة واحدة
+extensions.zero	0 إضافة
 extensions.many	{count} إضافات
 extensions.status	{count} في {dir}.
 permissions.title	الأذونات والنشاط
@@ -61,6 +62,7 @@ permissions.allow	اسمح
 permissions.deny	امنع
 permissions.now	{id} الآن {state}.
 permissions.toolOne	أداة واحدة
+permissions.toolsZero	0 أداة
 permissions.tools	{count} أدوات
 permissions.actionOne	إجراء واحد مسجّل
 permissions.actions	{count} إجراء مسجّل
@@ -101,6 +103,7 @@ kb.passages	{count} مقطع
 kb.meta	{files}، {passages}، أُضيف {date}
 kb.remove	إزالة
 kb.indexedOne	مصدر واحد مفهرس.
+kb.indexedZero	0 مصدر مفهرس.
 kb.indexed	{count} مصادر مفهرسة.
 kb.chooseTitle	إضافة مجلد إلى قاعدة المعرفة
 kb.added	فُهرس {path}: {files}، {passages}.
@@ -144,7 +147,7 @@ Settings	الإعدادات
 Dark mode	الوضع الداكن
 Disconnect	فصل
 Find it	ابحث عنه
-img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل.\nليس جزءاً من أي نسخة افتراضياً:\nحجمه 1.76 غيغابايت ورخصته CreativeML Open RAIL-M،\nفلا يُنزَّل إلا عندما تطلبه.
+img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل.\nليس جزءاً من أي نسخة افتراضية.\nحجمه 1.76 غيغابايت ورخصته CreativeML Open RAIL-M.\nولا يُنزَّل إلا عند تثبيته.
 img.noRuntime	لا يوجد محرّك صور مسجّل لهذه المنصة.
 img.downloading	جارٍ تنزيل نموذج الصور. رخصته CreativeML Open RAIL-M.
 img.progress	{file}  {done} من {total}
@@ -299,8 +302,8 @@ chat.copied	اتنقل {n} حرف
 chat.thinking	ليزا بتفكر
 chat.ready	جاهز
 engine.noModel	مفيش موديل شغال
-image.msgNoRuntime	توليد الصور محتاج بيئة stable-diffusion.cpp، وهي مش متسطبة. سطّبها من الموديلات، توليد الصور.
-image.msgNoModel	توليد الصور محتاج موديل صور مرخّص، وهو مش متسطب. سطّبه من الموديلات، توليد الصور.
+image.msgNoRuntime	توليد الصور يحتاج بيئة stable-diffusion.cpp، وهي غير منصّبة. ثبّتها من صفحة الموديلات، قسم توليد الصور.
+image.msgNoModel	توليد الصور يحتاج موديل صور مرخّصاً، وهو غير منصّب. ثبّته من صفحة الموديلات، قسم توليد الصور.
 image.msgModelWord	موديل الصور
 image.msgReady	جاهز: {model} من خلال stable-diffusion.cpp{licence}.
 voice.profile.soft.desc	هادئ ومتأني، للجلسات المتأخرة.

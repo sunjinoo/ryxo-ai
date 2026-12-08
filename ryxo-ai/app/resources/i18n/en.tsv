@@ -47,6 +47,7 @@ extensions.enable	Enable
 extensions.disable	Disable
 extensions.remove	Remove
 extensions.one	1 extension
+extensions.zero	0 extensions
 extensions.many	{count} extensions
 extensions.status	{count} found in {dir}.
 permissions.title	Permissions and activity
@@ -61,6 +62,7 @@ permissions.allow	Allow
 permissions.deny	Deny
 permissions.now	{id} is now {state}.
 permissions.toolOne	1 tool
+permissions.toolsZero	0 tools
 permissions.tools	{count} tools
 permissions.actionOne	1 recorded action
 permissions.actions	{count} recorded actions
@@ -101,6 +103,7 @@ kb.passages	{count} passages
 kb.meta	{files}, {passages}, added {date}
 kb.remove	Remove
 kb.indexedOne	1 source indexed.
+kb.indexedZero	0 sources indexed.
 kb.indexed	{count} sources indexed.
 kb.chooseTitle	Add a folder to the knowledge base
 kb.added	Indexed {path}: {files}, {passages}.

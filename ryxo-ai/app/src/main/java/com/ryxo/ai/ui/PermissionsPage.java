@@ -80,7 +80,7 @@ public final class PermissionsPage {
             list.getChildren().add(l);
         }
         status.setText(I18n.t("permissions.status",
-                "tools", tools.size() == 1 ? I18n.t("permissions.toolOne") : I18n.t("permissions.tools", "count", tools.size()),
+                "tools", tools.isEmpty() ? I18n.t("permissions.toolsZero") : tools.size() == 1 ? I18n.t("permissions.toolOne") : I18n.t("permissions.tools", "count", tools.size()),
                 "actions", entries.size() == 1 ? I18n.t("permissions.actionOne")
                         : I18n.t("permissions.actions", "count", entries.size())));
     }
