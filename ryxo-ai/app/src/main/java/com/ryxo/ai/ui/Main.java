@@ -263,16 +263,11 @@ public final class Main extends Application {
                 name.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
                 Bidi.apply(name, rowTitle(c));
                 HBox.setHgrow(name, Priority.ALWAYS);
-                Button more = new Button("\u22EF");
+                // The glyph is a label, and the row itself answers the click. A button here took the click and then
+                // never ran its action, so the button was there to look at and did nothing when it was pressed.
+                Label more = new Label("\u22EF");
                 more.getStyleClass().add("convmenu");
-                more.setOnAction(e -> {
-                    // The same menu the row shows on a right click. It is shown after this click has finished, because
-                    // a menu opened from inside the click was taken straight back down again and the button did nothing.
-                    javafx.application.Platform.runLater(() -> {
-                        ContextMenu menu = getContextMenu();
-                        if (menu != null) menu.show(more, Side.RIGHT, 0, 0);
-                    });
-                });
+                more.setMinWidth(Region.USE_PREF_SIZE);
                 // The folder tag is its own label so it keeps its place: the name gives up width first, the tag
                 // never does, and the menu button stays where it can be clicked.
                 String folder = rowFolder(c);
@@ -290,7 +285,18 @@ public final class Main extends Application {
                 // The row is tied to the width of the cell. Without this the row grew to fit the longest name and the
                 // menu button was pushed past the edge of the sidebar, out of sight and out of reach.
                 row.setMinWidth(0);
-                row.prefWidthProperty().bind(widthProperty().subtract(20));
+                row.maxWidthProperty().bind(widthProperty().subtract(20));
+                // A click on the menu glyph at the end of the row opens the same menu a right click does.
+                // Opened on the press, the same moment the row's own right-click menu opens. Opened any later the menu
+                // was put up and taken down again before it could be used.
+                setOnMousePressed(e -> {
+                    if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY
+                            && e.getX() >= getWidth() - more.getWidth() - 12) {
+                        e.consume();
+                        ContextMenu menu = new ContextMenu(rowMenu(c).toArray(new MenuItem[0]));
+                        menu.show(more, Side.RIGHT, 0, 0);
+                    }
+                });
                 setText(null);
                 setGraphic(row);
                 setContextMenu(new ContextMenu(rowMenu(c).toArray(new MenuItem[0])));
@@ -756,7 +762,7 @@ public final class Main extends Application {
         a.setTitle(I18n.t("conv.deleteTitle"));
         a.setHeaderText(null);
         a.setContentText(I18n.t("conv.deleteConfirm", "title", c.displayTitle()));
-        ButtonType yes = new ButtonType(I18n.t("conv.delete"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType yes = new ButtonType(I18n.t("conv.deleteAction"), ButtonBar.ButtonData.OK_DONE);
         a.getButtonTypes().setAll(yes, ButtonType.CANCEL);
         a.initOwner(stage);
         if (a.showAndWait().orElse(ButtonType.CANCEL) != yes) return;

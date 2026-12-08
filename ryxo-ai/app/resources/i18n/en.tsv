@@ -453,6 +453,7 @@ conv.folderTitle	Folder
 conv.folderLabel	Folder name (leave empty for none)
 conv.archive	Archive
 conv.unarchive	Unarchive
+conv.deleteAction	Delete
 conv.delete	Delete...
 conv.deleteTitle	Delete conversation
 conv.deleteConfirm	Delete "{title}"? Its messages are removed from this machine and this cannot be undone.

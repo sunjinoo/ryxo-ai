@@ -453,6 +453,7 @@ conv.folderTitle	المجلد
 conv.folderLabel	اسم المجلد (اتركه فارغا لعدم وجود مجلد)
 conv.archive	أرشفة
 conv.unarchive	إلغاء الأرشفة
+conv.deleteAction	حذف
 conv.delete	حذف...
 conv.deleteTitle	حذف المحادثة
 conv.deleteConfirm	حذف "{title}"؟ ستمسح رسائلها من هذا الجهاز ولا يمكن التراجع.
