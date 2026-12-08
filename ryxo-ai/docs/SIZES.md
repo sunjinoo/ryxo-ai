@@ -61,18 +61,19 @@ Q5_K_M), by taking `du -sb` of the package, the application folder and the data 
 
 | What | Bytes | What it measures |
 | --- | --- | --- |
-| `ryxo-ai-lite-linux-x64.tar.gz` | 41,542,346 | the package: application, its jars and its own Java runtime |
-| the same package unpacked | 105,152,317 | the application's own footprint on disk, 87 files |
+| `ryxo-ai-lite-linux-x64.tar.gz` | 41,519,627 | the package as it is downloaded: application, its jars and its own Java runtime, compressed |
+| the same package unpacked | 105,130,769 | the application's own footprint on disk |
 | components the installer downloads | 546,017,336 | engine model and llama.cpp runtime, stored encrypted |
 | data folder after a complete install | 546,273,807 | models, runtimes, profile, logs |
-| application plus data folder | 651,426,124 | about 0.65 GB: the real on-disk figure for Lite |
+| application plus data folder | 651,404,576 | about 0.65 GB: the real on-disk figure for Lite |
 | cache while the engine runs | 607,126,022 | decrypted model (522,186,592) plus the unpacked runtime (~61 MB) |
 | peak while the engine runs | about 1.2 GB | the two rows above together |
 | cache after a clean exit | 8,192 | the decrypted copies are deleted at exit; only empty folders remain |
 
 The 0.55 GB on the Lite card is the download figure: 546,017,336 bytes of components, in decimal
-gigabytes the way the product quotes them. It does not include the application, which is the
-separate 42 MB package above. Closing the window removes the decrypted copies; a run that was
+gigabytes the way the product quotes them. It does not include the application, and the two figures for
+the application are the same package measured twice: 41.5 MB compressed as it is downloaded, 105.1 MB
+once unpacked on disk. The cards quote the unpacked one because that is the space it takes. Closing the window removes the decrypted copies; a run that was
 killed instead of closed leaves them, and the next clean exit removes them.
 
 ## Module trimming: the resolved list against the shipped list
