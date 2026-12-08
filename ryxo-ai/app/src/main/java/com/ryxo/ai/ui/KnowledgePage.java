@@ -33,6 +33,7 @@ public final class KnowledgePage {
     private final VBox results = new VBox(6);
     private final TextField query = new TextField();
     private final TextArea answer = new TextArea();
+    private ScrollPane page;
     private boolean asking;
 
     public Region build() {
@@ -45,6 +46,7 @@ public final class KnowledgePage {
         ScrollPane scroll = new ScrollPane(list);
         scroll.setFitToWidth(true);
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        page = scroll;
         refresh();
         return scroll;
     }
@@ -172,10 +174,8 @@ public final class KnowledgePage {
 
     private void answerFrom(String q, List<KnowledgeBase.Hit> hits) {
         List<ChatMessage> messages = new ArrayList<ChatMessage>();
-        messages.add(ChatMessage.system("You answer from the user's own files, in "
-                + ("ar".equals(I18n.lang()) ? "Egyptian Arabic" : "English")
-                + ". You never invent a fact the passages do not contain, and you always name the passage a sentence "
-                + "came from, exactly as it was labelled for you."));
+        messages.add(ChatMessage.system(GroundedAnswer.instruction(hits) + " Answer in "
+                + ("ar".equals(I18n.lang()) ? "Egyptian Arabic." : "English.")));
         messages.add(ChatMessage.user(GroundedAnswer.prompt(q, hits)));
         asking = true;
         refresh();
@@ -184,7 +184,7 @@ public final class KnowledgePage {
         StringBuilder full = new StringBuilder();
         Thread worker = new Thread(() -> {
             try {
-                App.engines.generate(messages, new TokenListener() {
+                App.engines.generate(messages, 0.2, 220, new TokenListener() {
                     @Override public void onToken(String piece) {
                         full.append(piece);
                         Platform.runLater(() -> answer.setText(GroundedAnswer.render(full.toString(), hits)));
@@ -193,13 +193,19 @@ public final class KnowledgePage {
                     @Override public void onDone(String text) {
                         Platform.runLater(() -> {
                             asking = false;
-                            String shown = GroundedAnswer.render(full.length() == 0 ? text : full.toString(), hits);
+                            String raw = full.length() == 0 ? text : full.toString();
+                            String shown = GroundedAnswer.render(raw, hits);
                             answer.setText(shown);
                             refresh();
-                            int used = GroundedAnswer.cited(shown, hits).size();
-                            status.setText(used == 0 ? I18n.t("kb.answeredUnsourced")
+                            // The status is read off what the model said, not off the rendered pane: the pane names
+                            // the passage the app matched, which would otherwise count as a second citation.
+                            int used = GroundedAnswer.cited(raw, hits).size();
+                            status.setText(GroundedAnswer.mislabelled(raw, hits) ? I18n.t("kb.answerMislabelled")
+                                    : !GroundedAnswer.hasContent(raw, hits) ? I18n.t("kb.answerFailed")
+                                    : used == 0 ? I18n.t("kb.answeredUnsourced")
                                     : used == 1 ? I18n.t("kb.answeredOne")
                                     : I18n.t("kb.answered", "count", used));
+                            if (page != null) page.setVvalue(1);
                         });
                     }
 

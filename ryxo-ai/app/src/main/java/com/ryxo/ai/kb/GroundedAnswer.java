@@ -29,13 +29,74 @@ public final class GroundedAnswer {
         return b.toString();
     }
 
-    /** The question, under the passages, with the citation rule stated as a condition on the answer. */
+    /**
+     * The instruction the model gets, with the shape of an answer spelled out: the fact in plain words first, then the
+     * label of the passage it came from. A label on its own is not an answer, and the page rejects one that is.
+     */
+    public static String instruction(List<KnowledgeBase.Hit> hits) {
+        return rules() + " For example: " + example(hits);
+    }
+
+    /** The rule on its own, without the example, which is what the echo guard compares an answer against. */
+    public static String rules() {
+        return "You answer only from the passages in the user's message. Reply with one sentence in plain words taken "
+                + "from a passage, then that passage's label in square brackets. Never repeat these instructions, "
+                + "never explain yourself, and never answer with a label alone.";
+    }
+
+    /** One worked example in the shape an answer has to take, so the shape is shown rather than described. */
+    public static String example(List<KnowledgeBase.Hit> hits) {
+        String label = hits.isEmpty() ? "[notes.txt #1]" : "[" + hits.get(0).citation() + "]";
+        return "The shop opens at seven in the morning " + label + ".";
+    }
+
+    /**
+     * The question under the passages, ending on an answer cue. The instruction stays in the system message and the
+     * example stays out of this one, because a small model echoes what it is shown here instead of answering.
+     */
     public static String prompt(String question, List<KnowledgeBase.Hit> hits) {
-        return "Answer this question from the passages below and from nothing else.\n\n"
-                + sources(hits) + "\n\nQuestion: " + question
-                + "\n\nAfter every sentence that comes from a passage, put that passage's label in square brackets, "
-                + "written exactly as it appears above. If the passages do not answer the question, say so and cite "
-                + "nothing: a guess is worse than a gap here.";
+        return sources(hits) + "\n\nQuestion: " + question + "\nAnswer:";
+    }
+
+    /**
+     * True when the reply repeats the instruction instead of answering it. The small model on this machine does that
+     * when it has nothing to say, and a page that showed the instructions back as an answer would be worse than blank.
+     */
+    public static boolean echoed(String answer, String instruction) {
+        if (answer == null || instruction == null) return false;
+        String[] words = flat(instruction).split(" ");
+        String reply = flat(answer);
+        for (int i = 0; i + 5 <= words.length; i++) {
+            StringBuilder run = new StringBuilder();
+            for (int j = 0; j < 5; j++) {
+                String w = words[i + j].replaceAll("[\\p{Punct}]", "");
+                if (w.isEmpty()) { run.setLength(0); break; }
+                if (j > 0) run.append(' ');
+                run.append(w);
+            }
+            if (run.length() > 0 && reply.contains(run.toString())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether an answer says anything in words. The labels are references attached to a claim; a reply that carries
+     * only labels has no claim in it, so it is not an answer and the page says so rather than showing it as one.
+     */
+    public static boolean hasContent(String answer, List<KnowledgeBase.Hit> hits) {
+        String rest = withoutLabels(answer == null ? "" : answer, hits);
+        int words = 0;
+        for (String w : rest.split("[\\s\\p{Punct}]+")) if (!w.isBlank()) words++;
+        return words >= 3;
+    }
+
+    /** The answer with every citation label taken out, so what is left is what the answer actually says. */
+    public static String withoutLabels(String answer, List<KnowledgeBase.Hit> hits) {
+        String out = answer == null ? "" : answer;
+        for (KnowledgeBase.Hit h : hits) {
+            out = out.replace("[" + h.citation() + "]", " ").replace(h.citation(), " ");
+        }
+        return out.trim();
     }
 
     /** The labels the answer actually used, in the order the answer used them. */
@@ -49,24 +110,112 @@ public final class GroundedAnswer {
         return out;
     }
 
+    /** Lower case, punctuation gone, single spaces: the form both sides of the echo comparison are read in. */
+    private static String flat(String s) {
+        return s.toLowerCase().replaceAll("[\\p{Punct}]", " ").replaceAll("\\s+", " ").trim();
+    }
+
     /** Where the answer first names a citation, whether or not it wrote the brackets around it. */
     private static int index(String text, String citation) {
         int i = text.indexOf("[" + citation + "]");
         return i >= 0 ? i : text.indexOf(citation);
     }
 
-    /** What the page shows: the answer as written, then the passages it used, or a warning that it used none. */
+    private static final java.util.Set<String> STOP = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "the", "and", "for", "with", "from", "that", "this", "does", "what", "when", "then", "than", "are",
+            "was", "its", "they", "there", "into", "about", "have", "has", "you", "your", "our", "not", "but",
+            "all", "any", "can", "will", "would", "should", "one", "two", "out", "over", "after", "before", "just",
+            "like", "says", "said", "here", "which", "their", "them", "only", "also", "each", "more", "most"));
+
+    /** The words of a sentence that carry its meaning, for asking whether a passage really contains it. */
+    static java.util.Set<String> contentWords(String text) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<String>();
+        for (String w : flat(text == null ? "" : text).split(" ")) {
+            if (w.length() >= 4 && !STOP.contains(w)) out.add(w);
+        }
+        return out;
+    }
+
+    /** How many of the answer's content words this passage actually contains. */
+    public static int support(String answer, KnowledgeBase.Hit hit) {
+        java.util.Set<String> words = contentWords(withoutLabels(answer, java.util.List.of(hit)));
+        if (words.isEmpty() || hit == null) return 0;
+        String passage = flat(hit.passage.text);
+        int shared = 0;
+        for (String w : words) if (passage.contains(w)) shared++;
+        return shared;
+    }
+
+    /** The passage that best supports the answer, or null when no passage shares two of its content words. */
+    public static KnowledgeBase.Hit bestSupport(String answer, List<KnowledgeBase.Hit> hits) {
+        KnowledgeBase.Hit best = null;
+        int bestScore = 1;
+        for (KnowledgeBase.Hit h : hits) {
+            int score = support(answer, h);
+            if (score > bestScore) { bestScore = score; best = h; }
+        }
+        return best;
+    }
+
+    /**
+     * True when the model attached a label to a sentence that the labelled passage does not contain. A citation that
+     * points at the wrong file is worse than none: it tells the reader to check a source that will not back the claim.
+     */
+    public static boolean mislabelled(String answer, List<KnowledgeBase.Hit> hits) {
+        String text = answer == null ? "" : answer;
+        List<String> used = cited(text, hits);
+        if (used.isEmpty()) return false;
+        for (String c : used) {
+            for (KnowledgeBase.Hit h : hits) {
+                if (h.citation().equals(c) && support(text, h) >= 2) return false;
+            }
+        }
+        return bestSupport(text, hits) != null;
+    }
+
+    /**
+     * What the page shows: the answer as written, then the passages it used. A reply with no words in it, or with no
+     * passage named, is shown with a plain warning instead of being presented as an answer.
+     */
     public static String render(String answer, List<KnowledgeBase.Hit> hits) {
         String text = answer == null ? "" : answer.trim();
         List<String> used = cited(text, hits);
         StringBuilder b = new StringBuilder(text);
         b.append("\n\n");
+        if (text.isEmpty()) {
+            b.append(I18n.t("kb.noAnswer"));
+            return b.toString();
+        }
+        if (echoed(text, rules())) {
+            b.append(I18n.t("kb.echoed"));
+            return b.toString();
+        }
+        if (!hasContent(text, hits)) {
+            b.append(I18n.t("kb.labelOnly"));
+            b.append("\n\n").append(I18n.t("kb.sources"));
+            appendPassages(b, used, hits);
+            return b.toString();
+        }
         if (used.isEmpty()) {
             b.append(I18n.t("kb.unsourced"));
             return b.toString();
         }
+        if (mislabelled(text, hits)) {
+            KnowledgeBase.Hit support = bestSupport(text, hits);
+            b.append(I18n.t("kb.misattributed", "cited", used.get(0), "actual", support.citation()));
+            b.append("\n\n").append(I18n.t("kb.sources"));
+            List<String> one = new ArrayList<String>();
+            one.add(support.citation());
+            appendPassages(b, one, hits);
+            return b.toString();
+        }
         b.append(I18n.t("kb.sources"));
-        for (String c : used) {
+        appendPassages(b, used, hits);
+        return b.toString();
+    }
+
+    private static void appendPassages(StringBuilder b, List<String> citations, List<KnowledgeBase.Hit> hits) {
+        for (String c : citations) {
             b.append('\n').append("- ").append(c);
             for (KnowledgeBase.Hit h : hits) {
                 if (h.citation().equals(c)) {
@@ -75,6 +224,5 @@ public final class GroundedAnswer {
                 }
             }
         }
-        return b.toString();
     }
 }

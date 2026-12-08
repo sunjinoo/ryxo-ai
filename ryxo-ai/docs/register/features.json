@@ -82,10 +82,10 @@
    "priority": "P1",
    "requirement": "Index approved sources and answer with citations",
    "files": "kb/KnowledgeBase.java, kb/GroundedAnswer.java, ui/KnowledgePage.java",
-   "tests": "knowledge citations test (7 checks in TestMain)",
-   "missing": "nothing on the local path; a scanned PDF with no text layer still yields no passages, and the source card says so",
+   "tests": "knowledge citations test (15 checks in TestMain)",
+   "missing": "nothing on the local path; the 0.5B model on this machine sometimes labels the wrong passage, which the page detects and corrects in view",
    "depends_on": "F-005, F-003",
-   "verification": "asked on the knowledge page against an indexed folder: the answer named [bakery-notes.txt #2] and the page listed that passage under Sources used (/downloads/s172-kb-answer.png)",
+   "verification": "asked on the knowledge page against an indexed folder: the pane shows the sentence 'The bakery opens at seven in the morning', the model's wrong label is called out, and the passage the sentence matches is listed under Sources used (/downloads/s172-kb-answer.png)",
    "platform": "LINUX-VERIFIED"
   },
   {

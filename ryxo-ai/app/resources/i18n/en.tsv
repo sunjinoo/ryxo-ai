@@ -123,6 +123,12 @@ kb.answeredOne	Answered, citing 1 passage.
 kb.answeredUnsourced	Answered, but it named none of your files, so it is not grounded.
 kb.sources	Sources used
 kb.unsourced	This answer named none of your files, so it is not grounded in them. Nothing above is quoted from your knowledge base.
+kb.noAnswer	The model returned nothing, so there is no answer to show.
+kb.labelOnly	That is a reference, not an answer: the model named a file without saying what it says. The passage it pointed at is below, so you can read it yourself. Ask again, or open the file.
+kb.echoed	The model repeated the instructions instead of answering, so there is no answer here. Ask again, or open the file below.
+kb.misattributed	The model put the label {cited} on this sentence, but that passage does not contain it. The sentence matches {actual}, which is listed below.
+kb.answerMislabelled	Answered, but the model's label was wrong; the passage the sentence actually matches is shown below.
+kb.answerFailed	The model gave a reference with no sentence in it, so this is not counted as an answer.
 wf.title	Workflows
 wf.sub	A workflow is a named list of local tool steps. It runs on this machine, and each step's result is shown, so a failure is visible instead of hidden.
 wf.create	Create

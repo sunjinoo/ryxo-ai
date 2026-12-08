@@ -114,6 +114,20 @@ public final class EngineManager {
         engine.generate(messages, params(), listener);
     }
 
+    /**
+     * One answer that should be as steady as the machine can make it: a low temperature and a short reply. Used where
+     * the question has one right answer in the user's own files and a creative one would be a wrong one.
+     */
+    public void generate(List<ChatMessage> messages, double temperature, int maxTokens, TokenListener listener) {
+        if (!engine.loaded()) {
+            listener.onError(message);
+            return;
+        }
+        GenParams base = params();
+        engine.generate(messages, new GenParams(maxTokens, temperature, base.contextTokens, base.threads,
+                base.gpuLayers), listener);
+    }
+
     public void cancel() { engine.cancel(); }
 
     public void unload() {

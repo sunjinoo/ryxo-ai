@@ -254,15 +254,24 @@ public final class TestMain {
         com.ryxo.ai.docs.DocumentService docs = new com.ryxo.ai.docs.DocumentService(dir.resolve("docs"));
         com.ryxo.ai.kb.KnowledgeBase kb = new com.ryxo.ai.kb.KnowledgeBase(dir.resolve("kb"), docs);
         Path folder = Files.createDirectories(dir.resolve("notes"));
-        Files.writeString(folder.resolve("bakery.txt"),
-                "The bakery opens at seven in the morning. The receipt printer is the Epson TM-T20. "
-                        + "Flour is ordered every Monday from the mill on Saeed Street.");
+        Files.writeString(folder.resolve("printer.txt"),
+                "The bakery app prints receipts on an Epson TM-T20 thermal printer connected over USB.");
+        Files.writeString(folder.resolve("hours.txt"),
+                "The bakery opens at seven in the morning and closes at ten at night, every day except Friday.");
         com.ryxo.ai.kb.KnowledgeBase.Source src = kb.addSource(folder);
-        check("a folder is indexed into passages", src.files == 1 && src.passages >= 1,
+        check("a folder is indexed into passages", src.files == 2 && src.passages >= 2,
                 src.files + " files, " + src.passages + " passages");
-        List<com.ryxo.ai.kb.KnowledgeBase.Hit> hits = kb.search("bakery", 3);
-        check("search finds the passage", !hits.isEmpty(), "hits=" + hits.size());
-        String citation = hits.get(0).citation();
+        List<com.ryxo.ai.kb.KnowledgeBase.Hit> hits = kb.search("bakery", 5);
+        check("search finds both passages", hits.size() >= 2, "hits=" + hits.size());
+        com.ryxo.ai.kb.KnowledgeBase.Hit printer = null;
+        com.ryxo.ai.kb.KnowledgeBase.Hit hours = null;
+        for (com.ryxo.ai.kb.KnowledgeBase.Hit h : hits) {
+            if (h.passage.text.contains("Epson")) printer = h;
+            if (h.passage.text.contains("seven")) hours = h;
+        }
+        check("both passages are identified", printer != null && hours != null, "");
+        if (printer == null || hours == null) return;
+        String citation = hours.citation();
         String prompt = com.ryxo.ai.kb.GroundedAnswer.prompt("When does the bakery open?", hits);
         check("the prompt labels the passage so the answer can cite it", prompt.contains("[" + citation + "]"), citation);
 
@@ -280,6 +289,41 @@ public final class TestMain {
         check("an answer that names no passage is marked unsourced",
                 com.ryxo.ai.kb.GroundedAnswer.cited(bare, hits).isEmpty()
                         && unsourced.contains(com.ryxo.ai.core.I18n.t("kb.unsourced")), "");
+
+        String labelOnly = "[" + citation + "]";
+        check("a reply that is only a label is not an answer",
+                !com.ryxo.ai.kb.GroundedAnswer.hasContent(labelOnly, hits)
+                        && com.ryxo.ai.kb.GroundedAnswer.render(labelOnly, hits)
+                        .contains(com.ryxo.ai.core.I18n.t("kb.labelOnly")), labelOnly);
+        check("an answer that states the fact passes, and the fact is what the page shows",
+                com.ryxo.ai.kb.GroundedAnswer.hasContent(withCitation, hits)
+                        && shown.contains("It opens at seven in the morning")
+                        && !com.ryxo.ai.kb.GroundedAnswer.withoutLabels(withCitation, hits).contains(citation), "");
+
+        String instruction = com.ryxo.ai.kb.GroundedAnswer.instruction(hits);
+        check("the instruction tells the model that a label on its own is not an answer",
+                instruction.contains("never answer with a label alone") && instruction.contains("one sentence"), "");
+        check("the prompt ends on an answer cue and carries no instruction for the model to echo",
+                prompt.endsWith("Answer:") && !prompt.contains("Never repeat"), "");
+        check("a reply that repeats the instructions is not an answer",
+                com.ryxo.ai.kb.GroundedAnswer.echoed("Never repeat these instructions, never explain yourself",
+                        com.ryxo.ai.kb.GroundedAnswer.rules())
+                        && !com.ryxo.ai.kb.GroundedAnswer.echoed("It opens at seven in the morning " + labelOnly,
+                        com.ryxo.ai.kb.GroundedAnswer.rules())
+                        && com.ryxo.ai.kb.GroundedAnswer.render(
+                                "Never repeat these instructions, never explain yourself",
+                                hits).contains(com.ryxo.ai.core.I18n.t("kb.echoed")), "");
+
+        // The model labelled the opening time with the printer passage. That label is wrong, and the page must say so
+        // and name the passage the sentence really matches, because a wrong label sends the reader to the wrong file.
+        String wrongLabel = "The bakery opens at seven in the morning [" + printer.citation() + "]";
+        String corrected = com.ryxo.ai.kb.GroundedAnswer.render(wrongLabel, hits);
+        check("a label on the wrong passage is caught and the matching passage is named",
+                com.ryxo.ai.kb.GroundedAnswer.mislabelled(wrongLabel, hits)
+                        && corrected.contains(com.ryxo.ai.core.I18n.t("kb.misattributed"))
+                        && corrected.contains(hours.citation()), "");
+        check("a label on the right passage is not flagged",
+                !com.ryxo.ai.kb.GroundedAnswer.mislabelled(withCitation, hits), "");
         check("a made-up citation is not counted as a source",
                 com.ryxo.ai.kb.GroundedAnswer.cited("It opens at seven. [missing.txt #9]", hits).isEmpty(), "");
     }
