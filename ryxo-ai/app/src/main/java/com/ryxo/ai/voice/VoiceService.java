@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  * published so the interface can always show whether the microphone is open, and the microphone is never opened
  * without the user starting a listen.
  */
-public final class VoiceService {
+public final class VoiceService implements com.ryxo.ai.core.Speech {
 
     public enum State { IDLE, LISTENING, PROCESSING, SPEAKING, PAUSED, MIC_UNAVAILABLE, ENGINE_UNAVAILABLE }
 
@@ -48,6 +48,13 @@ public final class VoiceService {
 
     /** Everything the application says out loud goes through one queue, so two answers cannot talk over each other. */
     public SpeechQueue speechQueue() { return queue; }
+
+    /** Queues one sentence behind whatever is being said. The interface never reaches the queue itself. */
+    public void say(String text) { queue.say(text); }
+
+    public boolean isSpeaking() { return queue.isSpeaking(); }
+
+    public int pendingCount() { return queue.pendingCount(); }
 
     public boolean canSpeak() { return speech.available(); }
 

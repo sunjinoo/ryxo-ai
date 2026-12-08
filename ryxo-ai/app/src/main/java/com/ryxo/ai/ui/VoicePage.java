@@ -19,6 +19,12 @@ import javafx.scene.layout.VBox;
 /** Voice in and voice out: the microphone, the six profiles, the Egyptian Arabic model, and the wake word. */
 public final class VoicePage implements Page {
 
+    /** The page and the voice are in the same package or in none: if this page is here, the service is too. */
+    private com.ryxo.ai.voice.VoiceService svc() {
+        return (com.ryxo.ai.voice.VoiceService) App.voice;
+    }
+
+
     private final VBox list = new VBox(10);
     private final Label heard = new Label("");
 
@@ -57,14 +63,14 @@ public final class VoicePage implements Page {
         list.getChildren().add(title);
 
         VBox mic = card(I18n.t("voice.microphone"));
-        Label micState = new Label(App.voice.canListen()
-                ? I18n.t("voice.ready", "status", App.voice.listenStatus())
+        Label micState = new Label(svc().canListen()
+                ? I18n.t("voice.ready", "status", svc().listenStatus())
                 : I18n.t("voice.noMic"));
         micState.getStyleClass().add("dim");
         micState.setWrapText(true);
         Button tryMic = new Button(I18n.t("Record a voice note"));
-        tryMic.setDisable(!App.voice.canListen());
-        tryMic.setOnAction(e -> App.voice.listenOnce(
+        tryMic.setDisable(!svc().canListen());
+        tryMic.setOnAction(e -> svc().listenOnce(
                 text -> Platform.runLater(() -> heard.setText(I18n.t("voice.heard", "text", text))),
                 err -> Platform.runLater(() -> heard.setText(err))));
         heard.getStyleClass().add("dim");
@@ -102,7 +108,7 @@ public final class VoicePage implements Page {
 
         VBox speech = card(I18n.t("voice.speech"));
         speech.setAlignment(Pos.TOP_LEFT);
-        var models = App.voice.speechModels();
+        var models = svc().speechModels();
         Label speechState = fact(models.installed() ? I18n.t("voice.stateInstalled") : I18n.t("voice.stateMissing"));
         HBox stateRow = new HBox(8, fact(I18n.t("voice.stateWord")), speechState);
         stateRow.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
@@ -140,17 +146,17 @@ public final class VoicePage implements Page {
         word.setPromptText(String.join(" / ", App.personas.phrases()));
         word.setPrefWidth(180);
         word.setDisable(!canChoose);
-        Button toggle = new Button(I18n.t(App.voice.wakeWordRunning() ? "voice.stop" : "voice.start"));
+        Button toggle = new Button(I18n.t(svc().wakeWordRunning() ? "voice.stop" : "voice.start"));
         toggle.setDisable(!canChoose);
         toggle.setOnAction(e -> {
-            if (App.voice.wakeWordRunning()) {
-                App.voice.stopWakeWord();
+            if (svc().wakeWordRunning()) {
+                svc().stopWakeWord();
             } else {
                 App.settings.set("voice.wakeWord", word.getText());
                 String typed = word.getText() == null ? "" : word.getText().trim();
                 java.util.List<String> phrases = typed.isEmpty()
                         ? App.personas.phrases() : java.util.List.of(typed);
-                App.voice.startWakeWord(phrases, hit -> Platform.runLater(
+                svc().startWakeWord(phrases, hit -> Platform.runLater(
                         () -> heard.setText(I18n.t("voice.wakeHeard") + "  " + hit.phrase)));
             }
             refresh();
@@ -181,7 +187,7 @@ public final class VoicePage implements Page {
                 spoken = layer.awaitSpoken(line, 20000);
             }
             String text = spoken;
-            Platform.runLater(() -> App.voice.speak(text));
+            Platform.runLater(() -> ((com.ryxo.ai.voice.VoiceService) App.voice).speak(text));
         }, "ryxo-voice-preview");
         t.setDaemon(true);
         t.start();

@@ -39,7 +39,7 @@ public final class App {
     public static com.ryxo.ai.chat.Personas personas;
     public static ChatService chat;
     public static ImageService images;
-    public static VoiceService voice;
+    public static com.ryxo.ai.core.Speech voice;
     /** The spoken-text layer: what the voice is given, as opposed to what the application wrote. */
     public static com.ryxo.ai.voice.SpokenText spoken;
     public static DocumentService documents;
@@ -89,7 +89,8 @@ public final class App {
         permissions = new com.ryxo.ai.assistant.PermissionStore(AppPaths.root().resolve("permissions"));
         audit = new com.ryxo.ai.assistant.AuditLog(AppPaths.root().resolve("audit"));
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
-        voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());
+        voice = (com.ryxo.ai.core.Speech) com.ryxo.ai.core.Ports.create("com.ryxo.ai.voice.VoiceService",
+                settings, AppPaths.runtimes(), AppPaths.models());
         // The voice is given the sentence as it is said, not as it is typed. The rewrite is asked of the local
         // model once per distinct sentence, kept on disk, and it never holds up a playback.
         com.ryxo.ai.chat.Persona.useVoiceProfile(settings.getString("voice.profile",
@@ -99,7 +100,8 @@ public final class App {
         // misspelled ("ya mohamed" came back as a different word), and a bad rewrite is worse than the original.
         if (!"lite".equals(editions.activeId())) spoken.setRewriter(new com.ryxo.ai.voice.SpokenRewriter(engines));
         else Log.info("voice", "spoken-text rewrite is off on this edition: the small engine does not rewrite well");
-        com.ryxo.ai.voice.tts.NamaaSpeechEngine.useSpokenText(spoken);
+        // The Egyptian voice is told which spoken text to use, when this build carries it.
+        com.ryxo.ai.core.Ports.callStatic("com.ryxo.ai.voice.tts.NamaaSpeechEngine", "useSpokenText", spoken);
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
     }
 }

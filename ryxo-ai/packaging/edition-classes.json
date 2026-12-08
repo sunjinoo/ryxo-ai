@@ -1,5 +1,5 @@
 {
-  "_note": "Which classes serve which capability, for packaging/build-edition.sh. Only the page classes are separable: the services behind them (image/ImageService, kb/KnowledgeBase, workflow/WorkflowEngine, ext/ExtensionManager) are constructed by App and referenced by Main and ModelsPage, so they stay in every package and their capability is switched off by editions.json data instead. The build fails if a kept class names a removed one.",
+  "_note": "Which classes serve which capability, for packaging/build-edition.sh. The voice is separable as a whole: everything outside it talks to com.ryxo.ai.core.Speech through App.voice, which is null when the voice is not in the build. The data classes the rest of the app needs (VoiceProfile, SpokenText, SpokenRewriter, ArabicTextNormalizer, TtsComponent, TtsModelManifest) stay in every package. The build fails if a kept class names a removed one.",
   "classes": {
     "image-generation": [
       "com/ryxo/ai/ui/ImagesPage"
@@ -15,6 +15,118 @@
     ],
     "extensions": [
       "com/ryxo/ai/ui/ExtensionsPage"
+    ],
+    "voice-egyptian": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "voice-piper": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "voice-full": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "lisa-voice": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "stt": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "tts": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "audio-tools": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
+    ],
+    "wake-word-custom": [
+      "com/ryxo/ai/ui/VoicePage",
+      "com/ryxo/ai/voice/VoiceService",
+      "com/ryxo/ai/voice/SpeechEngine",
+      "com/ryxo/ai/voice/RecognitionEngine",
+      "com/ryxo/ai/voice/WakeWord",
+      "com/ryxo/ai/voice/Vad",
+      "com/ryxo/ai/voice/Microphone",
+      "com/ryxo/ai/voice/SpeechQueue",
+      "com/ryxo/ai/voice/tts/TtsEngines",
+      "com/ryxo/ai/voice/tts/NamaaModelManager",
+      "com/ryxo/ai/voice/tts/NamaaSpeechEngine",
+      "com/ryxo/ai/voice/tts/CommandSpeechEngine"
     ]
   }
 }

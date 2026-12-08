@@ -247,8 +247,10 @@ public final class Main extends Application {
         });
         VBox.setVgrow(conversationList, Priority.ALWAYS);
 
-        Label mic = new Label(I18n.t(App.voice.canListen() ? "shell.micReady" : "shell.micUnavailable"));
+        Label mic = new Label(I18n.t(canListen() ? "shell.micReady" : "shell.micUnavailable"));
         mic.getStyleClass().add("dim");
+        mic.setVisible(canListen());
+        mic.setManaged(canListen());
         Button navChat = new Button(I18n.t("nav.chat"));
         navChat.getStyleClass().add("nav");
         navChat.setMaxWidth(Double.MAX_VALUE);
@@ -369,10 +371,15 @@ public final class Main extends Application {
 
         Button mic = new Button(I18n.t("shell.voiceNote"));
         mic.setMinWidth(96);
-        mic.setDisable(!App.voice.canListen());
-        mic.setOnAction(e -> App.voice.listenOnce(
-                text -> Platform.runLater(() -> input.appendText(text)),
-                err -> Platform.runLater(() -> status.setText(err))));
+        // No voice in this edition means no microphone button at all, rather than a button that cannot work.
+        mic.setVisible(canListen());
+        mic.setManaged(canListen());
+        mic.setDisable(!canListen());
+        if (canListen()) {
+            mic.setOnAction(e -> App.voice.listenOnce(
+                    text -> Platform.runLater(() -> input.appendText(text)),
+                    err -> Platform.runLater(() -> status.setText(err))));
+        }
 
         Button image = new Button(I18n.t("shell.image"));
         image.setMinWidth(70);
@@ -396,16 +403,22 @@ public final class Main extends Application {
 
         javafx.scene.control.ToggleButton speakMode = new javafx.scene.control.ToggleButton(I18n.t("chat.speakMode"));
         speakMode.setSelected(App.settings.getBool("voice.speakReplies", false));
-        speakMode.setDisable(!App.voice.canSpeak());
-        if (!App.voice.canSpeak()) speakMode.setTooltip(new javafx.scene.control.Tooltip(App.voice.speechReason()));
+        // Without a voice these two controls have nothing behind them, so they are not shown at all.
+        speakMode.setVisible(canSpeak());
+        speakMode.setManaged(canSpeak());
+        speakMode.setDisable(!canSpeak());
+        if (!canSpeak()) speakMode.setTooltip(new javafx.scene.control.Tooltip(speechReason()));
         speakMode.setOnAction(e -> App.settings.set("voice.speakReplies", speakMode.isSelected()));
 
         Button stopSay = new Button(I18n.t("chat.stopSpeaking"));
+        stopSay.setVisible(canSpeak());
+        stopSay.setManaged(canSpeak());
         stopSay.setDisable(true);
-        stopSay.setOnAction(e -> App.voice.speechQueue().stop());
+        stopSay.setOnAction(e -> {
+            if (App.voice != null) App.voice.stopSpeaking();
+        });
         javafx.animation.Timeline watching = new javafx.animation.Timeline(new javafx.animation.KeyFrame(
-                javafx.util.Duration.millis(400), e -> stopSay.setDisable(
-                        !App.voice.speechQueue().isSpeaking() && App.voice.speechQueue().pendingCount() == 0)));
+                javafx.util.Duration.millis(400), e -> stopSay.setDisable(!isSpeaking() && pendingCount() == 0)));
         watching.setCycleCount(javafx.animation.Animation.INDEFINITE);
         watching.play();
 
@@ -517,6 +530,17 @@ public final class Main extends Application {
         if (node != null) side.getChildren().add(button);
     }
 
+    /** The voice is absent from a package that does not carry it, so every ask about it goes through these. */
+    private boolean canSpeak() { return App.voice != null && App.voice.canSpeak(); }
+
+    private String speechReason() { return App.voice == null ? I18n.t("voice.notInEdition") : App.voice.speechReason(); }
+
+    private boolean canListen() { return App.voice != null && App.voice.canListen(); }
+
+    private boolean isSpeaking() { return App.voice != null && App.voice.isSpeaking(); }
+
+    private int pendingCount() { return App.voice == null ? 0 : App.voice.pendingCount(); }
+
     private void show(String page) {
         boolean models = "models".equals(page);
         boolean mem = "memory".equals(page);
@@ -621,9 +645,11 @@ public final class Main extends Application {
         if (!user) {
             Button say = new Button(I18n.t("chat.speak"));
             say.getStyleClass().add("button");
-            say.setDisable(!App.voice.canSpeak());
-            if (!App.voice.canSpeak()) say.setTooltip(new javafx.scene.control.Tooltip(App.voice.speechReason()));
-            say.setOnAction(e -> App.voice.speechQueue().say(m.text));
+            say.setVisible(canSpeak());
+            say.setManaged(canSpeak());
+            say.setDisable(!canSpeak());
+            if (!canSpeak()) say.setTooltip(new javafx.scene.control.Tooltip(speechReason()));
+            if (canSpeak()) say.setOnAction(e -> App.voice.say(m.text));
             head.getChildren().add(say);
         }
         head.getChildren().add(copyAll);
@@ -669,7 +695,7 @@ public final class Main extends Application {
             char c = full.charAt(i);
             if (c == '.' || c == '!' || c == '?' || c == '\n' || c == '\u061F' || c == '\u3002') {
                 String piece = full.substring(from, i + 1).trim();
-                if (piece.length() > 1) App.voice.speechQueue().say(piece);
+                if (piece.length() > 1 && App.voice != null) App.voice.say(piece);
                 from = i + 1;
             }
         }
@@ -715,7 +741,7 @@ public final class Main extends Application {
         pending.setWrapText(true);
         transcript.getChildren().add(pending);
         status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
-        final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && App.voice.canSpeak();
+        final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && canSpeak();
         final int[] spoken = {0};
         App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
@@ -730,7 +756,7 @@ public final class Main extends Application {
                     if (speakOn) {
                         String rest = assistant.text.length() > spoken[0]
                                 ? assistant.text.substring(Math.min(spoken[0], assistant.text.length())).trim() : "";
-                        if (!rest.isEmpty()) App.voice.speechQueue().say(rest);
+                        if (!rest.isEmpty() && App.voice != null) App.voice.say(rest);
                     }
                     transcript.getChildren().remove(pending);
                     transcript.getChildren().add(bubble(assistant));

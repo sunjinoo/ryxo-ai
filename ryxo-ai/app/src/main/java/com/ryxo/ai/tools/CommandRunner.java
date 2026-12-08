@@ -5,7 +5,6 @@ import com.ryxo.ai.core.Settings;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.memory.MemoryStore;
 import com.ryxo.ai.models.ModelManager;
-import com.ryxo.ai.voice.VoiceService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,12 +43,12 @@ public final class CommandRunner {
 
     private final Settings settings;
     private final MemoryStore memory;
-    private final VoiceService voice;
+    private final com.ryxo.ai.core.Speech voice;
     private final EditionRegistry editions;
     /** What the assistant can do right now, as the window computes it: one answer, asked in one place. */
     private final Supplier<com.ryxo.ai.core.AiStatus.Status> aiStatus;
 
-    public CommandRunner(Settings settings, MemoryStore memory, VoiceService voice, EditionRegistry editions,
+    public CommandRunner(Settings settings, MemoryStore memory, com.ryxo.ai.core.Speech voice, EditionRegistry editions,
                          Supplier<com.ryxo.ai.core.AiStatus.Status> aiStatus) {
         this.settings = settings;
         this.memory = memory;
@@ -93,7 +92,10 @@ public final class CommandRunner {
         if ("forget".equals(match.tool)) return forget(match.arg("text"));
         if ("speak".equals(match.tool)) {
             String text = match.arg("text");
-            if (voice == null || !voice.canSpeak()) return new Outcome("command.noVoice");
+            // Two different things: an edition that has no voice at all, and a voice that is in this edition but
+            // not installed yet. Saying "not installed" in a package that cannot install it would mislead.
+            if (voice == null) return new Outcome("command.noVoiceInEdition");
+            if (!voice.canSpeak()) return new Outcome("command.noVoice");
             voice.speak(text);
             return new Outcome("command.spoken", "text", text);
         }
