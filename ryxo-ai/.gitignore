@@ -27,8 +27,10 @@ Thumbs.db
 *.log
 logs/
 
-# downloaded model files and runtimes never enter git
-models/
-runtimes/
+# downloaded model files and runtimes never enter git, but the source packages that share those names do:
+# the leading slash anchors these to the project root, so app/src/.../models/ is still tracked.
+/models/
+/runtimes/
+/logs/
 __pycache__/
 *.pyc

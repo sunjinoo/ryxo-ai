@@ -54,6 +54,7 @@ public final class TestMain {
         testCrypto();
         testInstallPlan();
         testInstaller();
+        testEncryptedEngineIsFound();
         testCatalog();
         testResumeAndChecksum();
         if (network) testRealModelInstall();
@@ -385,6 +386,32 @@ public final class TestMain {
                 os.write(body);
             }
         });
+    }
+
+
+    /** A component the installer encrypted must be found and readable by the model manager, not reported missing. */
+    private static void testEncryptedEngineIsFound() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-encrypted-model-");
+        ModelCatalog cat = ModelCatalog.load();
+        ModelSpec spec = cat.byLevel("compact");
+        ModelFile f = spec.files.get(0);
+        com.ryxo.ai.models.ModelManager manager = new com.ryxo.ai.models.ModelManager(cat, dir);
+        check("an engine that is not installed is reported missing", !manager.allFilesPresent(spec), "");
+        Path target = manager.filePath(spec, f);
+        Files.createDirectories(target.getParent());
+        byte[] body = new byte[200_000];
+        new Random(31).nextBytes(body);
+        Files.write(target, body);
+        Path encrypted = target.resolveSibling(f.name + ".ryxo");
+        ComponentCipher.encrypt(target, encrypted, "engine:" + f.name, InstallKey.loadOrCreate());
+        Files.delete(target);
+        check("the plaintext file is gone and only the encrypted one is left",
+                !Files.exists(target) && Files.isRegularFile(encrypted), "");
+        Path opened = manager.filePath(spec, f);
+        check("the model manager finds the encrypted engine and opens it",
+                opened != null && Files.isRegularFile(opened)
+                        && Arrays.equals(Files.readAllBytes(opened), body), String.valueOf(opened));
+        Util.deleteTree(dir);
     }
 
     private static void check(String name, boolean ok, String detail) {
