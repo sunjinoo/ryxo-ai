@@ -60,10 +60,15 @@ public final class ImagesPage {
             return;
         }
         boolean installed = images.state() == ImageService.State.READY;
-        Label stateLabel = new Label(stateWord(images.state()) + ". " + images.message());
+        // State and message are two sentences, so they get two lines; joined, the message read as the tail of the state.
+        Label stateLabel = new Label(stateWord(images.state()));
         stateLabel.getStyleClass().add("dim");
         stateLabel.setWrapText(true);
         list.getChildren().add(stateLabel);
+        Label msgLabel = new Label(images.message());
+        msgLabel.getStyleClass().add("dim");
+        msgLabel.setWrapText(true);
+        list.getChildren().add(msgLabel);
 
         if (!installed) {
             Button install = new Button(I18n.t("img.install"));

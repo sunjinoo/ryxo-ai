@@ -3,6 +3,7 @@ package com.ryxo.ai.ui;
 import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.ext.ExtensionManager;
 import javafx.geometry.Insets;
+import javafx.geometry.NodeOrientation;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -65,7 +66,13 @@ public final class ExtensionsPage {
             list.getChildren().add(box);
         }
         int n = App.extensions.all().size();
-        status.setText(I18n.t("extensions.status", "count", n == 1 ? I18n.t("extensions.one") : I18n.t("extensions.many", "count", n),
-                "dir", App.extensions.dir()));
+        status.setText(n == 1 ? I18n.t("extensions.one") : I18n.t("extensions.many", "count", n));
+        // The folder is a path, so it is read left to right and keeps its own direction on a line of its own.
+        // On the same line as the count, the path's leading slash landed at the far end and the pair read as a fraction.
+        Label where = new Label(String.valueOf(App.extensions.dir()));
+        where.getStyleClass().add("dim");
+        where.setWrapText(true);
+        where.setNodeOrientation(NodeOrientation.LEFT_TO_RIGHT);
+        list.getChildren().add(where);
     }
 }

@@ -57,11 +57,14 @@ public final class WorkflowsPage {
         HBox maker = new HBox(8, name, steps, create);
         maker.setAlignment(Pos.CENTER_LEFT);
         maker.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        list.getChildren().addAll(title, sub, maker, status, output);
+        // The tool count is its own line. Appending it to the empty-state sentence welded two sentences into one,
+        // and the full stop that ended the first one landed in the middle of the second.
+        Region tools = Paragraph.of(toolCount(), "dim");
+        list.getChildren().addAll(title, sub, tools, maker, status, output);
 
         List<Workflow> all = App.workflows.all();
         if (all.isEmpty()) {
-            list.getChildren().add(dim(I18n.t("wf.none") + " " + toolCount()));
+            list.getChildren().add(dim(I18n.t("wf.none")));
         }
         for (Workflow w : all) {
             VBox box = new VBox(4);
@@ -79,7 +82,7 @@ public final class WorkflowsPage {
             box.getChildren().addAll(title2, stepList, new HBox(8, run, delete));
             list.getChildren().add(box);
         }
-        status.setText((all.size() == 1 ? I18n.t("wf.workflowOne") : I18n.t("wf.workflows", "count", all.size())) + ", " + toolCount());
+        status.setText(all.size() == 1 ? I18n.t("wf.workflowOne") : I18n.t("wf.workflows", "count", all.size()));
     }
 
     private void create() {
