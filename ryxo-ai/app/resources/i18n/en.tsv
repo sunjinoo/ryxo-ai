@@ -326,11 +326,12 @@ voice.problem.missing	{name} is missing
 voice.problem.size	{name} is {size} bytes, the published file is {published}
 voice.problem.checksum	{name} does not match its published checksum
 voice.problem.unreadable	{name} cannot be read: {error}
-voice.engineReview	The voice engine is not settled yet. These files are MIT and their\nchecksums match, but the runtime they need and the rights to the\nvoice itself are still under review. This is not the engine that\nwill ship, and nothing here promises it will.
+voice.engineReview	These are the NAMAA Egyptian checkpoint and the rest of the Chatterbox bundle, checksums matched.\nThe runtime is built and measured.\nWhat is not settled is the voice itself: the builtin one is a male voice, and Lisa needs a reference clip.
 voice.stateLabel	State: {state}
 voice.filesLabel	Voice files: {size} to download
 voice.totalLabel	Total with the portable runtime: {size} to download
 voice.licenceLabel	Licence: {licence}
+voice.licenceLine	Licence {licence}.\nThe Egyptian voice is {source}.\nThe model card is the only provenance available: the repository names no training data.
 voice.downloading2	Downloading {done}
 voice.stateWord	State
 voice.filesWord	Voice files to download

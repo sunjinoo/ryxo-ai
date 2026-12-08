@@ -326,11 +326,12 @@ voice.problem.missing	{name} ناقص
 voice.problem.size	{name} حجمه {size} بايت، والملف المنشور {published}
 voice.problem.checksum	{name} مش مطابق للبصمة المنشورة
 voice.problem.unreadable	مش قادر أقرأ {name}: {error}
-voice.engineReview	محرّك الصوت لسه مش محسوم.\nالملفات دي MIT وبصماتها مطابقة، لكن بيئة التشغيل اللي محتاجها\nوحقوق الصوت نفسه لسه تحت المراجعة.\nده مش المحرّك اللي هينزل، ومفيش هنا أي وعد إنه هينزل.
+voice.engineReview	دي أوزان NAMAA المصرية مع باقي حزمة Chatterbox، والبصمات مطابقة.\nالرِنتايم مبني ومتقاس.\nاللي لسه مش محسوم هو الصوت نفسه: المدمج صوت ولد، وليزا محتاجة تسجيل مرجعي.
 voice.stateLabel	الحالة: {state}
 voice.filesLabel	حجم ملفات الصوت: {size} للتنزيل
 voice.totalLabel	الإجمالي مع بيئة التشغيل المحمولة: {size} للتنزيل
 voice.licenceLabel	الترخيص: {licence}
+voice.licenceLine	الترخيص {licence}.\nالصوت المصري من {source}.\nكارت الموديل هو المصدر الوحيد المتاح: الريبو مش بيقول اتدرب على أي بيانات.
 voice.downloading2	بيتنزّل {done}
 voice.stateWord	الحالة
 voice.filesWord	حجم ملفات الصوت للتنزيل

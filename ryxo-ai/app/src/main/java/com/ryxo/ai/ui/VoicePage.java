@@ -109,7 +109,9 @@ public final class VoicePage {
         stateRow.setMaxWidth(Double.MAX_VALUE);
         Region problems = Paragraph.of(String.join("\n", models.verify()), "dim");
         Region filesRow = pair(I18n.t("voice.filesWord"), Util.humanBytes(models.manifest().totalBytes()));
-        Region licenceRow = pair(I18n.t("voice.licenceWord"), models.manifest().license);
+        // Both sources named, with the label and the one thing the label cannot tell us.
+        Region licenceRow = Paragraph.of(I18n.t("voice.licenceLine", "licence", models.manifest().license,
+                "source", models.manifest().baseModel), "dim");
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
         install.setMaxWidth(Region.USE_PREF_SIZE);
         install.setOnAction(e -> {

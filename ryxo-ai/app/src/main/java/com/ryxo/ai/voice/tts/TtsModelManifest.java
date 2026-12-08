@@ -56,11 +56,15 @@ public final class TtsModelManifest {
         files.add(new TtsComponent("tokenizer.json", "tokenizer.json", base, baseRev, 0L, "", false));
         List<String> open = new ArrayList<String>();
         open.add("The Chatterbox multilingual pipeline needs Python with the chatterbox package. RYXO AI bundles a "
-                + "pinned portable Python with the exact wheels (1,977,803,746 bytes measured), so nothing is fetched "
-                + "at runtime and nothing is resolved from the user's own Python.");
+                + "pinned portable Python with the exact wheels: 1,977,803,746 bytes once unpacked, shipped as a "
+                + "544,914,003-byte archive, so nothing is fetched at runtime and nothing is resolved from the user's "
+                + "own Python.");
+        open.add("The Egyptian checkpoint is published under the MIT licence, which allows commercial use with "
+                + "attribution. The repository names no training data, so where the weights came from cannot be "
+                + "verified beyond that label.");
         open.add("The voice is the model's own default speaker. No cloned or celebrity voice is used anywhere.");
         return new TtsModelManifest("namaa-egyptian-tts", "NAMAA Egyptian Arabic speech", namaaRev,
-                "https://huggingface.co/" + namaa, "ResembleAI/chatterbox (Chatterbox multilingual TTS)", "MIT", true,
+                "https://huggingface.co/" + namaa, "NAMAA-Space/NAMAA-Egyptian-TTS, a fine-tune of ResembleAI/chatterbox (MIT)", "MIT", true,
                 "Python worker holding the model, called once per passage", files, open);
     }
 
