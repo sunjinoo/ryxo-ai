@@ -110,7 +110,7 @@ public final class Main extends Application {
             App.modelManager.autoSelectIfNone("lite".equals(App.editions.activeId()) ? "compact" : "large");
             show("chat");
             App.engines.prepareAsync(
-                    () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
+                    () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
                     err -> Platform.runLater(() -> {
                     status.setText(err);
                     // "No model is active" is the normal state before anything is installed, not a failure worth a
@@ -145,7 +145,7 @@ public final class Main extends Application {
         open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
         refreshList();
         App.engines.prepareAsync(
-                () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
+                () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
                 err -> Platform.runLater(() -> {
                     status.setText(err);
                     // "No model is active" is the normal state before anything is installed, not a failure worth a
@@ -163,11 +163,11 @@ public final class Main extends Application {
 
         Label brand = new Label("RYXO AI");
         brand.getStyleClass().add("brand");
-        editionBadge = new Label(App.editions.active().name + " edition");
+        editionBadge = new Label(I18n.t("shell.edition", "name", App.editions.active().name));
         Label edition = editionBadge;
         edition.getStyleClass().add("dim");
 
-        Button fresh = new Button("+ New conversation");
+        Button fresh = new Button("+ " + I18n.t("shell.newConversation"));
         fresh.getStyleClass().add("primary");
         fresh.setMaxWidth(Double.MAX_VALUE);
         fresh.setOnAction(e -> {
@@ -192,60 +192,60 @@ public final class Main extends Application {
         });
         VBox.setVgrow(conversationList, Priority.ALWAYS);
 
-        Label mic = new Label(App.voice.canListen() ? "Microphone: ready" : "Microphone: not available");
+        Label mic = new Label(I18n.t(App.voice.canListen() ? "shell.micReady" : "shell.micUnavailable"));
         mic.getStyleClass().add("dim");
-        Button navChat = new Button("Chat");
+        Button navChat = new Button(I18n.t("nav.chat"));
         navChat.getStyleClass().add("nav");
         navChat.setMaxWidth(Double.MAX_VALUE);
         navChat.setOnAction(e -> show("chat"));
-        Button navVoice = new Button("Voice");
+        Button navVoice = new Button(I18n.t("nav.voice"));
         navVoice.getStyleClass().add("nav");
         navVoice.setMaxWidth(Double.MAX_VALUE);
         navVoice.setOnAction(e -> show("voice"));
-        Button navMemory = new Button("Memory");
+        Button navMemory = new Button(I18n.t("nav.memory"));
         navMemory.getStyleClass().add("nav");
         navMemory.setMaxWidth(Double.MAX_VALUE);
         navMemory.setOnAction(e -> show("memory"));
-        Button navSetup = new Button("Setup");
+        Button navSetup = new Button(I18n.t("nav.setup"));
         navSetup.getStyleClass().add("nav");
         navSetup.setMaxWidth(Double.MAX_VALUE);
         navSetup.setOnAction(e -> show("setup"));
-        Button navDocs = new Button("Documents");
+        Button navDocs = new Button(I18n.t("nav.documents"));
         navDocs.getStyleClass().add("nav");
         navDocs.setMaxWidth(Double.MAX_VALUE);
         navDocs.setOnAction(e -> show("documents"));
-        Button navKb = new Button("Knowledge");
+        Button navKb = new Button(I18n.t("nav.knowledge"));
         navKb.getStyleClass().add("nav");
         navKb.setMaxWidth(Double.MAX_VALUE);
         navKb.setOnAction(e -> show("knowledge"));
-        Button navFlows = new Button("Workflows");
+        Button navFlows = new Button(I18n.t("nav.workflows"));
         navFlows.getStyleClass().add("nav");
         navFlows.setMaxWidth(Double.MAX_VALUE);
         navFlows.setOnAction(e -> show("workflows"));
-        Button navExt = new Button("Extensions");
+        Button navExt = new Button(I18n.t("nav.extensions"));
         navExt.getStyleClass().add("nav");
         navExt.setMaxWidth(Double.MAX_VALUE);
         navExt.setOnAction(e -> show("extensions"));
-        Button navImages = new Button("Images");
+        Button navImages = new Button(I18n.t("nav.images"));
         navImages.getStyleClass().add("nav");
         navImages.setMaxWidth(Double.MAX_VALUE);
         navImages.setOnAction(e -> show("images"));
-        Button navPerms = new Button("Permissions");
+        Button navPerms = new Button(I18n.t("nav.permissions"));
         navPerms.getStyleClass().add("nav");
         navPerms.setMaxWidth(Double.MAX_VALUE);
         navPerms.setOnAction(e -> show("permissions"));
-        Button navNotes = new Button("Notifications");
+        Button navNotes = new Button(I18n.t("nav.notifications"));
         navNotes.getStyleClass().add("nav");
         navNotes.setMaxWidth(Double.MAX_VALUE);
         navNotes.setOnAction(e -> show("notifications"));
-        Button navModels = new Button("Models");
+        Button navModels = new Button(I18n.t("nav.models"));
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
         navModels.setOnAction(e -> show("models"));
         Button collapse = new Button("<<");
         collapse.getStyleClass().add("button");
         collapse.setOnAction(e -> toggleSidebar());
-        Button gear = new Button("Settings");
+        Button gear = new Button(I18n.t("shell.settings"));
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
@@ -261,11 +261,11 @@ public final class Main extends Application {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         input = new TextArea();
-        input.setPromptText("Write to Lisa, or record a voice note");
+        input.setPromptText(I18n.t("shell.prompt"));
         input.setPrefRowCount(2);
         input.setWrapText(true);
 
-        Button send = new Button("Send");
+        Button send = new Button(I18n.t("shell.send"));
         send.setMinWidth(70);
         send.getStyleClass().add("primary");
         send.setOnAction(e -> {
@@ -281,18 +281,18 @@ public final class Main extends Application {
             }
         });
 
-        Button mic = new Button("Voice note");
+        Button mic = new Button(I18n.t("shell.voiceNote"));
         mic.setMinWidth(96);
         mic.setDisable(!App.voice.canListen());
         mic.setOnAction(e -> App.voice.listenOnce(
                 text -> Platform.runLater(() -> input.appendText(text)),
                 err -> Platform.runLater(() -> status.setText(err))));
 
-        Button image = new Button("Image");
+        Button image = new Button(I18n.t("shell.image"));
         image.setMinWidth(70);
         image.setOnAction(e -> status.setText(App.images.message()));
 
-        Button attach = new Button("Attach");
+        Button attach = new Button(I18n.t("shell.attach"));
         attach.setMinWidth(76);
         attach.setOnAction(e -> {
             FileChooser fc = new FileChooser();
@@ -319,9 +319,9 @@ public final class Main extends Application {
     }
 
     private Region statusBar() {
-        status = new Label("Starting");
+        status = new Label(I18n.t("shell.starting"));
         status.getStyleClass().add("dim");
-        statusEdition = new Label(App.editions.active().name + "  |  offline");
+        statusEdition = new Label(App.editions.active().name + "  |  " + I18n.t("shell.offline"));
         Label edition = statusEdition;
         edition.getStyleClass().add("dim");
         Region gap = new Region();
@@ -414,8 +414,8 @@ public final class Main extends Application {
         if (models && modelsPage != null) modelsPage.refresh();
         if (mem && memoryPage != null) memoryPage.refresh();
         App.settings.setQuiet("ui.page", page);
-        if (editionBadge != null) editionBadge.setText(App.editions.active().name + " edition");
-        if (statusEdition != null) statusEdition.setText(App.editions.active().name + "  |  offline");
+        if (editionBadge != null) editionBadge.setText(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
+        if (statusEdition != null) statusEdition.setText(App.editions.active().name + "  |  " + I18n.t("shell.offline"));
     }
 
     private void refreshList() {
@@ -435,7 +435,7 @@ public final class Main extends Application {
         transcript.getChildren().clear();
         for (Message m : c.messages) transcript.getChildren().add(bubble(m));
         if (c.messages.isEmpty()) {
-            Label hello = new Label("Lisa is here. Everything stays on this machine.");
+            Label hello = new Label(I18n.t("chat.hello"));
             hello.getStyleClass().add("dim");
             transcript.getChildren().add(hello);
         }

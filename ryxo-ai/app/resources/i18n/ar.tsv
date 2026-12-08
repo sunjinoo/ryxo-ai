@@ -1,110 +1,31 @@
+# RYXO AI واجهة المستخدم. key<TAB>النص العربي
 app.name	RYXO AI
-app.tagline	ذكاء محلي، على جهازك.
 app.assistant	ليزا
-nav.home	الرئيسية
-nav.newChat	محادثة جديدة
-nav.conversations	المحادثات
-nav.lisa	صوت ليزا
-nav.models	الموديلات
-nav.knowledge	قاعدة المعرفة
+nav.chat	المحادثة
+nav.voice	الصوت
+nav.memory	الذاكرة
+nav.setup	التهيئة
 nav.documents	المستندات
-nav.tools	أدوات الذكاء
+nav.knowledge	المعرفة
 nav.workflows	سير العمل
 nav.extensions	الإضافات
-nav.memory	الذاكرة
-nav.search	بحث في السجل
-nav.settings	الإعدادات
-nav.about	عن RYXO AI
-common.cancel	إلغاء
-common.close	إغلاق
-common.save	حفظ
-common.delete	حذف
-common.confirm	تأكيد
-common.retry	إعادة المحاولة
-common.copy	نسخ
-common.copied	تم النسخ
-common.open	فتح
-common.yes	نعم
-common.no	لا
-common.search	بحث
-common.export	تصدير
-common.import	استيراد
-common.none	لا شيء
-common.unknown	غير معروف
-common.notAvailable	غير متاح
-common.loading	جارٍ التحميل
-common.empty	لا يوجد شيء بعد
-common.refresh	تحديث
-common.apply	تطبيق
-common.browse	استعراض
-common.pause	إيقاف مؤقت
-common.resume	استكمال
-common.stop	إيقاف
-common.verify	تحقق
-common.install	تثبيت
-common.activate	تفعيل
-common.deactivate	إيقاف التفعيل
-common.update	تحديث
-common.details	التفاصيل
-common.status	الحالة
-common.size	الحجم
-common.license	الترخيص
-common.version	الإصدار
-common.language	اللغة
-common.languages	اللغات
-home.greeting	أهلاً بعودتك
-home.ready	جاهز
-home.noModel	لا يوجد موديل مثبت بعد
-home.quickActions	إجراءات سريعة
-home.recent	أحدث المحادثات
-home.storage	التخزين المحلي
-home.resources	هذا الجهاز
-home.model	الموديل النشط
-models.title	مكتبة الموديلات
-models.install	تنزيل وتثبيت
-models.installed	مثبت
-models.notInstalled	غير مثبت
-models.downloading	جارٍ التنزيل
-models.verifying	جارٍ التحقق
-models.active	نشط
-models.paused	متوقف مؤقتًا
-models.failed	فشل
-models.requires	يحتاج
-models.recommends	المستحسن
-models.context	نافذة السياق
-models.quantization	التكميم
-models.class	الفئة
-models.compat	التوافق
-models.licenseNote	الموديلات تُنزَّل وتُتحقق بشكل منفصل. لا شيء مضمّن في المثبّت.
-models.disk	المساحة المطلوبة
-chat.placeholder	اكتب لليزا…
-chat.send	إرسال
-chat.stop	إيقاف
-chat.regenerate	إعادة التوليد
-chat.continue	متابعة
-chat.copy	نسخ
-chat.readAloud	اقرأ بصوت
-chat.endConversation	إنهاء المحادثة
-chat.summary	ملخص المحادثة
-voice.title	ليزا
-voice.listening	أستمع
-voice.processing	أعالج
-voice.speaking	أتحدث
-voice.paused	متوقف
-voice.micUnavailable	الميكروفون غير متاح
-voice.modelUnavailable	محرك الصوت غير متاح
-settings.title	الإعدادات
-settings.general	عام
-settings.appearance	المظهر
-settings.models	موديلات الذكاء
-settings.voice	صوت ليزا
-settings.memory	الذاكرة
-settings.language	اللغة
-settings.privacy	الخصوصية والأمان
-settings.performance	الأداء
-settings.storage	التخزين
-settings.shortcuts	اختصارات لوحة المفاتيح
-settings.updates	التحديثات
-settings.advanced	متقدم
-settings.linking	ربط التطبيقات
-about.title	عن RYXO AI
+nav.images	الصور
+nav.permissions	الأذونات
+nav.notifications	الإشعارات
+nav.models	النماذج
+shell.newConversation	محادثة جديدة
+shell.settings	الإعدادات
+shell.collapseSidebar	إخفاء قائمة المحادثات
+shell.micReady	الميكروفون: جاهز
+shell.micUnavailable	الميكروفون: غير متاح
+shell.starting	جارٍ البدء
+shell.offline	دون اتصال
+shell.edition	نسخة {name}
+shell.send	إرسال
+shell.voiceNote	ملاحظة صوتية
+shell.image	صورة
+shell.attach	إرفاق
+shell.prompt	اكتب لليزا، أو سجّل ملاحظة صوتية
+status.ready	ليزا جاهزة: {engine}
+chat.hello	ليزا موجودة. كل شيء يبقى على هذا الجهاز.
+chat.conversationTitle	محادثة {date}

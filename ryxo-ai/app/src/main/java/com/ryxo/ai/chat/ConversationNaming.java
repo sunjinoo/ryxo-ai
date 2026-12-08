@@ -25,7 +25,7 @@ public final class ConversationNaming {
                 break;
             }
         }
-        if (first == null) return "Conversation " + shortDate(c.created);
+        if (first == null) return com.ryxo.ai.core.I18n.t("chat.conversationTitle", "date", shortDate(c.created));
         String subject = first.trim();
         for (String marker : new String[]{"remember that ", "remember: ", "remember ", "note that ", "keep in mind that ",
                 "افتكر إن ", "افتكر ان ", "افتكر ", "خلي بالك إن ", "خلي بالك ان ", "خلي بالك ", "فاكر إن ", "فاكر "}) {
@@ -48,7 +48,7 @@ public final class ConversationNaming {
         String name = String.join(" ", words).trim();
         if (name.isEmpty()) name = cleaned;
         if (name.length() > 40) name = name.substring(0, 40).trim();
-        if (name.isEmpty()) return "Conversation " + shortDate(c.created);
+        if (name.isEmpty()) return com.ryxo.ai.core.I18n.t("chat.conversationTitle", "date", shortDate(c.created));
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 

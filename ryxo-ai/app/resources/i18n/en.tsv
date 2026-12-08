@@ -1,111 +1,31 @@
-# RYXO AI interface strings. key<TAB>value
+# RYXO AI interface strings. key<TAB>value. English is the fallback for every language.
 app.name	RYXO AI
-app.tagline	Local intelligence, on your machine.
 app.assistant	Lisa
-nav.home	Home
-nav.newChat	New Chat
-nav.conversations	Conversations
-nav.lisa	Lisa Voice
-nav.models	Models
-nav.knowledge	Knowledge Base
+nav.chat	Chat
+nav.voice	Voice
+nav.memory	Memory
+nav.setup	Setup
 nav.documents	Documents
-nav.tools	AI Tools
+nav.knowledge	Knowledge
 nav.workflows	Workflows
 nav.extensions	Extensions
-nav.memory	Memory
-nav.search	History Search
-nav.settings	Settings
-nav.about	About RYXO AI
-common.cancel	Cancel
-common.close	Close
-common.save	Save
-common.delete	Delete
-common.confirm	Confirm
-common.retry	Retry
-common.copy	Copy
-common.copied	Copied
-common.open	Open
-common.yes	Yes
-common.no	No
-common.search	Search
-common.export	Export
-common.import	Import
-common.none	None
-common.unknown	Unknown
-common.notAvailable	Not available
-common.loading	Loading
-common.empty	Nothing here yet
-common.refresh	Refresh
-common.apply	Apply
-common.browse	Browse
-common.pause	Pause
-common.resume	Resume
-common.stop	Stop
-common.verify	Verify
-common.install	Install
-common.activate	Activate
-common.deactivate	Deactivate
-common.update	Update
-common.details	Details
-common.status	Status
-common.size	Size
-common.license	License
-common.version	Version
-common.language	Language
-common.languages	Languages
-home.greeting	Welcome back
-home.ready	Ready
-home.noModel	No model installed yet
-home.quickActions	Quick actions
-home.recent	Recent conversations
-home.storage	Local storage
-home.resources	This machine
-home.model	Active model
-models.title	Model library
-models.install	Download and install
-models.installed	Installed
-models.notInstalled	Not installed
-models.downloading	Downloading
-models.verifying	Verifying
-models.active	Active
-models.paused	Paused
-models.failed	Failed
-models.requires	Requires
-models.recommends	Recommended
-models.context	Context window
-models.quantization	Quantization
-models.class	Class
-models.compat	Compatibility
-models.licenseNote	Models are downloaded and verified separately. Nothing is bundled in the installer.
-models.disk	Disk space needed
-chat.placeholder	Write to Lisa…
-chat.send	Send
-chat.stop	Stop
-chat.regenerate	Regenerate
-chat.continue	Continue
-chat.copy	Copy
-chat.readAloud	Read aloud
-chat.endConversation	End conversation
-chat.summary	Conversation summary
-voice.title	Lisa
-voice.listening	Listening
-voice.processing	Processing
-voice.speaking	Speaking
-voice.paused	Paused
-voice.micUnavailable	Microphone unavailable
-voice.modelUnavailable	Speech engine unavailable
-settings.title	Settings
-settings.general	General
-settings.appearance	Appearance
-settings.models	AI models
-settings.voice	Lisa voice
-settings.memory	Memory
-settings.language	Language
-settings.privacy	Privacy and security
-settings.performance	Performance
-settings.storage	Storage
-settings.shortcuts	Keyboard shortcuts
-settings.updates	Updates
-settings.advanced	Advanced
-settings.linking	App linking
-about.title	About RYXO AI
+nav.images	Images
+nav.permissions	Permissions
+nav.notifications	Notifications
+nav.models	Models
+shell.newConversation	New conversation
+shell.settings	Settings
+shell.collapseSidebar	Hide the conversation list
+shell.micReady	Microphone: ready
+shell.micUnavailable	Microphone: not available
+shell.starting	Starting
+shell.offline	offline
+shell.edition	{name} edition
+shell.send	Send
+shell.voiceNote	Voice note
+shell.image	Image
+shell.attach	Attach
+shell.prompt	Write to Lisa, or record a voice note
+status.ready	Lisa is ready: {engine}
+chat.hello	Lisa is here. Everything stays on this machine.
+chat.conversationTitle	Conversation {date}

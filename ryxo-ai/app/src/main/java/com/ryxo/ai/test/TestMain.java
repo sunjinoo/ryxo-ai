@@ -55,6 +55,7 @@ public final class TestMain {
         testInstallPlan();
         testInstaller();
         testEncryptedEngineIsFound();
+        testI18n();
         testCatalog();
         testResumeAndChecksum();
         if (network) testRealModelInstall();
@@ -497,6 +498,32 @@ public final class TestMain {
                 && !lite.has("tools-library"), "");
         check("image generation is in Infinity and Max but not Lite",
                 master.has("image-generation") && max.has("image-generation") && !lite.has("image-generation"), "");
+    }
+
+
+    /** Every interface string has an Arabic translation, and Arabic is actually Arabic. */
+    private static void testI18n() {
+        com.ryxo.ai.core.I18n.load("en");
+        String englishNav = com.ryxo.ai.core.I18n.t("nav.chat");
+        check("English loads the catalogue", "Chat".equals(englishNav), englishNav);
+        check("Arabic covers every English key", com.ryxo.ai.core.I18n.coverage("ar") == 100,
+                com.ryxo.ai.core.I18n.coverage("ar") + "%");
+        com.ryxo.ai.core.I18n.load("ar");
+        String arabicNav = com.ryxo.ai.core.I18n.t("nav.chat");
+        check("Arabic is shown, not the English fallback",
+                !arabicNav.equals(englishNav) && arabicNav.codePoints().anyMatch(c -> c >= 0x0600 && c <= 0x06FF),
+                arabicNav);
+        check("Arabic reads right to left", com.ryxo.ai.core.I18n.isRtl(), "");
+        check("an unknown key falls back to the key itself",
+                "no.such.key".equals(com.ryxo.ai.core.I18n.t("no.such.key")), "");
+        check("placeholders are filled", com.ryxo.ai.core.I18n.t("shell.edition", "name", "Lite").contains("Lite"),
+                com.ryxo.ai.core.I18n.t("shell.edition", "name", "Lite"));
+        com.ryxo.ai.chat.Conversation fresh = new com.ryxo.ai.chat.Conversation("t-i18n");
+        com.ryxo.ai.core.I18n.load("ar");
+        check("a conversation with no messages is named in the interface language",
+                fresh.displayTitle().equals(com.ryxo.ai.core.I18n.t("shell.newConversation")), fresh.displayTitle());
+        com.ryxo.ai.core.I18n.load("en");
+        check("switching back to English restores it", "Chat".equals(com.ryxo.ai.core.I18n.t("nav.chat")), "");
     }
 
     private static void testCatalog() {

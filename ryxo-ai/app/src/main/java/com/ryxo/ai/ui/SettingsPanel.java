@@ -125,7 +125,7 @@ public final class SettingsPanel {
     private Region aboutBox() {
         VBox v = new VBox(4);
         Label version = new Label("RYXO AI " + App.VERSION);
-        Label edition = new Label(App.editions.active().name + " edition");
+        Label edition = new Label(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
         Label maker = new Label("Mohamed.A.F");
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
         Label licence = new Label("Runs fully offline. Engines and voices are separate downloads, each with its "

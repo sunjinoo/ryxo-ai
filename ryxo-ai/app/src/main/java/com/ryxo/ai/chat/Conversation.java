@@ -56,7 +56,7 @@ public final class Conversation {
         if (title != null && !title.isEmpty()) return title;
         Message first = null;
         for (Message m : messages) if ("user".equals(m.role)) { first = m; break; }
-        return first == null ? "New conversation" : Util.ellipsis(first.text, 48);
+        return first == null ? com.ryxo.ai.core.I18n.t("shell.newConversation") : Util.ellipsis(first.text, 48);
     }
 
     public void touch() { updated = Util.nowIso(); }
