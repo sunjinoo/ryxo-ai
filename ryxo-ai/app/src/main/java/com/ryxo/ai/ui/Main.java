@@ -632,8 +632,15 @@ public final class Main extends Application {
                 App.conversations.save(c);
             }
         }
+        // The conversation list sits low in a long sidebar. Rebuilding it made the sidebar jump back to the top, so
+        // the row the owner had just pinned or renamed slid out of view. Put the scroll position back afterwards.
+        double keep = sidebarNode instanceof ScrollPane ? ((ScrollPane) sidebarNode).getVvalue() : -1;
         conversationList.getItems().setAll(showingArchived ? archived() : all);
         if (current != null) conversationList.getSelectionModel().select(current);
+        if (keep >= 0) {
+            final double v = keep;
+            javafx.application.Platform.runLater(() -> ((ScrollPane) sidebarNode).setVvalue(v));
+        }
         if (archiveToggle != null) {
             int n = archived().size();
             // The way back to the archive is offered only when there is something in it, so the sidebar carries no
