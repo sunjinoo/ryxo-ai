@@ -200,8 +200,7 @@ public final class KnowledgePage {
                             // The status is read off what the model said, not off the rendered pane: the pane names
                             // the passage the app matched, which would otherwise count as a second citation.
                             int used = GroundedAnswer.cited(raw, hits).size();
-                            status.setText(GroundedAnswer.mislabelled(raw, hits) ? I18n.t("kb.answerMislabelled")
-                                    : !GroundedAnswer.hasContent(raw, hits) ? I18n.t("kb.answerFailed")
+                            status.setText(!GroundedAnswer.hasContent(raw, hits) ? I18n.t("kb.answerFailed")
                                     : used == 0 ? I18n.t("kb.answeredUnsourced")
                                     : used == 1 ? I18n.t("kb.answeredOne")
                                     : I18n.t("kb.answered", "count", used));

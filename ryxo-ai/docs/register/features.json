@@ -82,10 +82,10 @@
    "priority": "P1",
    "requirement": "Index approved sources and answer with citations",
    "files": "kb/KnowledgeBase.java, kb/GroundedAnswer.java, ui/KnowledgePage.java",
-   "tests": "knowledge citations test (15 checks in TestMain)",
-   "missing": "nothing on the local path; the 0.5B model on this machine sometimes labels the wrong passage, which the page detects and corrects in view",
+   "tests": "knowledge citations test (17 checks in TestMain)",
+   "missing": "nothing on the local path; the 0.5B model on this machine sometimes answers with a label only or repeats the instructions, which the page refuses",
    "depends_on": "F-005, F-003",
-   "verification": "asked on the knowledge page against an indexed folder: the pane shows the sentence 'The bakery opens at seven in the morning', the model's wrong label is called out, and the passage the sentence matches is listed under Sources used (/downloads/s172-kb-answer.png)",
+   "verification": "asked on the knowledge page against an indexed folder: the pane shows the sentence 'The bakery opens at seven in the morning' with no label in it, and Sources used lists the passage the sentence actually came from (/downloads/s172-kb-answer.png)",
    "platform": "LINUX-VERIFIED"
   },
   {

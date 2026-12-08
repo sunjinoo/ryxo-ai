@@ -158,60 +158,63 @@ public final class GroundedAnswer {
     }
 
     /**
-     * True when the model attached a label to a sentence that the labelled passage does not contain. A citation that
-     * points at the wrong file is worse than none: it tells the reader to check a source that will not back the claim.
-     */
-    public static boolean mislabelled(String answer, List<KnowledgeBase.Hit> hits) {
-        String text = answer == null ? "" : answer;
-        List<String> used = cited(text, hits);
-        if (used.isEmpty()) return false;
-        for (String c : used) {
-            for (KnowledgeBase.Hit h : hits) {
-                if (h.citation().equals(c) && support(text, h) >= 2) return false;
-            }
-        }
-        return bestSupport(text, hits) != null;
-    }
-
-    /**
-     * What the page shows: the answer as written, then the passages it used. A reply with no words in it, or with no
-     * passage named, is shown with a plain warning instead of being presented as an answer.
+     * What the page shows: the answer's sentences with every label the model wrote taken out, and then the passages
+     * those sentences actually came from. A sentence no passage contains is marked in place instead of being given a
+     * source it does not have, because a wrong label sends the reader to a file that will not back the claim.
      */
     public static String render(String answer, List<KnowledgeBase.Hit> hits) {
         String text = answer == null ? "" : answer.trim();
-        List<String> used = cited(text, hits);
-        StringBuilder b = new StringBuilder(text);
-        b.append("\n\n");
-        if (text.isEmpty()) {
-            b.append(I18n.t("kb.noAnswer"));
-            return b.toString();
-        }
-        if (echoed(text, rules())) {
-            b.append(I18n.t("kb.echoed"));
-            return b.toString();
-        }
+        if (text.isEmpty()) return I18n.t("kb.noAnswer");
+        if (echoed(text, rules())) return I18n.t("kb.echoed");
         if (!hasContent(text, hits)) {
-            b.append(I18n.t("kb.labelOnly"));
-            b.append("\n\n").append(I18n.t("kb.sources"));
-            appendPassages(b, used, hits);
-            return b.toString();
+            List<String> used = cited(text, hits);
+            StringBuilder warn = new StringBuilder(I18n.t("kb.labelOnly"));
+            if (!used.isEmpty()) {
+                warn.append("\n\n").append(I18n.t("kb.sources"));
+                appendPassages(warn, used, hits);
+            }
+            return warn.toString();
         }
+        StringBuilder body = new StringBuilder();
+        java.util.LinkedHashMap<String, String> used = new java.util.LinkedHashMap<String, String>();
+        // The labels come out before the split: a label contains a dot, so splitting first would cut it in half.
+        for (String sentence : sentences(withoutLabels(text, hits))) {
+            String clean = sentence.trim();
+            if (clean.isEmpty()) continue;
+            KnowledgeBase.Hit support = bestSupport(clean, hits);
+            if (body.length() > 0) body.append(' ');
+            body.append(clean);
+            if (support == null) {
+                body.append(' ').append(I18n.t("kb.unmatched"));
+            } else {
+                used.putIfAbsent(support.citation(), support.citation());
+            }
+        }
+        StringBuilder b = new StringBuilder(body);
+        b.append("\n\n");
         if (used.isEmpty()) {
             b.append(I18n.t("kb.unsourced"));
             return b.toString();
         }
-        if (mislabelled(text, hits)) {
-            KnowledgeBase.Hit support = bestSupport(text, hits);
-            b.append(I18n.t("kb.misattributed", "cited", used.get(0), "actual", support.citation()));
-            b.append("\n\n").append(I18n.t("kb.sources"));
-            List<String> one = new ArrayList<String>();
-            one.add(support.citation());
-            appendPassages(b, one, hits);
-            return b.toString();
-        }
         b.append(I18n.t("kb.sources"));
-        appendPassages(b, used, hits);
+        appendPassages(b, new ArrayList<String>(used.keySet()), hits);
         return b.toString();
+    }
+
+    /** The answer split into sentences, so each one can be matched to a passage on its own. */
+    static List<String> sentences(String text) {
+        List<String> out = new ArrayList<String>();
+        StringBuilder cur = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            if (c == '.' || c == '!' || c == '?' || c == '\u061F' || c == '\n' || c == '\u3002') {
+                if (cur.toString().trim().length() > 0) out.add(cur.toString().trim());
+                cur.setLength(0);
+            } else {
+                cur.append(c);
+            }
+        }
+        if (cur.toString().trim().length() > 0) out.add(cur.toString().trim());
+        return out;
     }
 
     private static void appendPassages(StringBuilder b, List<String> citations, List<KnowledgeBase.Hit> hits) {
