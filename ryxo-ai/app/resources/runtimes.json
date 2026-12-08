@@ -208,5 +208,35 @@
       "note": "The 4-bit build of the same model, 1.57 GB, for a machine that wants the smallest image component. Quality is lower than the 8-bit build; the app says which build is installed."
     }
   ],
-  "default_stt_model": "whisper-large-v3-turbo-q5"
+  "default_stt_model": "whisper-large-v3-turbo-q5",
+  "voice_models": [
+    {
+      "id": "piper-linux-x64",
+      "kind": "voice-runtime",
+      "platform": "linux-x64",
+      "version": "2023.11.14-2",
+      "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz",
+      "bytes": 26460462,
+      "sha256": "",
+      "archive": "tar.gz",
+      "binary": "piper",
+      "project": "https://github.com/rhasspy/piper",
+      "license": "MIT",
+      "note": "Speech runtime with no Python dependency. Hash to be filled from the release digest when the component is built."
+    },
+    {
+      "id": "piper-voice-ar-jo-kareem",
+      "kind": "voice-model",
+      "platform": "any",
+      "version": "7e394cbe8861",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/ar/ar_JO/kareem/low/ar_JO-kareem-low.onnx",
+      "bytes": 63201294,
+      "sha256": "",
+      "archive": "",
+      "binary": "",
+      "project": "https://huggingface.co/rhasspy/piper-voices",
+      "license": "MIT",
+      "note": "Arabic voice for the lightweight path. Modern Standard Arabic, not Egyptian dialect."
+    }
+  ]
 }

@@ -82,9 +82,9 @@
         "Korean"
       ],
       "languages_source": "Phi-3.5-mini-instruct model card: multilingual, including Arabic",
-      "recommended_for": "max",
+      "recommended_for": "",
       "license_note": "MIT, which is the bar for a default engine in a product the owner may sell. It replaced the Qwen2.5-3B size as the Max default because that size ships under the Qwen Research License.",
-      "note": "One file, 2.39 GB, 128K context. The Max default."
+      "note": "Recorded as an alternative engine under MIT; neither edition uses it now that Max shares Infinity's engine."
     },
     {
       "id": "large-qwen2.5-7b-instruct-q8-0",
@@ -133,9 +133,9 @@
       "sharded": true,
       "image_input": false,
       "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
-      "recommended_for": "infinity",
+      "recommended_for": "infinity,max",
       "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
-      "note": "Two shards; the loader reads them as one model. Chosen for Infinity so the whole core install (engine, recognition, voice, runtimes) is about 9.3 GB, which is the closest honest fit to the 9 GB the owner set. The Q4_K_M build below is the lighter option if he wants to stay under 9 GB."
+      "note": "Two shards; the loader reads them as one model. The engine for both Infinity and Max, which differ only in the voice they carry."
     }
   ],
   "alternatives": [

@@ -17,9 +17,10 @@
         "Full model, memory and privacy configuration",
         "Image generation with a separately downloaded licensed model",
         "Your own wake word",
-        "Any subject, with no topic limits added by the app"
+        "Any subject, with no topic limits added by the app",
+        "Egyptian Arabic voice"
       ],
-      "limit": "Core install is about 6.1 GB: the chat engine (5.44 GB), speech recognition (0.57 GB), the runtimes and the application. Voice output is a separate 5.01 GB component (1.80 GB portable runtime plus 3.21 GB of voice model files) and image generation is a separate 1.76 GB component. Each one is downloaded on first use, only after its real size and licence are shown.",
+      "limit": "Core install is about 6.1 GB, plus the 5.18 GB Egyptian voice component and the optional 1.76 GB image component. Each component is downloaded during installation, only after its size and licence are shown.",
       "removes": [],
       "capabilities_added": [
         "knowledge-base",
@@ -49,7 +50,7 @@
       "id": "max",
       "name": "Max",
       "tagline": "The assistant, without the workshop.",
-      "description": "Everything Lite has, plus full voice interaction with Lisa, document analysis, writing and coding assistance, conversation organisation and advanced memory.",
+      "description": "Everything Infinity has, with the lighter Arabic voice instead of the Egyptian one. Same engine, same features.",
       "features": [
         "Everything in Lite",
         "Lisa voice assistant and desktop control",
@@ -57,26 +58,14 @@
         "Document analysis, writing and coding help",
         "Advanced memory and conversation search",
         "Model switching",
-        "Engine around 2.4 GB (Phi-3.5-mini, MIT)",
-        "Any subject, with no topic limits added by the app"
+        "Any subject, with no topic limits added by the app",
+        "Engine around 5.4 GB (Qwen2.5-7B, the same as Infinity)",
+        "Lightweight Arabic voice (Modern Standard Arabic)"
       ],
-      "limit": "No knowledge bases, workflows, extensions or coding workspace; those are Infinity.",
+      "limit": "Core install is about 6.1 GB: the same engine, recognition, runtimes and application as Infinity. The voice is the difference: about 0.09 GB here instead of Infinity's 5.18 GB Egyptian voice.",
       "removes": [
-        "knowledge-base",
-        "doc-advanced",
-        "coding-workspace",
-        "workflows",
-        "extensions",
-        "image-understanding",
-        "audio-tools",
-        "model-config",
-        "advanced-permissions",
-        "personalization",
-        "advanced-customization",
-        "extension-dev",
-        "structured-notes",
         "wake-word-custom",
-        "image-generation"
+        "voice-egyptian"
       ],
       "capabilities_added": [
         "memory-advanced",
@@ -97,35 +86,21 @@
         "conversation-summary"
       ],
       "components": [
-        "core-app",
-        "languages",
-        "docs-basic",
-        "voice-read-basic",
-        "voice-full",
-        "lisa",
-        "lisa-control",
-        "docs-advanced",
-        "tools-library",
-        "history-search",
-        "conversation-summary"
+        "core",
+        "voice-piper",
+        "image-generation"
       ]
     },
     {
       "id": "lite",
       "name": "Lite",
       "tagline": "A local assistant for everyday work.",
-      "description": "AI chat, conversation history, basic local memory, file reading, model management and appearance settings, with a simple local voice that reads answers aloud.",
+      "description": "Chat, and nothing else. One small engine, no voice, no images, no extra tools.",
       "features": [
-        "Local AI chat and conversation history",
-        "Basic local memory",
-        "Read and extract text from files",
-        "Model manager with download and verification",
-        "Read answers aloud with the local voice",
-        "Appearance, privacy and storage settings",
-        "Engine around 0.5 GB (Qwen2.5-0.5B)",
-        "General topics only"
+        "Chat with the small engine, unlimited in length",
+        "Everything stays on the machine"
       ],
-      "limit": "No Lisa voice assistant, no speech recognition, no document analysis, no knowledge base, no workflows or extensions.",
+      "limit": "About 0.55 GB: the small engine, the llama.cpp runtime and the application. No voice, no image generation, no extra tools. Chat length is not capped by the application.",
       "removes": [
         "knowledge-base",
         "doc-advanced",
@@ -158,19 +133,18 @@
         "conversation-summary",
         "wake-word-custom",
         "image-generation",
-        "unrestricted-topics"
+        "unrestricted-topics",
+        "voice-egyptian",
+        "voice-piper"
       ],
       "capabilities_added": [],
       "components": [
-        "core-app",
-        "languages",
-        "docs-basic",
-        "voice-read-basic"
+        "core"
       ]
     }
   ],
   "capabilities": {
-    "chat": "Chat with the active local model.",
+    "chat": "Chat with the active local model. Unlimited length: the conversation is not capped by the application, and the only limit is what the engine itself can reason about.",
     "history-basic": "Keep and reopen conversations.",
     "memory-basic": "Store approved facts and use them in context.",
     "file-read-basic": "Open a file and extract its text.",
@@ -214,6 +188,8 @@
     "structured-notes": "Turn documents into structured notes.",
     "wake-word-custom": "Choose the wake word. The default wake word works in every edition; choosing your own is Infinity.",
     "image-generation": "Make images through a separately downloaded, licensed local image model. A text model cannot do this.",
-    "unrestricted-topics": "Talk about any subject. This application adds no topic limits, no refusals and no content filters of its own; the local model answers with whatever its own training gives it. Nothing leaves the machine."
+    "unrestricted-topics": "Talk about any subject. This application adds no topic limits, no refusals and no content filters of its own; the local model answers with whatever its own training gives it. Nothing leaves the machine.",
+    "voice-egyptian": "The Egyptian Arabic voice, spoken the way people speak it, with the portable runtime that makes it work on a machine with nothing installed.",
+    "voice-piper": "A lightweight Arabic voice that needs no Python runtime. It speaks Modern Standard Arabic rather than the Egyptian dialect."
   }
 }

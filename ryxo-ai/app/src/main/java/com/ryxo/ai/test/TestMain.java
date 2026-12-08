@@ -195,7 +195,7 @@ public final class TestMain {
                 && master.has("lisa-desktop-control") && master.has("extensions"), "");
         EditionRegistry max = EditionRegistry.load("max");
         check("max has lisa", max.has("lisa-voice") && max.has("stt") && max.has("tts"), "");
-        check("max has no knowledge base", !max.has("knowledge-base") && !max.has("workflows"), "");
+        check("max keeps everything but the Egyptian voice", max.has("knowledge-base") && max.has("workflows") && !max.has("voice-egyptian") && max.has("voice-piper"), "");
         EditionRegistry lite = EditionRegistry.load("lite");
         check("lite has chat", lite.has("chat") && lite.has("models-basic") && lite.has("memory-basic"), "");
         check("lite has no voice assistant", !lite.has("lisa-voice") && !lite.has("stt"), "");
@@ -224,7 +224,10 @@ public final class TestMain {
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")
                 && !lite.has("wake-word-custom"), "");
-        check("image generation is Infinity only", master.has("image-generation") && !max.has("image-generation"), "");
+        check("Lite is chat only", lite.has("chat") && !lite.has("voice-piper") && !lite.has("image-generation")
+                && !lite.has("tools-library"), "");
+        check("image generation is in Infinity and Max but not Lite",
+                master.has("image-generation") && max.has("image-generation") && !lite.has("image-generation"), "");
     }
 
     private static void testCatalog() {
@@ -253,9 +256,9 @@ public final class TestMain {
         }
         check("every engine pins its revision in the download url", pinned, "");
         check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
-                && "max".equals(advanced.recommendedFor) && "infinity".equals(large.recommendedFor),
+                && large.recommendedFor.contains("max") && large.recommendedFor.contains("infinity"),
                 compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);
-        check("the Max engine licence is MIT", "MIT".equals(advanced.license), advanced.license);
+        check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());
         ModelRequirements.Assessment a = ModelRequirements.assess(compact, 4096, hw, 12288L);
