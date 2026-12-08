@@ -30,18 +30,21 @@ jobs:
         id: locate
         run: |
           echo "repository root:"; ls -la
+          # The RYXO AI tree is the one that has the AI launcher and its own build and self-test. A checkout that has
+          # some other build.sh (the Desktop project, for one) is refused by name instead of building the wrong product.
           for d in ryxo-ai .; do
-            if [ -f "$d/build.sh" ]; then
+            if [ -f "$d/app/src/main/java/com/ryxo/ai/ui/Launcher.java" ]; then
               echo "dir=$d" >> "$GITHUB_OUTPUT"
               echo "RYXO AI tree: $d"
               echo "tree contents:"; ls -la "$d"
-              for need in build.sh selftest.sh; do
+              for need in build.sh selftest.sh app/src/main/java/com/ryxo/ai/ui/Launcher.java; do
                 if [ ! -f "$d/$need" ]; then echo "MISSING $d/$need - this checkout is not the RYXO AI tree" >&2; exit 1; fi
               done
               exit 0
             fi
           done
-          echo "no build.sh found in ryxo-ai/ or the repository root" >&2
+          echo "no RYXO AI tree here: no app/src/main/java/com/ryxo/ai/ui/Launcher.java under ryxo-ai/ or the root." >&2
+          echo "This checkout's build.sh, if any, belongs to another project; the AI job builds build/ryxo-ai.jar from the AI tree." >&2
           exit 1
 
       - name: Fetch the pinned build dependencies (checks every SHA-256)
