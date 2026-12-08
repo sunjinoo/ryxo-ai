@@ -79,9 +79,14 @@ public final class MemoryPage {
             App.memory.add(value.trim(), storedCategory(category.getValue()), "added by hand");
             refresh();
         });
+        // One action, so the three parts sit together on the page's starting side: field, then the selector, then the
+        // button, with the empty space at the far end. The row hugs its content instead of stretching, and the field
+        // has a width it can shrink from when the window narrows.
+        text.setPrefWidth(420);
+        text.setMaxWidth(420);
         HBox row = new HBox(8, text, category, add);
         row.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(text, Priority.ALWAYS);
+        row.setMaxWidth(Region.USE_PREF_SIZE);
         return row;
     }
 
