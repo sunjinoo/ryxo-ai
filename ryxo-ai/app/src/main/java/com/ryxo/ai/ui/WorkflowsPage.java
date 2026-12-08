@@ -52,8 +52,11 @@ public final class WorkflowsPage {
         Region sub = Paragraph.of(I18n.t("wf.sub"), "dim");
         Button create = new Button(I18n.t("wf.create"));
         create.setOnAction(e -> create());
+        name.setPrefWidth(240);
+        steps.setPrefWidth(300);
         HBox maker = new HBox(8, name, steps, create);
         maker.setAlignment(Pos.CENTER_LEFT);
+        maker.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(title, sub, maker, status, output);
 
         List<Workflow> all = App.workflows.all();

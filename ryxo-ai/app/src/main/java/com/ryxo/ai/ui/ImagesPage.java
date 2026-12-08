@@ -75,8 +75,16 @@ public final class ImagesPage {
         Button make = new Button(I18n.t("img.make"));
         make.setDisable(busy);
         make.setOnAction(e -> generate());
+        // The prompt is the field people write in, so it is the one that grows; the two number fields stay narrow and
+        // the row hugs, so the whole action sits together on the side the page starts from.
+        prompt.setPrefWidth(360);
+        size.setPrefWidth(90);
+        size.setMaxWidth(90);
+        steps.setPrefWidth(90);
+        steps.setMaxWidth(90);
         HBox row = new HBox(8, prompt, new Label(I18n.t("img.size")), size, new Label(I18n.t("img.steps")), steps, make);
         row.setAlignment(Pos.CENTER_LEFT);
+        row.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(row, bar, output);
     }
 

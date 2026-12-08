@@ -54,8 +54,10 @@ public final class KnowledgePage {
         });
         Button search = new Button(I18n.t("kb.search"));
         search.setOnAction(e -> search());
+        query.setPrefWidth(320);
         HBox actions = new HBox(8, add, reindex, query, search);
         actions.setAlignment(Pos.CENTER_LEFT);
+        actions.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(title, sub, actions, status, results);
 
         List<KnowledgeBase.Source> sources = App.knowledge.sources();

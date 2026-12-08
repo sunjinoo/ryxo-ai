@@ -56,8 +56,10 @@ public final class DocumentsPage {
                 refresh();
             }
         });
+        query.setPrefWidth(320);
         HBox tools = new HBox(8, add, remove, query, new Button(I18n.t("docs.search")) {{ setOnAction(e -> search()); }});
         tools.setAlignment(Pos.CENTER_LEFT);
+        tools.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(title, sub, tools, status, results);
 
         List<DocumentService.Document> docs = App.documents.all();
