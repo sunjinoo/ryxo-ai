@@ -36,6 +36,13 @@ public final class InstallPlan {
     /** The measured size of the portable Python tree the Egyptian voice runs on. */
     public static final long PORTABLE_PYTHON_BYTES = 1_977_803_746L;
 
+    /**
+     * The measured unpacked size of the Lite package that packaging/build-lite.sh builds, which is the application
+     * every edition ships: its jar, the jars it needs and its own Java runtime. A measured constant, like the Python
+     * tree above, because the application is not something the plan downloads.
+     */
+    public static final long APP_BYTES = 105_152_317L;
+
     public static final class Step {
         public final String id;
         public final String component;
@@ -219,6 +226,15 @@ public final class InstallPlan {
      */
     public String totalGb() {
         return I18n.t("plan.download", "size", gb(totalBytes()));
+    }
+
+    /**
+     * The other half of the same story: the download bytes plus the application, which is what the edition occupies
+     * once its components are in place. The decrypted copy the engine needs while it runs is not counted, because it
+     * is deleted at exit.
+     */
+    public String diskGb() {
+        return I18n.t("plan.onDisk", "size", gb(totalBytes() + APP_BYTES));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */

@@ -131,12 +131,15 @@ public final class Wizard {
             HBox.setHgrow(box, Priority.ALWAYS);
             Label name = new Label(e.name);
             name.getStyleClass().add("label");
-            // The card shows the download figure only; the optional component is named in the line under it.
+            // Two figures, each saying what it measures: the download, and what the edition occupies on disk.
             Label size = new Label(p.totalGb());
             size.getStyleClass().add("label");
-            // The Infinity line carries two figures and a word, so it wraps instead of ending in an ellipsis.
             size.setWrapText(true);
             size.setMaxWidth(Double.MAX_VALUE);
+            Label disk = new Label(p.diskGb());
+            disk.getStyleClass().add("dim");
+            disk.setWrapText(true);
+            disk.setMaxWidth(Double.MAX_VALUE);
             // The catalogue writes the card's lines as "\n" between them. A plain Label prints those two
             // characters on screen, which is why the edition cards read "...:\nالمحرّك الصغير" instead of
             // breaking into lines.
@@ -154,7 +157,7 @@ public final class Wizard {
                 declined.clear();
                 editions();
             });
-            box.getChildren().addAll(name, size, detail, pick);
+            box.getChildren().addAll(name, size, disk, detail, pick);
             cards.getChildren().add(box);
         }
         content.getChildren().add(cards);

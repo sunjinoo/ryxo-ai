@@ -45,7 +45,7 @@ public final class SetupPage {
     private String editionId = App.editions.activeId();
 
     public Region build() {
-        list.setPadding(new Insets(16));
+        list.setPadding(new Insets(12, 16, 12, 16));
         progressLabel.getStyleClass().add("dim");
         progressLabel.setWrapText(true);
         ScrollPane scroll = new ScrollPane(list);
@@ -136,20 +136,24 @@ public final class SetupPage {
     private Region editionCard(EditionRegistry.Edition e) {
         InstallPlan p = InstallPlan.forEdition(e.id, RuntimeCatalog.platformId(), false);
         boolean active = e.id.equals(editionId);
-        VBox box = new VBox(4);
+        // No tagline on the card: the two size lines and the limit text carry the card, and the tagline was the
+        // line that pushed the button past the bottom of the window.
+        VBox box = new VBox(3);
         box.getStyleClass().add("card");
         box.setPrefWidth(320);
         HBox.setHgrow(box, Priority.ALWAYS);
         Label name = new Label(e.name);
         name.getStyleClass().add("label");
-        Region tagline = Paragraph.of(I18n.or("editions." + e.id + ".tagline", e.tagline), "dim");
-        // The card shows the download figure only. The optional component and its size are named in the
-        // line under it, so the card does not have to fit two figures and a word on one line.
+        // Two figures, each saying what it measures: what the components cost to download, and what the edition
+        // occupies once they are in place. The second is secondary, and it wraps rather than ending in an ellipsis.
         Label size = new Label(p.totalGb());
         size.getStyleClass().add("label");
-        // The Infinity line carries two figures and a word, so it wraps instead of ending in an ellipsis.
         size.setWrapText(true);
         size.setMaxWidth(Double.MAX_VALUE);
+        Label disk = new Label(p.diskGb());
+        disk.getStyleClass().add("dim");
+        disk.setWrapText(true);
+        disk.setMaxWidth(Double.MAX_VALUE);
         Region detail = Paragraph.of(I18n.or("editions." + e.id + ".limit", e.limit), "dim");
         Button choose = new Button(active ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
         choose.setDisable(active || busy);
@@ -161,7 +165,7 @@ public final class SetupPage {
             declined.clear();
             refresh();
         });
-        box.getChildren().addAll(name, tagline, size, detail, choose);
+        box.getChildren().addAll(name, size, disk, detail, choose);
         return box;
     }
 
