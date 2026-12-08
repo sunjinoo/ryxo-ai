@@ -73,6 +73,11 @@ public final class CodingPage {
                 action("code.debug", Task.DEBUG), action("code.generate", Task.GENERATE),
                 action("code.refactor", Task.REFACTOR), action("code.docs", Task.DOCS));
         page.getChildren().add(buttons);
+        // The status line sits above the answer, where it can be seen: below the answer it was off the bottom of the
+        // window on a small screen, which is the same as having no status at all.
+        status.getStyleClass().add("dim");
+        status.setWrapText(true);
+        page.getChildren().add(status);
 
         output.setPromptText(I18n.t("code.outputPrompt"));
         output.setPrefRowCount(12);
@@ -89,9 +94,7 @@ public final class CodingPage {
         stop.setOnAction(e -> stop());
         HBox tools = new HBox(8, copy, export, stop);
         tools.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        status.getStyleClass().add("dim");
-        status.setWrapText(true);
-        page.getChildren().addAll(tools, status);
+        page.getChildren().add(tools);
 
         ScrollPane scroll = new ScrollPane(page);
         scroll.setFitToWidth(true);
@@ -136,11 +139,23 @@ public final class CodingPage {
             status.setText(I18n.t("code.askWhatToBuild"));
             return;
         }
-        if (App.engines == null || App.engines.state() != EngineManager.State.READY) {
-            status.setText(com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager).sentence());
+        if (App.engines == null) {
+            status.setText(I18n.t("ai.notChecked"));
             return;
         }
         String lang = language.getValue() == null ? "text" : language.getValue();
+        if (App.engines.state() != EngineManager.State.READY) {
+            // The page starts the model itself. A workspace that only works after a chat message has been sent is a
+            // workspace that looks broken on a fresh start.
+            status.setText(I18n.t("code.starting"));
+            App.engines.prepareAsync(() -> Platform.runLater(() -> generate(task, code, asked, lang)),
+                    err -> Platform.runLater(() -> status.setText(err == null ? I18n.t("ai.noReason") : err)));
+            return;
+        }
+        generate(task, code, asked, lang);
+    }
+
+    private void generate(Task task, String code, String asked, String lang) {
         List<ChatMessage> messages = new ArrayList<ChatMessage>();
         messages.add(ChatMessage.system(system()));
         messages.add(ChatMessage.user(prompt(task, lang, code, asked)));

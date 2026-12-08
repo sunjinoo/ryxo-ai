@@ -422,3 +422,4 @@ code.empty	مفيش كود في المحرر لسه.
 code.askWhatToBuild	قول عايز تبني إيه الأول، في خانة السؤال.
 code.noOutput	مفيش حاجة تصدّرها لسه.
 code.exported	اتحفظ في {path}
+code.starting	بشغّل الموديل. الإجابة هتبدأ أول ما يتحمّل.
