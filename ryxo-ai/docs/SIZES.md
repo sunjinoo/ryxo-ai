@@ -74,3 +74,22 @@ The 0.55 GB on the Lite card is the download figure: 546,017,336 bytes of compon
 gigabytes the way the product quotes them. It does not include the application, which is the
 separate 42 MB package above. Closing the window removes the decrypted copies; a run that was
 killed instead of closed leaves them, and the next clean exit removes them.
+
+## Module trimming: the resolved list against the shipped list
+
+jdeps over the product jar and every jar in lib resolves to java.base, java.desktop and
+jdk.unsupported, plus jdk.jfr, which a library references and our own code does not. jlink adds
+java.datatransfer, java.prefs and java.xml on its own, so the resolved image is 7 modules against
+the 8 that packaging/build-lite.sh names (11 in the image, counting those dependencies).
+
+| image | modules | --compress=zip-6 |
+| --- | --- | --- |
+| shipped list | 11 | 61,252,779 |
+| resolved list | 7 | 61,126,840 |
+| difference | 4 fewer | 125,939 bytes |
+
+The 7-module image starts and renders: verified on 2026-12-08 with the real Arabic install
+directory, no exception in the log. Not exercised on it: model download, PDF export, image
+generation, voice synthesis, notifications. Trimming buys 0.13 MB and the compression already
+bought 31 MB, so the shipped build keeps the current list. Do not re-open this for less than a
+reason that is bigger than 0.13 MB.

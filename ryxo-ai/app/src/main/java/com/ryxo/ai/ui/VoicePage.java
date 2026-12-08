@@ -128,7 +128,10 @@ public final class VoicePage {
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
         Region review = Paragraph.of(I18n.t("voice.engineReview"), "dim");
-        speech.getChildren().addAll(review, stateRow, problems, filesRow, licenceRow, install, speechLimit);
+        // The licence and its provenance belong with the voice, not with the download, and the download card was
+        // pushing them past its own bottom edge.
+        voices.getChildren().add(licenceRow);
+        speech.getChildren().addAll(review, stateRow, problems, filesRow, install, speechLimit);
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");
