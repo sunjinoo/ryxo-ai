@@ -216,7 +216,7 @@ voice.heard	Heard: {text}
 voice.profiles	Voice profiles
 voice.note	Egyptian Arabic is spoken the way people speak it. The highest quality available voice is used by default.
 voice.speech	Speech output
-voice.state	{state}  |  voice files {files}  |  portable runtime {runtime}  |  component total {total}  |  licence {licence}
+voice.state	{state}  |  voice files {files}  |  total {total}  |  {licence}
 voice.verify	Verify files
 voice.download	Download the voice
 voice.downloading	Downloading {file}  {done}
@@ -316,3 +316,4 @@ voice.problem.missing	{name} is missing
 voice.problem.size	{name} is {size} bytes, the published file is {published}
 voice.problem.checksum	{name} does not match its published checksum
 voice.problem.unreadable	{name} cannot be read: {error}
+voice.engineReview	The voice engine is not settled yet. These files are MIT and their\nchecksums match, but the runtime they need and the rights to the\nvoice itself are still under review. This is not the engine that\nwill ship, and nothing here promises it will.

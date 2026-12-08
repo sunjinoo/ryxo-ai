@@ -216,7 +216,7 @@ voice.heard	سمعت: {text}
 voice.profiles	أصوات ليزا
 voice.note	العربية المصرية تُنطق كما يتحدث الناس بها. ويُستخدم افتراضياً أعلى صوت جودة متاح.
 voice.speech	إخراج الصوت
-voice.state	{state}  |  ملفات الصوت {files}  |  بيئة تشغيل محمولة {runtime}  |  إجمالي المكوّن {total}  |  الرخصة {licence}
+voice.state	{state}  |  ملفات الصوت {files}  |  الإجمالي {total}  |  {licence}
 voice.verify	تحقّق من الملفات
 voice.download	نزّل الصوت
 voice.downloading	جارٍ تنزيل {file}  {done}
@@ -316,3 +316,4 @@ voice.problem.missing	{name} ناقص
 voice.problem.size	{name} حجمه {size} بايت، والملف المنشور {published}
 voice.problem.checksum	{name} مش مطابق للبصمة المنشورة
 voice.problem.unreadable	مش قادر أقرأ {name}: {error}
+voice.engineReview	محرّك الصوت لسه مش محسوم.\nالملفات دي MIT وبصماتها مطابقة، لكن بيئة التشغيل اللي محتاجها\nوحقوق الصوت نفسه لسه تحت المراجعة.\nده مش المحرّك اللي هينزل، ومفيش هنا أي وعد إنه هينزل.

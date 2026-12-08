@@ -88,7 +88,7 @@ public final class VoicePage {
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "licence", models.manifest().license));
         speechState.getStyleClass().add("dim");
-        speechState.setWrapText(true);
+        speechState.setWrapText(false);
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
@@ -103,7 +103,8 @@ public final class VoicePage {
                 "files", Util.humanBytes(models.manifest().totalBytes()),
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
-        speech.getChildren().addAll(speechState, install, speechLimit);
+        Region review = Paragraph.of(I18n.t("voice.engineReview"), "dim");
+        speech.getChildren().addAll(review, speechState, install, speechLimit);
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");
