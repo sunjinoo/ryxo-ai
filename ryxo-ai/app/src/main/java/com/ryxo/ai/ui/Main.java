@@ -387,6 +387,11 @@ public final class Main extends Application {
         Button image = new Button(I18n.t("shell.image"));
         image.setMinWidth(70);
         image.setOnAction(e -> status.setText(App.images.message()));
+        // The images page is the capability. An edition without it gets no button that only reports why it cannot
+        // draw: that is a control for a capability the edition does not carry.
+        boolean hasImages = imagesPage != null;
+        image.setVisible(hasImages);
+        image.setManaged(hasImages);
 
         Button attach = new Button(I18n.t("shell.attach"));
         attach.setMinWidth(76);
