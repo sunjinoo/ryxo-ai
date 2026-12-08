@@ -21,7 +21,6 @@ shell.micUnavailable	Microphone: not available
 shell.starting	Starting
 shell.offline	offline
 shell.installerTitle	RYXO AI setup
-shell.noEdition	No edition chosen yet
 shell.edition	{name} edition
 shell.send	Send
 shell.voiceNote	Voice note
@@ -388,3 +387,8 @@ command.speechStopped	Stopped speaking.
 command.state	Edition {edition}. Model {model}. Language {language}. Page {page}.
 command.noModel	no model loaded
 command.nothing	There is nothing in that sentence the application can do by itself.
+identity.fromRecord	The edition comes from the build record at {path}.
+identity.unsignedRecord	The build record at {path} carries no signature yet, so its contents are read as written.
+identity.noRecord	This install has no build record yet, so the edition comes from the app's own settings. A signed build will say what it is.
+identity.unknownRecord	The build record at {path} names an edition this build does not carry, so it was not used.
+identity.unreadableRecord	The build record at {path} could not be read, so the edition comes from the app's own settings.

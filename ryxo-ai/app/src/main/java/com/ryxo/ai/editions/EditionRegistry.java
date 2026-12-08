@@ -124,6 +124,16 @@ public final class EditionRegistry {
         return problems;
     }
 
+
+    /** Whether this build carries an edition by that id. */
+    public boolean known(String id) { return id != null && editions.containsKey(id); }
+
+    /** The edition's own name, or the id itself when the build does not carry it. */
+    public String nameOf(String id) {
+        Edition e = editions.get(id);
+        return e == null ? (id == null ? "" : id) : e.name;
+    }
+
     public String masterId() { return masterId; }
     public Edition master() { return editions.get(masterId); }
     public Edition active() { return editions.get(activeId); }

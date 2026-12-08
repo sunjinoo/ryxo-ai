@@ -62,6 +62,7 @@ public final class TestMain {
         testArabicNumbers();
         testPersonas();
         testCommands();
+        testProductIdentity();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -638,6 +639,35 @@ public final class TestMain {
         same("whole words only", null, com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
         same("nothing at all", null, com.ryxo.ai.tools.Commands.parse("", pages));
         same("a sentence for the assistant", null, com.ryxo.ai.tools.Commands.parse("اشرحلي الفرق بين الاتنين", pages));
+    }
+
+    /** The build says what it is, in one place, and says when it cannot. */
+    private static void testProductIdentity() throws Exception {
+        com.ryxo.ai.editions.EditionRegistry reg = com.ryxo.ai.editions.EditionRegistry.load("lite");
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("identity");
+        com.ryxo.ai.core.ProductIdentity none =
+                com.ryxo.ai.core.ProductIdentity.read(dir, reg);
+        check("no record falls back to the edition the app runs as",
+                none.source == com.ryxo.ai.core.ProductIdentity.Source.FALLBACK && "lite".equals(none.editionId),
+                none.source + " " + none.editionId);
+        check("the fallback says where it came from", "identity.noRecord".equals(none.noteKey), none.noteKey);
+
+        java.nio.file.Files.writeString(dir.resolve(com.ryxo.ai.core.ProductIdentity.RECORD_NAME),
+                "{\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"signature\":\"\"}");
+        com.ryxo.ai.core.ProductIdentity rec = com.ryxo.ai.core.ProductIdentity.read(dir, reg);
+        check("a record decides the edition",
+                rec.source == com.ryxo.ai.core.ProductIdentity.Source.RECORD && "infinity".equals(rec.editionId),
+                rec.source + " " + rec.editionId);
+        check("an unsigned record is not called signed", "identity.unsignedRecord".equals(rec.noteKey), rec.noteKey);
+        check("the record's edition is named by the build", !rec.editionName.isEmpty(), rec.editionName);
+
+        java.nio.file.Files.writeString(dir.resolve(com.ryxo.ai.core.ProductIdentity.RECORD_NAME),
+                "{\"product\":\"RYXO AI\",\"edition\":\"diamond\"}");
+        com.ryxo.ai.core.ProductIdentity odd = com.ryxo.ai.core.ProductIdentity.read(dir, reg);
+        check("a record naming an edition this build lacks is refused",
+                odd.source == com.ryxo.ai.core.ProductIdentity.Source.FALLBACK && "lite".equals(odd.editionId),
+                odd.source + " " + odd.editionId);
+        check("the build knows which editions it carries", reg.known("lite") && !reg.known("diamond"), "lite only");
     }
 
     private static void check(String name, boolean ok, String detail) {

@@ -215,6 +215,7 @@ public final class Main extends Application {
         brand.getStyleClass().add("brand");
         editionBadge = new Label(editionLabel());
         Label edition = editionBadge;
+        if (editionBadge != null) editionBadge.setTooltip(new javafx.scene.control.Tooltip(identityNote()));
         edition.getStyleClass().add("dim");
 
         Button fresh = new Button("+ " + I18n.t("shell.newConversation"));
@@ -426,9 +427,17 @@ public final class Main extends Application {
      * edition, so the badge says so instead of naming the master build, which is not what a Lite download is.
      */
     private static String editionLabel() {
-        String chosen = App.settings.getString("firstRun.edition", "");
-        if (chosen == null || chosen.isEmpty()) return I18n.t("shell.noEdition");
-        return I18n.t("shell.edition", "name", App.editions.active().name);
+        com.ryxo.ai.core.ProductIdentity id = App.identity;
+        if (id == null) return App.editions.active().name;
+        return I18n.t("shell.edition", "name", id.editionName);
+    }
+
+    /** Where the edition answer came from, so a fallback is never presented as the build's own word. */
+    private static String identityNote() {
+        com.ryxo.ai.core.ProductIdentity id = App.identity;
+        if (id == null) return "";
+        String path = id.recordPath == null ? "" : id.recordPath.toString();
+        return I18n.t(id.noteKey, "path", path);
     }
 
     private String accent() { return Theme.accentHex(App.settings.getString("appearance.accent", Theme.ACCENT_BLUE)); }
@@ -509,7 +518,10 @@ public final class Main extends Application {
         if (mem && memoryPage != null) memoryPage.refresh();
         App.settings.setQuiet("ui.page", page);
         if (editionBadge != null) editionBadge.setText(editionLabel());
-        if (statusEdition != null) statusEdition.setText(App.editions.active().name + "  |  " + I18n.t("shell.offline"));
+        if (statusEdition != null) {
+            statusEdition.setText(editionLabel() + "  |  " + I18n.t("shell.offline"));
+            statusEdition.setTooltip(new javafx.scene.control.Tooltip(identityNote()));
+        }
     }
 
     private void refreshList() {
@@ -642,11 +654,14 @@ public final class Main extends Application {
         c.messages.add(said);
         transcript.getChildren().add(bubble(said));
         com.ryxo.ai.tools.CommandRunner.Outcome out = commands.run(match, commandUi);
-        Message answer = Message.assistant(I18n.t(out.key, out.values), "command");
+        String reply = I18n.t(out.key, out.values);
+        Message answer = Message.assistant(reply, "command");
         c.messages.add(answer);
         App.conversations.save(c);
         transcript.getChildren().add(bubble(answer));
-        status.setText(I18n.t("chat.ready"));
+        // The bubble stays behind on the chat page, and a page command moves the user to another page, so the answer
+        // also goes to the status bar: a command that worked must never look like nothing happened.
+        status.setText(reply);
         refreshList();
     }
 

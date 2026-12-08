@@ -26,6 +26,8 @@ public final class App {
 
     public static Settings settings;
     public static EditionRegistry editions;
+    /** What this build is: the one answer the window asks for its product and edition. */
+    public static com.ryxo.ai.core.ProductIdentity identity;
     public static ModelCatalog models;
     public static ModelManager modelManager;
     public static RuntimeCatalog runtimes;
@@ -55,6 +57,13 @@ public final class App {
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
         settings = Settings.load(AppPaths.settingsFile());
         editions = EditionRegistry.load(settings.getString("edition.active", "infinity"));
+        identity = com.ryxo.ai.core.ProductIdentity.read(AppPaths.root(), editions);
+        // A signed record describes the build, so when one is there it decides the edition the whole application runs
+        // as, not just the words in the corner of the window.
+        if (identity.source == com.ryxo.ai.core.ProductIdentity.Source.RECORD
+                && !identity.editionId.equals(editions.activeId())) {
+            editions = EditionRegistry.load(identity.editionId);
+        }
         models = ModelCatalog.load();
         modelManager = new ModelManager(models, AppPaths.models());
         runtimes = RuntimeCatalog.load();
