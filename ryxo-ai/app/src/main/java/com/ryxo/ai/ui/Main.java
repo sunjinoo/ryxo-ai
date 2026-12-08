@@ -45,6 +45,7 @@ public final class Main extends Application {
     private VoicePage voicePage;
     private SetupPage setupPage;
     private Region setupNode;
+    private Region wizardNode;
     private Region voiceNode;
     private Region memoryNode;
     private Scene scene;
@@ -73,6 +74,15 @@ public final class Main extends Application {
         voiceNode = voicePage.build();
         setupPage = new SetupPage();
         setupNode = setupPage.build();
+        wizardNode = new Wizard().build(() -> {
+            // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
+            // working chat rather than a window that says no model is active.
+            App.modelManager.autoSelectIfNone("lite".equals(App.editions.activeId()) ? "compact" : "large");
+            show("chat");
+            App.engines.prepareAsync(
+                    () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
+                    err -> Platform.runLater(() -> status.setText(err)));
+        });
         root.setLeft(sidebar());
         root.setCenter(chatNode);
         root.setBottom(statusBar());
@@ -86,8 +96,12 @@ public final class Main extends Application {
         stage.setTitle("RYXO AI - " + App.editions.active().name);
         stage.setScene(scene);
         stage.show();
-        show(App.modelManager.installedBytes() == 0 && App.settings.getString("ui.page", "chat").equals("chat")
-                ? "setup" : App.settings.getString("ui.page", "chat"));
+        boolean firstRun = !App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0;
+        if (firstRun) {
+            root.setCenter(wizardNode);
+        } else {
+            show(App.settings.getString("ui.page", "chat"));
+        }
         if (App.settings.getBool("ui.settingsOpen", false)) toggleSettings();
 
         List<Conversation> all = App.conversations.list(false);
