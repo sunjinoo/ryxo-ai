@@ -306,6 +306,7 @@ plan.pending	الرِنتايم بتاع الصوت في {edition} {size}، وم
 plan.summaryOptional	{size}، زائد {optional} اختيارية
 plan.sttModel	نموذج التعرّف على الكلام
 plan.imageModel	نموذج الصور (SD 1.5, Q8_0)
+plan.voiceTorch	محرك الصوت (torch)
 plan.pythonRuntime	بيئة Python محمولة للصوت
 plan.voiceModel	الصوت المصري: {name}
 models.state.NOT_INSTALLED	غير منصّب

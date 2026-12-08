@@ -410,14 +410,18 @@ public final class TestMain {
         InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
         check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
         check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
-        long voiceInstalled = 0;
-        for (InstallPlan.Step s : inf.steps()) if ("voice:python".equals(s.id)) voiceInstalled = s.installedBytes;
-        check("the voice runtime is 0.54 GB to download and 1.98 GB on disk", voiceInstalled == 1_977_803_746L,
-                voiceInstalled + " bytes installed");
-        check("Infinity is 9.81 GB to download and 11.34 GB on disk once the voice archive is fetchable",
-                inf.totalBytes() == 9_805_062_595L && inf.optionalBytes() == 1_801_263_255L
-                        && inf.totalBytes() - 544_914_003L + voiceInstalled + InstallPlan.APP_BYTES
-                        == 11_343_104_655L,
+        long voiceDown = 0, voiceInstalled = 0;
+        int voiceSteps = 0;
+        for (InstallPlan.Step s : inf.steps()) {
+            if ("voice-runtime".equals(s.kind)) { voiceDown += s.bytes; voiceInstalled += s.installedBytes; voiceSteps++; }
+        }
+        check("the voice runtime is two published parts, 307 MB to download and 1.1 GB on disk",
+                voiceSteps == 2 && voiceDown == 306_876_399L && voiceInstalled == 1_099_623_419L,
+                voiceSteps + " steps, " + voiceDown + " bytes to download, " + voiceInstalled + " on disk");
+        check("Infinity is 9.57 GB to download and 10.46 GB on disk, with nothing left waiting",
+                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
+                        && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
+                        == 10_464_924_328L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
                         + inf.optionalBytes() + " optional");
         boolean maxVoice = false, maxStt = false, maxImages = false;
@@ -441,8 +445,9 @@ public final class TestMain {
             }
         }
         check("every downloadable step carries a real url and a 64-character sha256", bad == 0, ready + " steps ready");
-        check("a step that cannot be downloaded yet is marked, not invented",
-                !inf.complete() && lite.complete() && max.complete(), "infinity complete=" + inf.complete());
+        check("every edition is complete now that the voice runtime is published",
+                inf.complete() && lite.complete() && max.complete(),
+                "infinity=" + inf.complete() + " lite=" + lite.complete() + " max=" + max.complete());
     }
 
 

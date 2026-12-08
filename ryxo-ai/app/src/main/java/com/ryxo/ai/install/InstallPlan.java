@@ -33,15 +33,23 @@ public final class InstallPlan {
     /** The recognition model an edition installs by default. */
     public static final String DEFAULT_STT_MODEL = "whisper-large-v3-turbo-q5";
 
-    /** The measured size of the portable Python tree the Egyptian voice runs on, once it is unpacked. */
-    public static final long PORTABLE_PYTHON_BYTES = 1_977_803_746L;
-
     /**
-     * The published archive of that same tree: 544,914,003 B, sha256
-     * 237d2a2371694ea6cc7dfc872fc4cf9836a9706b4bf748ce3defbd15c2a8c076, built on the publisher's machine from the
-     * recipe in docs/VOICE-RUNTIME.md. It is the download; the tree above is what it unpacks to.
+     * The voice runtime is two downloads, both published, both measured here by unpacking the published file again.
+     * Part one is portable CPython 3.11.18 with numpy; part two is torch and torchaudio 2.4.1+cpu. They unpack into
+     * the same folder, so the engine finds one interpreter with torch already in it.
      */
-    public static final long VOICE_ARCHIVE_BYTES = 544_914_003L;
+    public static final String VOICE_BASE = "https://rxyo-ai-voice.surge.sh/";
+
+    public static final long VOICE_PYTHON_PART_BYTES = 102_271_438L;
+    public static final String VOICE_PYTHON_PART_SHA = "350ca49cc3aa1cd39380caa5728bf1c40bc7f10385de0e11ffd9a467cc67d7ac";
+    public static final long VOICE_PYTHON_PART_UNPACKED = 338_791_141L;
+
+    public static final long VOICE_TORCH_PART_BYTES = 204_604_961L;
+    public static final String VOICE_TORCH_PART_SHA = "cf3504eba2d965711d510f56f01cbf94360cd24dd0e74df45d24acfbf4e7fff7";
+    public static final long VOICE_TORCH_PART_UNPACKED = 760_832_278L;
+
+    /** The whole voice tree on disk, both parts together: measured, not added up from an estimate. */
+    public static final long PORTABLE_PYTHON_BYTES = 1_099_623_419L;
 
     /**
      * The measured unpacked size of the Lite package that packaging/build-lite.sh builds, which is the application
@@ -66,7 +74,7 @@ public final class InstallPlan {
 
         /**
          * What this step occupies once installed. The same as {@link #bytes} for a model file, but not for an archive
-         * that unpacks to something larger, which is what the voice runtime is: 0.54 GB downloaded, 1.98 GB on disk.
+         * that unpacks to something larger, which is what the voice runtime is: 307 MB downloaded, 1.1 GB on disk.
          */
         public long installedBytes;
 
@@ -169,10 +177,15 @@ public final class InstallPlan {
 
         if (edition.components.contains(COMPONENT_VOICE)) {
             steps.add(new Step("voice:python", COMPONENT_VOICE, I18n.t("plan.pythonRuntime"),
-                    "voice-runtime", VOICE_ARCHIVE_BYTES, "", "", "Python (PSF) and pinned wheels (BSD/MIT/Apache-2.0)",
-                    "voice/python", false,
-                    "Built and measured on the build machine. The archive is published, but it is not downloadable yet, "
-                            + "so this step is listed and cannot be fetched.").installedAs(PORTABLE_PYTHON_BYTES));
+                    "voice-runtime", VOICE_PYTHON_PART_BYTES, VOICE_PYTHON_PART_SHA,
+                    VOICE_BASE + "voice-python-linux-x64.tar.gz", "Python (PSF), numpy (BSD)",
+                    "voice/python", true, "")
+                    .installedAs(VOICE_PYTHON_PART_UNPACKED));
+            steps.add(new Step("voice:torch", COMPONENT_VOICE, I18n.t("plan.voiceTorch"),
+                    "voice-runtime", VOICE_TORCH_PART_BYTES, VOICE_TORCH_PART_SHA,
+                    VOICE_BASE + "voice-torch-linux-x64.tar.gz", "torch and torchaudio (BSD)",
+                    "voice/python", true, "")
+                    .installedAs(VOICE_TORCH_PART_UNPACKED));
             TtsModelManifest voice = TtsModelManifest.namaa();
             for (TtsComponent c : voice.components) {
                 if (!c.required || c.bytes <= 0) continue;
