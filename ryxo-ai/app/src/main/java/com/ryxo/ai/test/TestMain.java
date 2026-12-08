@@ -58,6 +58,7 @@ public final class TestMain {
         testPersona();
         testSpeechQueue();
         testEngineStrings();
+        testVadAndWakeWord();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -507,6 +508,31 @@ public final class TestMain {
         release.countDown();
         Thread.sleep(200);
         check("a stop throws away what is waiting", q.pendingCount() == 0, "pending=" + q.pendingCount());
+    }
+
+    /** Where speech starts and stops, and which words woke the assistant. */
+    private static void testVadAndWakeWord() {
+        int rate = 16000;
+        double[] samples = new double[rate * 3];
+        for (int i = rate; i < rate + rate / 2; i++) {
+            samples[i] = 8000 * Math.sin(2 * Math.PI * 300 * (i - rate) / (double) rate);
+        }
+        java.util.List<com.ryxo.ai.voice.Vad.Segment> segs = com.ryxo.ai.voice.Vad.segments(samples, rate);
+        check("one stretch of speech is found", segs.size() == 1, String.valueOf(segs));
+        if (segs.size() == 1) {
+            check("and it starts and ends where the sound does",
+                    Math.abs(segs.get(0).startSeconds - 1.0) < 0.1 && Math.abs(segs.get(0).endSeconds - 1.5) < 0.1,
+                    segs.get(0).toString());
+        }
+        check("a silent recording reports no speech",
+                com.ryxo.ai.voice.Vad.segments(new double[rate], rate).isEmpty(), "");
+        com.ryxo.ai.voice.WakeWord.Hit hit = com.ryxo.ai.voice.WakeWord.match(
+                "hey Lisa, open the settings", java.util.List.of("lisa", "hey lisa"));
+        check("the wake word takes the earliest phrase and keeps the command",
+                hit != null && "hey lisa".equals(hit.phrase) && "open the settings".equals(hit.command),
+                String.valueOf(hit));
+        check("a phrase inside another word is not a wake",
+                com.ryxo.ai.voice.WakeWord.match("theylisa went home", java.util.List.of("lisa")) == null, "");
     }
 
     /** The chat says why it cannot answer in the user's language, in the state a first-run user is in. */
