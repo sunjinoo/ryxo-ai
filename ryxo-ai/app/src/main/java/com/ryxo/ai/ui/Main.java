@@ -91,6 +91,8 @@ public final class Main extends Application {
         scene = new Scene(root, 1180, 760);
         Theme.apply(scene, isDark(), accent());
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
+        commands = new com.ryxo.ai.tools.CommandRunner(App.settings, App.memory, App.voice,
+                App.editions, App.modelManager, App.engines);
         settingsNode = settingsPanel.build();
         stage.setTitle(installMode ? I18n.t("shell.installerTitle") : "RYXO AI - " + editionLabel());
         stage.setScene(scene);
@@ -534,6 +536,26 @@ public final class Main extends Application {
     }
 
     /** One message: its words, every code block with its own copy control, and a copy control for all of it. */
+    /** The pages the window really has: a command can only open one of these. */
+    private static final java.util.List<String> PAGE_IDS = java.util.Arrays.asList("chat", "voice", "memory",
+            "setup", "documents", "knowledge", "workflows", "extensions", "images", "permissions",
+            "notifications", "models");
+
+    private com.ryxo.ai.tools.CommandRunner commands;
+
+    private final com.ryxo.ai.tools.CommandRunner.Ui commandUi = new com.ryxo.ai.tools.CommandRunner.Ui() {
+        @Override public void openPage(String pageId) { show(pageId); }
+        @Override public void setLanguage(String language) { rebuildUi(); }
+        @Override public void setTheme(boolean dark) { applyTheme(); }
+        @Override public void newConversation() {
+            Conversation c = App.chat.newConversation();
+            refreshList();
+            open(c);
+        }
+        @Override public String pageLabel(String pageId) { return I18n.t("nav." + pageId); }
+        @Override public String currentPage() { return App.settings.getString("ui.page", "chat"); }
+    };
+
     private Region bubble(Message m) {
         boolean user = "user".equals(m.role);
         VBox box = new VBox(6);
@@ -614,8 +636,29 @@ public final class Main extends Application {
         status.setText(I18n.t("chat.copied", "n", String.valueOf(text == null ? 0 : text.length())));
     }
 
+    /** Runs the action and keeps the exchange in the conversation, the same as any other turn. */
+    private void runCommand(Conversation c, String text, com.ryxo.ai.tools.Commands.Match match) {
+        Message said = Message.user(text);
+        c.messages.add(said);
+        transcript.getChildren().add(bubble(said));
+        com.ryxo.ai.tools.CommandRunner.Outcome out = commands.run(match, commandUi);
+        Message answer = Message.assistant(I18n.t(out.key, out.values), "command");
+        c.messages.add(answer);
+        App.conversations.save(c);
+        transcript.getChildren().add(bubble(answer));
+        status.setText(I18n.t("chat.ready"));
+        refreshList();
+    }
+
     private void sendMessage(String text) {
         final Conversation c = current;
+        // A sentence the application can carry out itself is answered here, by the application, and never sent to
+        // the model to be talked about. Anything unrecognised goes to the assistant untouched.
+        com.ryxo.ai.tools.Commands.Match match = com.ryxo.ai.tools.Commands.parse(text, PAGE_IDS);
+        if (match != null && commands != null) {
+            runCommand(c, text, match);
+            return;
+        }
         transcript.getChildren().add(bubble(Message.user(text)));
         final Label pending = new Label("");
         pending.getStyleClass().add("label");

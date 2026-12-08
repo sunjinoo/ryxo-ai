@@ -61,6 +61,7 @@ public final class TestMain {
         testVadAndWakeWord();
         testArabicNumbers();
         testPersonas();
+        testCommands();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -603,6 +604,40 @@ public final class TestMain {
         } catch (java.io.IOException e) {
             return null;
         }
+    }
+
+    private static void same(String name, String expected, Object actual) {
+        String got = actual == null ? null : String.valueOf(actual);
+        check(name, expected == null ? got == null : expected.equals(got), "got " + got);
+    }
+
+    /** The sentence vocabulary: what reaches an action, and what is left for the assistant. */
+    private static void testCommands() {
+        java.util.List<String> pages = java.util.Arrays.asList("chat", "voice", "memory", "models");
+        com.ryxo.ai.tools.Commands.Match openAr = com.ryxo.ai.tools.Commands.parse("افتح الذاكرة", pages);
+        same("a page in Arabic", "memory", openAr == null ? null : openAr.arg("page"));
+        com.ryxo.ai.tools.Commands.Match alone = com.ryxo.ai.tools.Commands.parse("الصوت", pages);
+        same("a page name on its own", "voice", alone == null ? null : alone.arg("page"));
+        com.ryxo.ai.tools.Commands.Match openEn = com.ryxo.ai.tools.Commands.parse("open the models page", pages);
+        same("a page in English", "models", openEn == null ? null : openEn.arg("page"));
+        com.ryxo.ai.tools.Commands.Match rem = com.ryxo.ai.tools.Commands.parse("remember that I like coffee", pages);
+        same("remember in English", "I like coffee", rem == null ? null : rem.arg("text"));
+        com.ryxo.ai.tools.Commands.Match remAr = com.ryxo.ai.tools.Commands.parse("افتكر اني بحب القهوة", pages);
+        same("remember in Arabic", "بحب القهوة", remAr == null ? null : remAr.arg("text"));
+        com.ryxo.ai.tools.Commands.Match forget = com.ryxo.ai.tools.Commands.parse("forget about coffee", pages);
+        same("forget", "coffee", forget == null ? null : forget.arg("text"));
+        com.ryxo.ai.tools.Commands.Match status = com.ryxo.ai.tools.Commands.parse("what is the status", pages);
+        same("status", "current_state", status == null ? null : status.tool);
+        com.ryxo.ai.tools.Commands.Match dark = com.ryxo.ai.tools.Commands.parse("dark mode", pages);
+        same("dark mode", "set_theme", dark == null ? null : dark.tool);
+        com.ryxo.ai.tools.Commands.Match stop = com.ryxo.ai.tools.Commands.parse("stop talking", pages);
+        same("stop speaking", "stop_speaking", stop == null ? null : stop.tool);
+        com.ryxo.ai.tools.Commands.Match say = com.ryxo.ai.tools.Commands.parse("say good morning", pages);
+        same("say something", "good morning", say == null ? null : say.arg("text"));
+        // Desktop matched with contains, so this sentence was a "stop" because "on" sits inside "money".
+        same("whole words only", null, com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
+        same("nothing at all", null, com.ryxo.ai.tools.Commands.parse("", pages));
+        same("a sentence for the assistant", null, com.ryxo.ai.tools.Commands.parse("اشرحلي الفرق بين الاتنين", pages));
     }
 
     private static void check(String name, boolean ok, String detail) {
