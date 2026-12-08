@@ -1,0 +1,34 @@
+# build output and local runtime state
+build/
+dist/
+out/
+*.class
+*.jar
+!tools/*.jar
+
+# never commit secrets or signing material
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+secrets/
+.env
+.env.*
+local.properties
+
+# os and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.log
+logs/
+
+# downloaded model files and runtimes never enter git
+models/
+runtimes/
+__pycache__/
+*.pyc

@@ -1,0 +1,262 @@
+package com.ryxo.ai.test;
+
+import com.ryxo.ai.core.AppPaths;
+import com.ryxo.ai.core.Json;
+import com.ryxo.ai.core.Log;
+import com.ryxo.ai.core.Settings;
+import com.ryxo.ai.core.Util;
+import com.ryxo.ai.editions.EditionRegistry;
+import com.ryxo.ai.hw.HardwareProbe;
+import com.ryxo.ai.models.Downloader;
+import com.ryxo.ai.models.GgufReader;
+import com.ryxo.ai.models.ModelCatalog;
+import com.ryxo.ai.models.ModelFile;
+import com.ryxo.ai.models.ModelManager;
+import com.ryxo.ai.models.ModelRequirements;
+import com.ryxo.ai.models.ModelSpec;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
+
+/** Headless self-test. No test framework: a failure is a printed line and a non-zero exit. */
+public final class TestMain {
+
+    private static int passed;
+    private static final List<String> failures = new ArrayList<String>();
+
+    public static void main(String[] args) throws Exception {
+        boolean network = Arrays.asList(args).contains("--network");
+        Path home = Files.createTempDirectory("ryxo-ai-selftest-");
+        AppPaths.init(home);
+        Log.init(AppPaths.logs());
+        System.out.println("RYXO AI self-test");
+        System.out.println("data dir: " + home);
+        System.out.println();
+
+        testJson();
+        testSettings();
+        testEditions();
+        testCatalog();
+        testResumeAndChecksum();
+        if (network) testRealModelInstall();
+        else System.out.println("SKIP real model install (pass --network to run it)");
+
+        System.out.println();
+        System.out.println(passed + " passed, " + failures.size() + " failed");
+        for (String f : failures) System.out.println("  FAIL " + f);
+        if (!failures.isEmpty()) System.exit(1);
+    }
+
+    private static void check(String name, boolean ok, String detail) {
+        if (ok) {
+            passed++;
+            System.out.println("PASS " + name + (detail == null || detail.isEmpty() ? "" : "  (" + detail + ")"));
+        } else {
+            failures.add(name + (detail == null || detail.isEmpty() ? "" : " - " + detail));
+            System.out.println("FAIL " + name + (detail == null || detail.isEmpty() ? "" : "  (" + detail + ")"));
+        }
+    }
+
+    private static void testJson() {
+        String text = "{\"a\":1,\"b\":[1,2.5,true,null,\"x\\u00e9\"],\"c\":{\"d\":\"e\"}}";
+        Map<String, Object> m = Json.parseObject(text);
+        check("json numbers", Json.lng(m.get("a"), -1) == 1, "");
+        check("json arrays", Json.arr(m.get("b")).size() == 5, "");
+        check("json nested", "e".equals(Json.str(Json.obj(m.get("c")).get("d"), "")), "");
+        String round = Json.write(m);
+        Map<String, Object> again = Json.parseObject(round);
+        check("json round trip", Json.pretty(again).equals(Json.pretty(m)), "");
+        check("json unicode escape", "x\u00e9".equals(Json.str(Json.arr(m.get("b")).get(4), "")), "");
+    }
+
+    private static void testSettings() throws Exception {
+        Settings s = Settings.load(AppPaths.root().resolve("settings-test.json"));
+        check("settings default", "dark".equals(s.getString("appearance.mode", "")), "");
+        s.set("appearance.mode", "light");
+        s.set("models.contextTokens", 8192);
+        s.set("linking.linked", true);
+        Settings reloaded = Settings.load(AppPaths.root().resolve("settings-test.json"));
+        check("settings persist", "light".equals(reloaded.getString("appearance.mode", "")), "");
+        check("settings persist number", reloaded.getInt("models.contextTokens", 0) == 8192, "");
+        check("settings persist link flag", reloaded.getBool("linking.linked", false), "");
+        check("settings has all sections", reloaded.raw().keySet().containsAll(Arrays.asList(
+                "general", "appearance", "models", "voice", "memory", "language", "privacy", "performance",
+                "storage", "shortcuts", "updates", "advanced", "linking", "firstRun")), "");
+    }
+
+    private static void testEditions() {
+        EditionRegistry master = EditionRegistry.load("infinity");
+        check("edition registry consistent", master.validate().isEmpty(), String.join("; ", master.validate()));
+        check("infinity has everything", master.has("knowledge-base") && master.has("workflows")
+                && master.has("lisa-desktop-control") && master.has("extensions"), "");
+        EditionRegistry max = EditionRegistry.load("max");
+        check("max has lisa", max.has("lisa-voice") && max.has("stt") && max.has("tts"), "");
+        check("max has no knowledge base", !max.has("knowledge-base") && !max.has("workflows"), "");
+        EditionRegistry lite = EditionRegistry.load("lite");
+        check("lite has chat", lite.has("chat") && lite.has("models-basic") && lite.has("memory-basic"), "");
+        check("lite has no voice assistant", !lite.has("lisa-voice") && !lite.has("stt"), "");
+        boolean nested = true;
+        for (String c : lite.active().capabilities) if (!max.active().capabilities.contains(c)) nested = false;
+        for (String c : max.active().capabilities) if (!master.active().capabilities.contains(c)) nested = false;
+        check("editions are strictly nested", nested, "");
+        check("desktop linking is in every edition",
+                lite.has("desktop-bridge") && max.has("desktop-bridge") && master.has("desktop-bridge"), "");
+        check("capability docs cover registry", master.allCapabilities().containsAll(master.active().capabilities), "");
+    }
+
+    private static void testCatalog() {
+        ModelCatalog c = ModelCatalog.load();
+        check("catalog has three levels", c.size() == 3, "found " + c.size());
+        ModelSpec compact = c.byLevel("compact");
+        ModelSpec advanced = c.byLevel("advanced");
+        ModelSpec large = c.byLevel("large");
+        check("compact size matches the record", compact != null && compact.totalBytes == 522186592L,
+                compact == null ? "missing" : compact.totalBytes + " bytes");
+        check("advanced size matches the record", advanced != null && advanced.totalBytes == 1464178720L,
+                advanced == null ? "missing" : advanced.totalBytes + " bytes");
+        check("large is a shard set", large != null && large.files.size() == 3 && large.sharded, "");
+        long sum = 0;
+        for (ModelFile f : large.files) sum += f.bytes;
+        check("large shard sizes add up", sum == large.totalBytes && sum == 8098525408L, sum + " bytes");
+        check("licenses recorded", "Apache-2.0".equals(compact.license) && "Apache-2.0".equals(large.license), "");
+        check("context window recorded", compact.contextTokens == 32768, "");
+        boolean hashesOk = true;
+        for (ModelSpec s : c.all()) for (ModelFile f : s.files) if (f.sha256.length() != 64) hashesOk = false;
+        check("every file has a sha256", hashesOk, "");
+        HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());
+        ModelRequirements.Assessment a = ModelRequirements.assess(compact, 4096, hw, 12288L);
+        check("requirement maths", a.minRamMb > 0 && a.recRamMb > a.minRamMb && a.exact, a.minRamLabel() + " min");
+        check("hardware probe reports something", hw.cores > 0 && hw.os != null, hw.osLabel());
+    }
+
+    private static void testResumeAndChecksum() throws Exception {
+        int size = 16 * 1024 * 1024;
+        byte[] data = new byte[size];
+        new Random(7).nextBytes(data);
+        String sha = Util.hex(Util.sha256Digest().digest(data));
+        AtomicLong lastRangeStart = new AtomicLong(-1);
+
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/model.gguf", ex -> {
+            String range = ex.getRequestHeaders().getFirst("Range");
+            int start = 0;
+            if (range != null && range.startsWith("bytes=")) {
+                start = Integer.parseInt(range.substring(6, range.indexOf('-')));
+                lastRangeStart.set(start);
+            }
+            ex.getResponseHeaders().add("Accept-Ranges", "bytes");
+            int len = size - start;
+            if (start > 0) {
+                ex.getResponseHeaders().add("Content-Range", "bytes " + start + "-" + (size - 1) + "/" + size);
+                ex.sendResponseHeaders(206, len);
+            } else {
+                ex.sendResponseHeaders(200, len);
+            }
+            try (OutputStream out = ex.getResponseBody()) {
+                int chunk = 64 * 1024;
+                for (int off = start; off < size; off += chunk) {
+                    int n = Math.min(chunk, size - off);
+                    out.write(data, off, n);
+                    out.flush();
+                    try { Thread.sleep(4); } catch (InterruptedException ignored) { }
+                }
+            } catch (Exception ignored) { }
+        });
+        server.start();
+        int port = server.getAddress().getPort();
+        Path models = AppPaths.models().resolve("resume-test");
+
+        ModelFile f = new ModelFile("model.gguf", "http://127.0.0.1:" + port + "/model.gguf", size, sha);
+        Downloader.Control ctl = new Downloader.Control();
+        Path dest = models.resolve("model.gguf");
+        Path part = models.resolve("model.gguf.part");
+        final Downloader.Outcome[] first = new Downloader.Outcome[1];
+        Thread t = new Thread(() -> first[0] = Downloader.fetch(f, dest, ctl, null));
+        t.start();
+        long deadline = System.currentTimeMillis() + 15000;
+        while (System.currentTimeMillis() < deadline) {
+            if (Files.exists(part) && Files.size(part) > 1024 * 1024) break;
+            Thread.sleep(10);
+        }
+        ctl.pause();
+        t.join(15000);
+        long partialBytes = Files.exists(part) ? Files.size(part) : 0;
+        check("download pauses and keeps a partial file",
+                first[0] != null && first[0].paused && partialBytes > 0 && partialBytes < size,
+                partialBytes + " of " + size + " bytes kept");
+
+        Downloader.Outcome second = Downloader.fetch(f, dest, new Downloader.Control(), null);
+        check("download resumes instead of restarting", second.ok && lastRangeStart.get() == partialBytes,
+                "server resumed at byte " + lastRangeStart.get());
+        check("resumed file is complete and correct", Files.exists(dest) && Util.sha256(dest).equals(sha),
+                Util.humanBytes(Files.size(dest)));
+
+        Path badDest = models.resolve("bad.gguf");
+        ModelFile bad = new ModelFile("bad.gguf", "http://127.0.0.1:" + port + "/model.gguf", size,
+                "0000000000000000000000000000000000000000000000000000000000000000");
+        Downloader.Outcome rejected = Downloader.fetch(bad, badDest, new Downloader.Control(), null);
+        check("a wrong checksum is rejected",
+                !rejected.ok && rejected.error != null && rejected.error.contains("checksum")
+                        && !Files.exists(badDest),
+                rejected.error == null ? "no error" : rejected.error);
+
+        server.stop(0);
+        Util.deleteTree(models);
+    }
+
+    private static void testRealModelInstall() throws Exception {
+        System.out.println();
+        System.out.println("Real download from Hugging Face:");
+        ModelCatalog catalog = ModelCatalog.load();
+        ModelSpec compact = catalog.byLevel("compact");
+        ModelManager manager = new ModelManager(catalog, AppPaths.models().resolve("real"));
+        long t0 = System.currentTimeMillis();
+        final long[] lastBytes = {0};
+        boolean ok = manager.installNow(compact, (name, done, total, speed) -> {
+            if (done - lastBytes[0] > 64L * 1024 * 1024) {
+                lastBytes[0] = done;
+                System.out.println("  " + name + " " + Util.humanBytes(done) + " / " + Util.humanBytes(total));
+            }
+        });
+        long ms = System.currentTimeMillis() - t0;
+        ModelManager.Status st = manager.status(compact);
+        check("real model downloads, verifies and installs", ok && st.state == ModelManager.State.INSTALLED,
+                Util.humanBytes(st.bytesOnDisk) + " in " + (ms / 1000) + " s, state " + st.state
+                        + (st.error == null ? "" : ", error " + st.error));
+
+        Path file = manager.filePath(compact, compact.files.get(0));
+        check("installed file hashes to the catalog value", Files.exists(file)
+                && Util.sha256(file).equals(compact.files.get(0).sha256), compact.files.get(0).sha256.substring(0, 16) + "...");
+
+        GgufReader.Meta meta = manager.metadata(compact);
+        check("installed file is a real GGUF", meta != null && meta.version >= 2, meta == null ? "unreadable"
+                : "GGUF v" + meta.version + ", " + meta.tensorCount + " tensors");
+        if (meta != null) {
+            System.out.println("  gguf name: " + meta.name() + ", architecture " + meta.architecture()
+                    + ", layers " + meta.blockCount() + ", heads " + meta.headCount()
+                    + ", kv heads " + meta.headCountKv() + ", ctx " + meta.contextLength()
+                    + ", kv " + meta.kvBytesPerToken() + " bytes/token");
+        }
+        ModelRequirements.Assessment exact = manager.assess(compact, 4096, HardwareProbe.probe(AppPaths.models()));
+        check("kv cache comes from the file itself", exact.exact && exact.kvBytesPerToken > 0,
+                exact.kvBytesPerToken + " bytes per token, " + exact.minRamLabel() + " min RAM");
+
+        manager.activate(compact);
+        check("model activates", manager.activeSpec() != null && manager.activeSpec().id.equals(compact.id), "");
+        check("verification re-runs cleanly", manager.verifyNow(compact, null), "");
+
+        Path target = manager.dir(compact);
+        manager.delete(compact);
+        check("model deletes and frees the space", !Files.exists(target) && manager.activeSpec() == null, "");
+        manager.shutdown();
+    }
+}

@@ -1,0 +1,124 @@
+{
+  "_note": "One master build. Infinity carries every capability the product has. Max and Lite are the same code with capabilities removed, never with anything added, so a capability can never exist in a lower edition and be missing from the master. This mirrors app/resources/editions.json in RYXO Desktop so the suite stays consistent.",
+  "product": "RYXO AI",
+  "master": "infinity",
+  "editions": [
+    {
+      "id": "infinity",
+      "name": "Infinity",
+      "tagline": "The complete assistant.",
+      "description": "Every capability RYXO AI has: advanced chat, Lisa as a desktop assistant, Egyptian Arabic speech, memory, documents, local knowledge bases, the coding workspace, workflows, extensions and full configuration.",
+      "features": [
+        "Advanced chat with every tool",
+        "Lisa voice assistant with desktop control",
+        "Egyptian Arabic speech recognition and speech",
+        "Local knowledge bases with citations",
+        "Coding workspace, workflows and extensions",
+        "Full model, memory and privacy configuration"
+      ],
+      "limit": "Models are not bundled: the model manager downloads and verifies them after installation.",
+      "removes": [],
+      "capabilities_added": [
+        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
+        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
+        "personalization", "advanced-customization", "extension-dev", "structured-notes"
+      ],
+      "components": ["core-app", "languages", "docs-basic", "voice-read-basic", "voice-full", "lisa", "lisa-control", "docs-advanced", "tools-library", "history-search", "conversation-summary", "kb", "workflows", "extensions", "coding-workspace", "audio-tools", "image-understanding"]
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "tagline": "The assistant, without the workshop.",
+      "description": "Everything Lite has, plus full voice interaction with Lisa, document analysis, writing and coding assistance, conversation organisation and advanced memory.",
+      "features": [
+        "Everything in Lite",
+        "Lisa voice assistant and desktop control",
+        "Speech recognition and speech output",
+        "Document analysis, writing and coding help",
+        "Advanced memory and conversation search",
+        "Model switching"
+      ],
+      "limit": "No knowledge bases, workflows, extensions or coding workspace; those are Infinity.",
+      "removes": [
+        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
+        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
+        "personalization", "advanced-customization", "extension-dev", "structured-notes"
+      ],
+      "capabilities_added": [
+        "memory-advanced", "voice-full", "lisa-voice", "lisa-desktop-control", "stt", "tts",
+        "doc-analysis", "writing-tools", "coding-assist", "conversation-org", "history-search",
+        "model-switch", "tools-library", "context-management", "dashboard-custom", "conversation-summary"
+      ],
+      "components": ["core-app", "languages", "docs-basic", "voice-read-basic", "voice-full", "lisa", "lisa-control", "docs-advanced", "tools-library", "history-search", "conversation-summary"]
+    },
+    {
+      "id": "lite",
+      "name": "Lite",
+      "tagline": "A local assistant for everyday work.",
+      "description": "AI chat, conversation history, basic local memory, file reading, model management and appearance settings, with a simple local voice that reads answers aloud.",
+      "features": [
+        "Local AI chat and conversation history",
+        "Basic local memory",
+        "Read and extract text from files",
+        "Model manager with download and verification",
+        "Read answers aloud with the local voice",
+        "Appearance, privacy and storage settings"
+      ],
+      "limit": "No Lisa voice assistant, no speech recognition, no document analysis, no knowledge base, no workflows or extensions.",
+      "removes": [
+        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
+        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
+        "personalization", "advanced-customization", "extension-dev", "structured-notes",
+        "memory-advanced", "voice-full", "lisa-voice", "lisa-desktop-control", "stt", "tts",
+        "doc-analysis", "writing-tools", "coding-assist", "conversation-org", "history-search",
+        "model-switch", "tools-library", "context-management", "dashboard-custom", "conversation-summary"
+      ],
+      "capabilities_added": [],
+      "components": ["core-app", "languages", "docs-basic", "voice-read-basic"]
+    }
+  ],
+  "capabilities": {
+    "chat": "Chat with the active local model.",
+    "history-basic": "Keep and reopen conversations.",
+    "memory-basic": "Store approved facts and use them in context.",
+    "file-read-basic": "Open a file and extract its text.",
+    "models-basic": "Download, verify, install and remove models.",
+    "appearance-basic": "Dark, light, accent, density and font size.",
+    "privacy-controls": "Local data, permissions, export and deletion.",
+    "voice-read-basic": "Read an answer aloud with the local speech engine.",
+    "languages-basic": "English and Arabic interface, LTR and RTL.",
+    "notifications": "Notification and status centre.",
+    "settings-core": "Settings centre, About and diagnostics.",
+    "first-run": "First-run wizard.",
+    "desktop-bridge": "Optional, revocable connection to RYXO Desktop when it is installed.",
+    "memory-advanced": "Memory categories, review, search and retention.",
+    "voice-full": "Microphone input, speech recognition and spoken replies.",
+    "lisa-voice": "Lisa voice assistant with wake word and shortcut.",
+    "lisa-desktop-control": "Lisa operates the machine through the permission model, with confirmation and an audit log.",
+    "stt": "Speech recognition through a verified local engine.",
+    "tts": "Speech output through a verified local engine.",
+    "doc-analysis": "Summarise, explain, compare and question documents.",
+    "writing-tools": "Writing and rewriting tools.",
+    "coding-assist": "Code explanation, generation and debugging help.",
+    "conversation-org": "Rename, pin, archive, folders and export.",
+    "history-search": "Search across every conversation.",
+    "model-switch": "Switch between installed models inside a conversation.",
+    "tools-library": "The AI tools library.",
+    "context-management": "Controlled context selection and summaries.",
+    "dashboard-custom": "Choose which dashboard widgets are shown.",
+    "conversation-summary": "End-of-conversation summary, including the inside view of the chat.",
+    "knowledge-base": "Index approved local sources and answer with citations.",
+    "doc-advanced": "Tables, structured notes and document comparison.",
+    "coding-workspace": "The coding workspace with editor and project analysis.",
+    "workflows": "Reusable local workflows with confirmation gates.",
+    "extensions": "Extension manager with manifests and permissions.",
+    "image-understanding": "Image questions when the active model supports images.",
+    "audio-tools": "Transcription tools for audio files.",
+    "model-config": "Generation settings, context and model memory configuration.",
+    "advanced-permissions": "Per-tool and per-extension permission control.",
+    "personalization": "Advanced personalisation of Lisa and the workspace.",
+    "advanced-customization": "Backgrounds, animation intensity and full interface control.",
+    "extension-dev": "Developer information for extensions.",
+    "structured-notes": "Turn documents into structured notes."
+  }
+}
