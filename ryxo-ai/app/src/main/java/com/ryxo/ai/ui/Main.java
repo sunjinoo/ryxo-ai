@@ -1,0 +1,275 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.chat.Conversation;
+import com.ryxo.ai.chat.Message;
+import com.ryxo.ai.core.I18n;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.NodeOrientation;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.util.List;
+
+/** Main window: conversations on the left, the chat with Lisa in the middle, machine state along the bottom. */
+public final class Main extends Application {
+
+    private final VBox transcript = new VBox(10);
+    private final ListView<Conversation> conversationList = new ListView<Conversation>();
+    private Conversation current;
+    private Label status;
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        App.boot(getParameters().getRaw().toArray(new String[0]));
+        I18n.load(App.settings.getString("language", "ar"));
+
+        BorderPane root = new BorderPane();
+        root.setLeft(sidebar());
+        root.setCenter(chatArea());
+        root.setBottom(statusBar());
+
+        Scene scene = new Scene(root, 1180, 760);
+        Theme.apply(scene);
+        if (I18n.isRtl()) root.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
+        stage.setTitle("RYXO AI - " + App.editions.active().name);
+        stage.setScene(scene);
+        stage.show();
+
+        List<Conversation> all = App.conversations.list(false);
+        open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
+        refreshList();
+        App.engines.prepareAsync(
+                () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
+                err -> Platform.runLater(() -> status.setText(err)));
+    }
+
+    private Region sidebar() {
+        VBox side = new VBox(8);
+        side.getStyleClass().add("sidebar");
+        side.setPrefWidth(260);
+
+        Label brand = new Label("RYXO AI");
+        brand.getStyleClass().add("brand");
+        Label edition = new Label(App.editions.active().name + " edition");
+        edition.getStyleClass().add("dim");
+
+        Button fresh = new Button("+ New conversation");
+        fresh.getStyleClass().add("primary");
+        fresh.setMaxWidth(Double.MAX_VALUE);
+        fresh.setOnAction(e -> {
+            Conversation c = App.chat.newConversation();
+            refreshList();
+            open(c);
+        });
+
+        conversationList.setCellFactory(v -> new ListCell<Conversation>() {
+            @Override protected void updateItem(Conversation c, boolean empty) {
+                super.updateItem(c, empty);
+                setText(empty || c == null ? null : c.displayTitle());
+            }
+        });
+        conversationList.getSelectionModel().selectedItemProperty().addListener((obs, was, is) -> {
+            if (is != null) open(is);
+        });
+        VBox.setVgrow(conversationList, Priority.ALWAYS);
+
+        Label mic = new Label(App.voice.canListen() ? "Microphone: ready" : "Microphone: not available");
+        mic.getStyleClass().add("dim");
+        side.getChildren().addAll(brand, edition, fresh, conversationList, mic);
+        return side;
+    }
+
+    private Region chatArea() {
+        ScrollPane scroll = new ScrollPane(transcript);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+
+        TextArea input = new TextArea();
+        input.setPromptText("Write to Lisa, or record a voice note");
+        input.setPrefRowCount(2);
+        input.setWrapText(true);
+
+        Button send = new Button("Send");
+        send.getStyleClass().add("primary");
+        send.setOnAction(e -> {
+            String text = input.getText();
+            if (text == null || text.trim().isEmpty()) return;
+            input.clear();
+            sendMessage(text.trim());
+        });
+        input.setOnKeyPressed(ev -> {
+            if (ev.getCode() == KeyCode.ENTER && !ev.isShiftDown()) {
+                ev.consume();
+                send.fire();
+            }
+        });
+
+        Button mic = new Button("Voice note");
+        mic.setDisable(!App.voice.canListen());
+        mic.setOnAction(e -> App.voice.listenOnce(
+                text -> Platform.runLater(() -> input.appendText(text)),
+                err -> Platform.runLater(() -> status.setText(err))));
+
+        Button image = new Button("Image");
+        image.setOnAction(e -> status.setText(App.images.message()));
+
+        Button attach = new Button("Attach");
+        attach.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            java.io.File f = fc.showOpenDialog(null);
+            if (f == null) return;
+            try {
+                String text = com.ryxo.ai.core.Util.readText(f.toPath());
+                if (text.length() > 20000) text = text.substring(0, 20000);
+                input.appendText("\n\n" + f.getName() + ":\n" + text);
+            } catch (Exception ex) {
+                input.appendText("\n\n[" + f.getAbsolutePath() + "]");
+                status.setText("Not a text file; PDF and Office files open from the Documents page.");
+            }
+        });
+
+        HBox row = new HBox(8, input, mic, image, attach, send);
+        row.setPadding(new Insets(10));
+        row.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(input, Priority.ALWAYS);
+
+        BorderPane area = new BorderPane(scroll);
+        area.setBottom(row);
+        return area;
+    }
+
+    private Region statusBar() {
+        status = new Label("Starting");
+        status.getStyleClass().add("dim");
+        Label edition = new Label(App.editions.active().name + "  |  offline");
+        edition.getStyleClass().add("dim");
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox bar = new HBox(10, status, gap, edition);
+        bar.getStyleClass().add("status");
+        return bar;
+    }
+
+    private void refreshList() {
+        List<Conversation> all = App.conversations.list(false);
+        conversationList.getItems().setAll(all);
+        if (current != null) conversationList.getSelectionModel().select(current);
+    }
+
+    private void open(Conversation c) {
+        current = c;
+        transcript.getChildren().clear();
+        for (Message m : c.messages) transcript.getChildren().add(bubble(m));
+        if (c.messages.isEmpty()) {
+            Label hello = new Label("Lisa is here. Everything stays on this machine.");
+            hello.getStyleClass().add("dim");
+            transcript.getChildren().add(hello);
+        }
+    }
+
+    /** One message: its words, every code block with its own copy control, and a copy control for all of it. */
+    private Region bubble(Message m) {
+        boolean user = "user".equals(m.role);
+        VBox box = new VBox(6);
+        box.getStyleClass().add(user ? "bubble-user" : "bubble-lisa");
+        box.setMaxWidth(760);
+
+        Label who = new Label(user ? "You" : "Lisa");
+        who.getStyleClass().add("dim");
+        Button copyAll = new Button("Copy");
+        copyAll.getStyleClass().add("button");
+        copyAll.setOnAction(e -> copy(m.text));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox head = new HBox(8, who, gap, copyAll);
+        head.setAlignment(Pos.CENTER_LEFT);
+        box.getChildren().add(head);
+
+        String[] parts = m.text.split("```");
+        for (int i = 0; i < parts.length; i++) {
+            String piece = parts[i];
+            if (piece.trim().isEmpty()) continue;
+            if (i % 2 == 1) {
+                int nl = piece.indexOf('\n');
+                String code = nl >= 0 ? piece.substring(nl + 1) : piece;
+                Label codeLabel = new Label(code);
+                codeLabel.getStyleClass().add("code");
+                codeLabel.setWrapText(true);
+                Button copyCode = new Button("Copy code");
+                copyCode.getStyleClass().add("button");
+                final String codeText = code;
+                copyCode.setOnAction(e -> copy(codeText));
+                box.getChildren().addAll(codeLabel, copyCode);
+            } else {
+                Label text = new Label(piece.trim());
+                text.getStyleClass().add("label");
+                text.setWrapText(true);
+                box.getChildren().add(text);
+            }
+        }
+        HBox holder = new HBox(box);
+        holder.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        return holder;
+    }
+
+    private void copy(String text) {
+        ClipboardContent content = new ClipboardContent();
+        content.putString(text == null ? "" : text);
+        Clipboard.getSystemClipboard().setContent(content);
+        status.setText("Copied " + (text == null ? 0 : text.length()) + " characters");
+    }
+
+    private void sendMessage(String text) {
+        final Conversation c = current;
+        transcript.getChildren().add(bubble(Message.user(text)));
+        final Label pending = new Label("");
+        pending.getStyleClass().add("label");
+        pending.setWrapText(true);
+        transcript.getChildren().add(pending);
+        status.setText("Lisa is thinking");
+        App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
+            @Override public void onToken(String piece) {
+                Platform.runLater(() -> pending.setText(pending.getText() + piece));
+            }
+
+            @Override public void onDone(Message assistant, com.ryxo.ai.chat.ContextBuilder.Context context) {
+                Platform.runLater(() -> {
+                    transcript.getChildren().remove(pending);
+                    transcript.getChildren().add(bubble(assistant));
+                    status.setText("Ready");
+                    refreshList();
+                });
+            }
+
+            @Override public void onError(String message) {
+                Platform.runLater(() -> {
+                    transcript.getChildren().remove(pending);
+                    status.setText(message);
+                });
+            }
+        });
+    }
+}

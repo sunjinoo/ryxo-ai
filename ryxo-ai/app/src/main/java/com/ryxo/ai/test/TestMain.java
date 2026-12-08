@@ -135,6 +135,12 @@ public final class TestMain {
         boolean hashesOk = true;
         for (ModelSpec s : c.all()) for (ModelFile f : s.files) if (f.sha256.length() != 64) hashesOk = false;
         check("every file has a sha256", hashesOk, "");
+        boolean pinned = true;
+        for (ModelSpec sp : c.all()) {
+            if (sp.repoRevision == null || sp.repoRevision.length() < 40) pinned = false;
+            for (ModelFile f : sp.files) if (!f.url.contains(sp.repoRevision)) pinned = false;
+        }
+        check("every engine pins its revision in the download url", pinned, "");
         check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
                 && "max".equals(advanced.recommendedFor) && "infinity".equals(large.recommendedFor),
                 compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);

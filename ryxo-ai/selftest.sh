@@ -6,3 +6,10 @@ JH=$(ls -d "$HOME"/jdk/jdk-2* "$HOME"/jdk/jdk-17* 2>/dev/null | head -1 || true)
 CP="build/classes:$(cat build/classpath.txt)"
 JOPTS="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
 "$JH/bin/java" $JOPTS -cp "$CP" com.ryxo.ai.test.TestMain "$@"
+
+# No resource may download from a moving branch: every model or component url pins a revision or a release tag.
+if grep -q '/resolve/main/' app/resources/models.json app/resources/runtimes.json; then
+  echo "  FAIL a download url still points at a moving branch"
+  exit 1
+fi
+echo "  ok download urls are pinned"
