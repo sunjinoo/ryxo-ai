@@ -1,0 +1,45 @@
+{
+  "measured_at": "2026-12-08",
+  "method": "each edition installed from a clean empty data root by the installer itself, then du -sb on the root; root deleted after measuring",
+  "editions": {
+    "lite": {
+      "on_disk_bytes": 1309750231,
+      "steps_installed": null,
+      "note": "measured earlier the same evening"
+    },
+    "max": {
+      "on_disk_bytes": 4219652748,
+      "note": "carries the image generation component; the download figure is what is in question with the owner"
+    },
+    "infinity": {
+      "on_disk_bytes": 11064850078,
+      "steps_total": 13,
+      "steps_installed": 12,
+      "failed": [
+        "voice:python - no download URL in runtimes.json yet"
+      ],
+      "note": "second clean-root run, after bounded retry with backoff and resume was added to Downloader; whisper-cpp-linux-x64 and its model now install"
+    }
+  },
+  "packages": {
+    "ryxo-ai-lite-linux-x64.tar.gz": {
+      "bytes": 41510341,
+      "sha256": "0b6cd27930e0125a0b3579ee457c1864cb405cb388b3ce988939e52eda32203b",
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-lite-linux-x64.tar.gz"
+    },
+    "ryxo-ai-max-linux-x64.tar.gz": {
+      "bytes": 41538968,
+      "sha256": "a936488990cd7cc2dfb2d8639d6343786d246e15ba1ced7178320faf493509b6",
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-max-linux-x64.tar.gz"
+    },
+    "ryxo-ai-infinity-linux-x64.tar.gz": {
+      "bytes": 41574065,
+      "sha256": "107754d35213e8499c379e977bc9607069954f9289651b50857dc62a3f19bc00",
+      "url": "https://ryxo-ai-downloads.surge.sh/ryxo-ai-infinity-linux-x64.tar.gz"
+    }
+  },
+  "open": {
+    "voice_python": "needs a portable CPython (python-build-standalone) plus pinned torch and torchaudio wheels for linux-x64; the step is declared at 544914003 bytes and its installed size is 1977803746 bytes"
+  },
+  "packages_note": "each published URL fetched back on 2026-12-08 22:48 and hashed locally; the values above are from the bytes that came back"
+}
