@@ -56,6 +56,49 @@ public final class TestMain {
         if (!failures.isEmpty()) System.exit(1);
     }
 
+    /** The recalled passage must actually appear in the instructions sent to the model, with its source named. */
+    private static boolean recallReachesContext() {
+        try {
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> java.util.Arrays.asList(
+                    "From the conversation \"Bakery receipts\" (2026-12-01): \"58mm wide receipt\"");
+            com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("t");
+            com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
+                    c, "what did we decide about receipts", 2048, null, new java.util.ArrayList<String>(), null);
+            String system = ctx.messages.get(0).content;
+            boolean ok = system.contains("Bakery receipts") && system.contains("58mm wide receipt")
+                    && ctx.usedSources.size() > 0;
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = null;
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Builds two conversations in a temp store and asks the index about one of them. */
+    private static boolean historyIndexWorks() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-index-test");
+            com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
+            com.ryxo.ai.chat.Conversation a = store.create("m1");
+            a.messages.add(com.ryxo.ai.chat.Message.user("I want the bakery app to print receipts on a thermal printer"));
+            a.messages.add(com.ryxo.ai.chat.Message.assistant("Then the receipt layout should be 58mm wide.", "m1"));
+            a.title = "Bakery receipts";
+            store.save(a);
+            com.ryxo.ai.chat.Conversation b = store.create("m1");
+            b.messages.add(com.ryxo.ai.chat.Message.user("Plan the trip to Alexandria next month"));
+            b.title = "Alexandria trip";
+            store.save(b);
+            com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
+            java.util.List<com.ryxo.ai.chat.ConversationIndex.Hit> hits = index.search("what did we say about receipts", 3);
+            boolean ok = !hits.isEmpty() && hits.get(0).conversationId.equals(a.id)
+                    && hits.get(0).citation().contains("Bakery receipts");
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static void check(String name, boolean ok, String detail) {
         if (ok) {
             passed++;
@@ -117,6 +160,8 @@ public final class TestMain {
                 .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
         check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
                 .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
+        check("history index finds the right conversation", historyIndexWorks(), "");
+        check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")
                 && !lite.has("wake-word-custom"), "");
         check("image generation is Infinity only", master.has("image-generation") && !max.has("image-generation"), "");

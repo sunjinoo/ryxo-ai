@@ -37,6 +37,18 @@ public final class Main extends Application {
     private final ListView<Conversation> conversationList = new ListView<Conversation>();
     private Conversation current;
     private Label status;
+    private BorderPane root;
+    private Region chatNode;
+    private Region modelsNode;
+    private ModelsPage modelsPage;
+    private MemoryPage memoryPage;
+    private Region memoryNode;
+    private Scene scene;
+    private TextArea input;
+    private Region sidebarNode;
+    private SettingsPanel settingsPanel;
+    private Region settingsNode;
+    private boolean settingsOpen;
 
     public static void main(String[] args) {
         launch(args);
@@ -45,19 +57,29 @@ public final class Main extends Application {
     @Override
     public void start(Stage stage) {
         App.boot(getParameters().getRaw().toArray(new String[0]));
-        I18n.load(App.settings.getString("language", "ar"));
+        I18n.load(App.settings.getString("language.ui", "ar"));
 
-        BorderPane root = new BorderPane();
+        root = new BorderPane();
+        chatNode = chatArea();
+        modelsPage = new ModelsPage();
+        modelsNode = modelsPage.build();
+        memoryPage = new MemoryPage();
+        memoryNode = memoryPage.build();
         root.setLeft(sidebar());
-        root.setCenter(chatArea());
+        root.setCenter(chatNode);
         root.setBottom(statusBar());
 
-        Scene scene = new Scene(root, 1180, 760);
-        Theme.apply(scene);
+        scene = new Scene(root, 1180, 760);
+        Theme.apply(scene, isDark(), accent());
+        settingsPanel = new SettingsPanel(scene, this::applyTheme);
+        settingsNode = settingsPanel.build();
+        installDragAndDrop(root);
         if (I18n.isRtl()) root.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
         stage.setTitle("RYXO AI - " + App.editions.active().name);
         stage.setScene(scene);
         stage.show();
+        show(App.settings.getString("ui.page", "chat"));
+        if (App.settings.getBool("ui.settingsOpen", false)) toggleSettings();
 
         List<Conversation> all = App.conversations.list(false);
         open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
@@ -89,7 +111,7 @@ public final class Main extends Application {
         conversationList.setCellFactory(v -> new ListCell<Conversation>() {
             @Override protected void updateItem(Conversation c, boolean empty) {
                 super.updateItem(c, empty);
-                setText(empty || c == null ? null : c.displayTitle());
+                setText(empty || c == null ? null : com.ryxo.ai.core.Util.ellipsis(c.displayTitle(), 30));
             }
         });
         conversationList.getSelectionModel().selectedItemProperty().addListener((obs, was, is) -> {
@@ -99,7 +121,27 @@ public final class Main extends Application {
 
         Label mic = new Label(App.voice.canListen() ? "Microphone: ready" : "Microphone: not available");
         mic.getStyleClass().add("dim");
-        side.getChildren().addAll(brand, edition, fresh, conversationList, mic);
+        Button navChat = new Button("Chat");
+        navChat.getStyleClass().add("nav");
+        navChat.setMaxWidth(Double.MAX_VALUE);
+        navChat.setOnAction(e -> show("chat"));
+        Button navMemory = new Button("Memory");
+        navMemory.getStyleClass().add("nav");
+        navMemory.setMaxWidth(Double.MAX_VALUE);
+        navMemory.setOnAction(e -> show("memory"));
+        Button navModels = new Button("Models");
+        navModels.getStyleClass().add("nav");
+        navModels.setMaxWidth(Double.MAX_VALUE);
+        navModels.setOnAction(e -> show("models"));
+        Button collapse = new Button("<<");
+        collapse.getStyleClass().add("button");
+        collapse.setOnAction(e -> toggleSidebar());
+        Button gear = new Button("Settings");
+        gear.getStyleClass().add("button");
+        gear.setOnAction(e -> toggleSettings());
+        HBox tools = new HBox(6, collapse, gear);
+        side.getChildren().addAll(brand, edition, tools, navChat, navMemory, navModels, fresh, conversationList, mic);
+        sidebarNode = side;
         return side;
     }
 
@@ -109,12 +151,13 @@ public final class Main extends Application {
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        TextArea input = new TextArea();
+        input = new TextArea();
         input.setPromptText("Write to Lisa, or record a voice note");
         input.setPrefRowCount(2);
         input.setWrapText(true);
 
         Button send = new Button("Send");
+        send.setMinWidth(70);
         send.getStyleClass().add("primary");
         send.setOnAction(e -> {
             String text = input.getText();
@@ -130,15 +173,18 @@ public final class Main extends Application {
         });
 
         Button mic = new Button("Voice note");
+        mic.setMinWidth(96);
         mic.setDisable(!App.voice.canListen());
         mic.setOnAction(e -> App.voice.listenOnce(
                 text -> Platform.runLater(() -> input.appendText(text)),
                 err -> Platform.runLater(() -> status.setText(err))));
 
         Button image = new Button("Image");
+        image.setMinWidth(70);
         image.setOnAction(e -> status.setText(App.images.message()));
 
         Button attach = new Button("Attach");
+        attach.setMinWidth(76);
         attach.setOnAction(e -> {
             FileChooser fc = new FileChooser();
             java.io.File f = fc.showOpenDialog(null);
@@ -173,6 +219,71 @@ public final class Main extends Application {
         HBox bar = new HBox(10, status, gap, edition);
         bar.getStyleClass().add("status");
         return bar;
+    }
+
+    private boolean isDark() {
+        String mode = App.settings.getString("appearance.mode", "");
+        if (!mode.isEmpty()) return "dark".equalsIgnoreCase(mode);
+        return App.settings.getBool("appearance.dark", true);
+    }
+
+    private String accent() { return Theme.accentHex(App.settings.getString("appearance.accent", Theme.ACCENT_BLUE)); }
+
+    private void applyTheme() { Theme.apply(scene, isDark(), accent()); }
+
+    /** The conversation list stays open by default; this folds it away so the workspace can grow. */
+    private void toggleSidebar() {
+        boolean showing = root.getLeft() != null;
+        root.setLeft(showing ? null : sidebarNode);
+        if (!showing) Theme.apply(scene, isDark(), accent());
+    }
+
+    /** Settings open beside the conversation, never on top of it. */
+    private void toggleSettings() {
+        settingsOpen = !settingsOpen;
+        App.settings.setQuiet("ui.settingsOpen", settingsOpen);
+        if (settingsOpen) {
+            settingsPanel.refresh();
+            root.setRight(settingsNode);
+        } else {
+            root.setRight(null);
+        }
+    }
+
+    /** Files can be dropped straight onto the window. */
+    private void installDragAndDrop(Region area) {
+        area.setOnDragOver(ev -> {
+            if (ev.getDragboard().hasFiles()) ev.acceptTransferModes(javafx.scene.input.TransferMode.COPY);
+            ev.consume();
+        });
+        area.setOnDragDropped(ev -> {
+            boolean done = false;
+            if (ev.getDragboard().hasFiles()) {
+                for (java.io.File f : ev.getDragboard().getFiles()) {
+                    try {
+                        String text = com.ryxo.ai.core.Util.readText(f.toPath());
+                        if (text.length() > 20000) text = text.substring(0, 20000);
+                        input.appendText("\n\n" + f.getName() + ":\n" + text);
+                    } catch (Exception ex) {
+                        input.appendText("\n\n[" + f.getAbsolutePath() + "]");
+                    }
+                }
+                done = true;
+                status.setText("Added the dropped file to the message");
+            }
+            ev.setDropCompleted(done);
+            ev.consume();
+        });
+    }
+
+    /** Switches the middle of the window. The page you were on is remembered between runs. */
+    private void show(String page) {
+        boolean models = "models".equals(page);
+        boolean mem = "memory".equals(page);
+        root.setCenter(models ? modelsNode : mem ? memoryNode : chatNode);
+        if (models && modelsPage != null) modelsPage.refresh();
+        if (mem && memoryPage != null) memoryPage.refresh();
+        App.settings.setQuiet("ui.page", page);
     }
 
     private void refreshList() {

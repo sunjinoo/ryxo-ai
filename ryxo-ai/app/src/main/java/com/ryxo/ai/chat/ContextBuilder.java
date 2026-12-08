@@ -15,6 +15,9 @@ public final class ContextBuilder {
     /** Set once at start-up from the active edition's topic policy; the chat code itself never filters anything. */
     public static volatile String topicPolicy = "";
 
+    /** Looks up what was said in the other conversations. Set at start-up; never reaches the network. */
+    public static volatile java.util.function.Function<String, java.util.List<String>> historyLookup;
+
     public static final class Context {
         public final List<ChatMessage> messages;
         public final int tokens;
@@ -62,6 +65,17 @@ public final class ContextBuilder {
             for (String s : kbSnippets) {
                 system.append(s).append("\n");
                 usedSources.add(s);
+            }
+        }
+        if (historyLookup != null) {
+            java.util.List<String> earlier = historyLookup.apply(userText);
+            if (earlier != null && !earlier.isEmpty()) {
+                system.append("\n\nFrom the user's other conversations on this machine. Use them when they answer "
+                        + "the question, and name the conversation you took each one from:\n");
+                for (String e : earlier) {
+                    system.append("- ").append(e).append("\n");
+                    usedSources.add(e);
+                }
             }
         }
         boolean usedSummary = false;

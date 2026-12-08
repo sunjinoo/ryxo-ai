@@ -20,6 +20,9 @@ import com.ryxo.ai.voice.VoiceService;
 /** Everything the interface talks to, built once at start-up. */
 public final class App {
 
+    /** Kept in step with app/version.txt. */
+    public static final String VERSION = "1.0.0";
+
     public static Settings settings;
     public static EditionRegistry editions;
     public static ModelCatalog models;
@@ -51,6 +54,8 @@ public final class App {
         documents = new DocumentService(AppPaths.root().resolve("documents"));
         knowledge = new KnowledgeBase(AppPaths.knowledge(), documents);
         com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());
+        final com.ryxo.ai.chat.ConversationIndex history = new com.ryxo.ai.chat.ConversationIndex(conversations);
+        com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> history.recall(q, 3);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
         voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());

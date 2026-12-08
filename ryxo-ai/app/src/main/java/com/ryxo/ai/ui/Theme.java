@@ -2,61 +2,84 @@ package com.ryxo.ai.ui;
 
 import javafx.scene.Scene;
 
-/** The RYXO family look: the same navy, accent and teal the desktop app uses. */
+/** The RYXO family look in a dark and a light build, with a choice of accent colour. */
 public final class Theme {
 
-    public static final String BG = "#070b14";
-    public static final String PANEL = "#0a101c";
-    public static final String CARD = "#0e1626";
-    public static final String CARD_HI = "#14203a";
-    public static final String LINE = "#26344a";
-    public static final String TEXT = "#e8eefb";
-    public static final String DIM = "#8fa0bb";
-    public static final String ACCENT = "#6c7bff";
-    public static final String SECOND = "#35e0d0";
+    public static final String ACCENT_BLUE = "#6c7bff";
+    public static final String ACCENT_TEAL = "#35e0d0";
+    public static final String ACCENT_VIOLET = "#a06bff";
+    public static final String ACCENT_AMBER = "#ffb03a";
+
+    public static final String[] ACCENTS = {ACCENT_BLUE, ACCENT_TEAL, ACCENT_VIOLET, ACCENT_AMBER};
+    public static final String[] ACCENT_NAMES = {"RYXO blue", "Teal", "Violet", "Amber"};
 
     private Theme() { }
 
-    public static String css() {
+    /** Accepts a hex colour or one of the names an older settings file may hold, and never returns anything else. */
+    public static String accentHex(String value) {
+        if (value == null || value.isEmpty()) return ACCENT_BLUE;
+        if (value.matches("#[0-9a-fA-F]{6}")) return value;
+        String v = value.toLowerCase();
+        if (v.contains("teal") || v.contains("turquoise")) return ACCENT_TEAL;
+        if (v.contains("violet") || v.contains("purple")) return ACCENT_VIOLET;
+        if (v.contains("amber") || v.contains("orange") || v.contains("gold")) return ACCENT_AMBER;
+        return ACCENT_BLUE;
+    }
+
+    public static String css(boolean dark, String accent) {
+        String bg = dark ? "#070b14" : "#f4f7fc";
+        String panel = dark ? "#0a101c" : "#ffffff";
+        String card = dark ? "#0e1626" : "#eaeff8";
+        String cardHi = dark ? "#14203a" : "#dde5f4";
+        String line = dark ? "#26344a" : "#c6d2e6";
+        String text = dark ? "#e8eefb" : "#101a2c";
+        String dim = dark ? "#8fa0bb" : "#5b6b86";
+        String second = dark ? "#35e0d0" : "#0d8f86";
+        String codeBg = dark ? "#060a12" : "#f0f3fa";
+        String acc = accentHex(accent);
         return ".root{-fx-font-family:'Segoe UI','Noto Sans Arabic',sans-serif;-fx-font-size:13px;"
-                + "-fx-background-color:" + BG + ";}"
-                + ".sidebar{-fx-background-color:" + PANEL + ";-fx-padding:10;}"
-                + ".card{-fx-background-color:" + CARD + ";-fx-background-radius:10;-fx-padding:10;}"
-                + ".bubble-user{-fx-background-color:" + CARD_HI + ";-fx-background-radius:10;-fx-padding:10;}"
-                + ".bubble-lisa{-fx-background-color:" + CARD + ";-fx-background-radius:10;-fx-padding:10;}"
-                + ".code{-fx-font-family:'DejaVu Sans Mono',monospace;-fx-background-color:#060a12;"
-                + "-fx-text-fill:" + SECOND + ";-fx-padding:8;-fx-background-radius:8;}"
-                + ".label{-fx-text-fill:" + TEXT + ";}"
-                + ".dim{-fx-text-fill:" + DIM + ";}"
-                + ".brand{-fx-text-fill:" + TEXT + ";-fx-font-size:16px;-fx-font-weight:bold;}"
-                + ".button{-fx-background-color:" + CARD_HI + ";-fx-text-fill:" + TEXT + ";-fx-background-radius:8;}"
-                + ".button:hover{-fx-background-color:" + LINE + ";}"
-                + ".primary{-fx-background-color:" + ACCENT + ";-fx-text-fill:white;-fx-background-radius:8;}"
-                + ".nav{-fx-background-color:transparent;-fx-text-fill:" + DIM + ";-fx-alignment:center-left;"
+                + "-fx-background-color:" + bg + ";}"
+                + ".sidebar{-fx-background-color:" + panel + ";-fx-padding:10;}"
+                + ".panel{-fx-background-color:" + panel + ";-fx-padding:14;}"
+                + ".card{-fx-background-color:" + card + ";-fx-background-radius:10;-fx-padding:10;}"
+                + ".bubble-user{-fx-background-color:" + cardHi + ";-fx-background-radius:10;-fx-padding:10;}"
+                + ".bubble-lisa{-fx-background-color:" + card + ";-fx-background-radius:10;-fx-padding:10;}"
+                + ".code{-fx-font-family:'DejaVu Sans Mono',monospace;-fx-background-color:" + codeBg + ";"
+                + "-fx-text-fill:" + second + ";-fx-padding:8;-fx-background-radius:8;}"
+                + ".label{-fx-text-fill:" + text + ";}"
+                + ".dim{-fx-text-fill:" + dim + ";}"
+                + ".brand{-fx-text-fill:" + text + ";-fx-font-size:16px;-fx-font-weight:bold;}"
+                + ".button{-fx-background-color:" + cardHi + ";-fx-text-fill:" + text + ";-fx-background-radius:8;}"
+                + ".button:hover{-fx-background-color:" + line + ";}"
+                + ".primary{-fx-background-color:" + acc + ";-fx-text-fill:white;-fx-background-radius:8;}"
+                + ".nav{-fx-background-color:transparent;-fx-text-fill:" + dim + ";-fx-alignment:center-left;"
                 + "-fx-padding:7 10 7 10;-fx-background-radius:8;}"
-                + ".nav:hover{-fx-background-color:" + CARD + ";-fx-text-fill:" + TEXT + ";}"
-                + ".list-view,.list-cell{-fx-background-color:transparent;-fx-text-fill:" + TEXT + ";}"
-                + ".list-cell:filled:selected{-fx-background-color:" + CARD_HI + ";}"
-                + ".text-field,.text-area{-fx-background-color:" + CARD + ";-fx-text-fill:" + TEXT + ";"
-                + "-fx-prompt-text-fill:" + DIM + ";-fx-background-radius:8;}"
-                + ".status{-fx-background-color:" + PANEL + ";-fx-padding:6 10 6 10;}"
-                + ".text-area .content{-fx-background-color:" + CARD + ";-fx-background-radius:8;}"
+                + ".nav:hover{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";}"
+                + ".list-view,.list-cell{-fx-background-color:transparent;-fx-text-fill:" + text + ";}"
+                + ".list-cell:filled:selected{-fx-background-color:" + cardHi + ";}"
+                + ".text-field,.text-area{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";"
+                + "-fx-prompt-text-fill:" + dim + ";-fx-background-radius:8;}"
+                + ".combo-box{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";}"
+                + ".status{-fx-background-color:" + panel + ";-fx-padding:6 10 6 10;}"
+                + ".text-area .content{-fx-background-color:" + card + ";-fx-background-radius:8;}"
                 + ".text-area .scroll-pane,.text-area .scroll-pane .viewport{-fx-background-color:transparent;}"
                 + ".list-view .scroll-bar:horizontal{-fx-opacity:0;-fx-pref-height:0;-fx-max-height:0;}"
                 + ".scroll-bar{-fx-background-color:transparent;}"
-                + ".scroll-bar .thumb{-fx-background-color:" + LINE + ";-fx-background-radius:4;}"
+                + ".scroll-bar .thumb{-fx-background-color:" + line + ";-fx-background-radius:4;}"
                 + ".scroll-bar .increment-button,.scroll-bar .decrement-button{-fx-opacity:0;}"
                 + ".scroll-bar .increment-arrow,.scroll-bar .decrement-arrow{-fx-opacity:0;}"
-                + ".list-cell{-fx-padding:6 8 6 8;-fx-background-radius:8;}";
+                + ".list-cell{-fx-padding:6 8 6 8;-fx-background-radius:8;}"
+                + ".chip{-fx-background-color:" + card + ";-fx-text-fill:" + dim + ";-fx-background-radius:20;"
+                + "-fx-padding:3 10 3 10;}";
     }
 
-    public static void apply(Scene scene) {
+    public static void apply(Scene scene, boolean dark, String accent) {
         scene.getRoot().getStyleClass().add("root");
-        scene.getRoot().setStyle("-fx-background-color:" + BG + ";");
         try {
             java.nio.file.Path p = java.nio.file.Files.createTempFile("ryxo-theme", ".css");
-            java.nio.file.Files.write(p, css().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.nio.file.Files.write(p, css(dark, accent).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             p.toFile().deleteOnExit();
+            scene.getStylesheets().clear();
             scene.getStylesheets().add(p.toUri().toString());
         } catch (Exception ignored) { }
     }

@@ -1,0 +1,124 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.memory.MemoryStore;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+/**
+ * What Lisa remembers. One store for the whole app, so it travels between conversations, and every entry can be
+ * read, edited or deleted here. Conversation transcripts stay separate and are not kept in this list.
+ */
+public final class MemoryPage {
+
+    private final VBox list = new VBox(8);
+
+    public Region build() {
+        list.setPadding(new Insets(16));
+        ScrollPane scroll = new ScrollPane(list);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        refresh();
+        return scroll;
+    }
+
+    public void refresh() {
+        list.getChildren().clear();
+        Label title = new Label("Memory");
+        title.getStyleClass().add("brand");
+        Label sub = new Label("Shared across every conversation. Each conversation's own messages stay in that "
+                + "conversation; this is what Lisa carries from one to the next.");
+        sub.getStyleClass().add("dim");
+        sub.setWrapText(true);
+        list.getChildren().addAll(title, sub, addRow());
+
+        java.util.List<MemoryStore.Item> items = App.memory.all();
+        if (items.isEmpty()) {
+            Label none = new Label("Nothing remembered yet.");
+            none.getStyleClass().add("dim");
+            list.getChildren().add(none);
+        }
+        for (MemoryStore.Item item : items) list.getChildren().add(row(item));
+
+        Button clear = new Button("Delete everything");
+        clear.getStyleClass().add("button");
+        clear.setDisable(items.isEmpty());
+        clear.setOnAction(e -> {
+            javafx.scene.control.Alert ask = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                    "Delete all " + App.memory.all().size() + " remembered entries? This cannot be undone.",
+                    javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
+            ask.setHeaderText("Delete all memory");
+            ask.showAndWait().ifPresent(b -> {
+                if (b == javafx.scene.control.ButtonType.OK) {
+                    App.memory.clear();
+                    refresh();
+                }
+            });
+        });
+        list.getChildren().add(clear);
+    }
+
+    private Region addRow() {
+        TextField text = new TextField();
+        text.setPromptText("Something Lisa should remember");
+        ComboBox<String> category = new ComboBox<String>();
+        category.getItems().addAll(MemoryStore.CATEGORIES);
+        category.setValue(MemoryStore.FACT);
+        Button add = new Button("Remember");
+        add.getStyleClass().add("primary");
+        add.setOnAction(e -> {
+            String value = text.getText();
+            if (value == null || value.trim().isEmpty()) return;
+            App.memory.add(value.trim(), category.getValue(), "added by hand");
+            refresh();
+        });
+        HBox row = new HBox(8, text, category, add);
+        row.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        return row;
+    }
+
+    /** Shows a date the way a person reads it, not the raw stored timestamp. */
+    private static String prettyDate(String iso) {
+        if (iso == null || iso.isEmpty()) return "";
+        String s = iso.replace('T', ' ');
+        int dot = s.indexOf('.');
+        if (dot > 0) s = s.substring(0, dot);
+        return s.length() > 16 ? s.substring(0, 16) : s;
+    }
+
+    private Region row(MemoryStore.Item item) {
+        TextField text = new TextField(item.text);
+        ComboBox<String> category = new ComboBox<String>();
+        category.getItems().addAll(MemoryStore.CATEGORIES);
+        category.setValue(item.category);
+        Button save = new Button("Save");
+        save.getStyleClass().add("button");
+        save.setOnAction(e -> {
+            App.memory.update(item.id, text.getText().trim(), category.getValue());
+            refresh();
+        });
+        Button delete = new Button("Delete");
+        delete.getStyleClass().add("button");
+        delete.setOnAction(e -> {
+            App.memory.delete(item.id);
+            refresh();
+        });
+        Label meta = new Label(prettyDate(item.created)
+                + (item.source == null || item.source.isEmpty() ? "" : "  |  " + item.source));
+        meta.getStyleClass().add("dim");
+        VBox box = new VBox(6, new HBox(8, text, category, save, delete), meta);
+        box.getStyleClass().add("card");
+        HBox.setHgrow(text, Priority.ALWAYS);
+        return box;
+    }
+}
