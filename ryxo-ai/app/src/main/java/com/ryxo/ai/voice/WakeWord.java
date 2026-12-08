@@ -52,7 +52,9 @@ public final class WakeWord {
             int at = padded.indexOf(" " + phrase + " ");
             if (at < 0) continue;
             // The earliest phrase in the sentence wins, so a later word cannot steal a wake that already happened.
-            if (best == null || at < best.at) {
+            // Two phrases that start in the same place are settled by length: "lisa lisa" is the wake, not "lisa"
+            // with the second half of it left over as the command.
+            if (best == null || at < best.at || (at == best.at && phrase.length() > best.phrase.length())) {
                 String command = padded.substring(at + phrase.length() + 2).trim();
                 best = new Hit(phrase, command, at);
             }

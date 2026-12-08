@@ -566,6 +566,13 @@ public final class TestMain {
         check("the wake word takes the earliest phrase and keeps the command",
                 hit != null && "hey lisa".equals(hit.phrase) && "open the settings".equals(hit.command),
                 String.valueOf(hit));
+        // Desktop settled two phrases that start in the same place by list order, so a transcript that said the
+        // longer wake came back as the shorter one and the rest of the wake was left in the command.
+        com.ryxo.ai.voice.WakeWord.Hit tie = com.ryxo.ai.voice.WakeWord.match("ya lisa lisa hey",
+                java.util.Arrays.asList("lisa lisa", "lisa"));
+        check("a wake phrase is not split when a shorter phrase starts in the same place",
+                tie != null && "lisa lisa".equals(tie.phrase) && "hey".equals(tie.command),
+                tie == null ? "null" : tie.phrase + " -> " + tie.command);
         check("a phrase inside another word is not a wake",
                 com.ryxo.ai.voice.WakeWord.match("theylisa went home", java.util.List.of("lisa")) == null, "");
     }
@@ -637,7 +644,8 @@ public final class TestMain {
         com.ryxo.ai.tools.Commands.Match say = com.ryxo.ai.tools.Commands.parse("say good morning", pages);
         same("say something", "good morning", say == null ? null : say.arg("text"));
         // Desktop matched with contains, so this sentence was a "stop" because "on" sits inside "money".
-        same("whole words only", null, com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
+        same("a stop word inside a longer word does not fire", null,
+                com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
         same("nothing at all", null, com.ryxo.ai.tools.Commands.parse("", pages));
         same("a sentence for the assistant", null, com.ryxo.ai.tools.Commands.parse("اشرحلي الفرق بين الاتنين", pages));
     }
