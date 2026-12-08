@@ -31,9 +31,16 @@ public final class Bidi {
         return false;
     }
 
-    /** Points the node the way its own first strong character runs. */
+    /**
+     * Points the node the way the interface runs, not the way its own text happens to run.
+     *
+     * A line whose first strong character is Latin used to become a left-to-right node, which pinned it to the left
+     * edge of a right-to-left page. A field or a line belongs to the page it sits on; the Latin parts inside it are
+     * runs of their own and the text engine keeps them in order.
+     */
     public static <T extends Node> T apply(T node, String text) {
-        node.setNodeOrientation(startsRightToLeft(text) ? NodeOrientation.RIGHT_TO_LEFT : NodeOrientation.LEFT_TO_RIGHT);
+        node.setNodeOrientation(com.ryxo.ai.core.I18n.isRtl()
+                ? NodeOrientation.RIGHT_TO_LEFT : NodeOrientation.LEFT_TO_RIGHT);
         return node;
     }
 }
