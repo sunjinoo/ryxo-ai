@@ -97,12 +97,29 @@ public final class ArabicTextNormalizer {
     private static String time(String hour, String minute) {
         int h = Integer.parseInt(hour);
         int m = Integer.parseInt(minute);
-        String hw = words(String.valueOf(h));
+        String hw = hourWords(h);
         if (m == 0) return "الساعة " + hw + " بالظبط";
         if (m == 15) return "الساعة " + hw + " و ربع";
         if (m == 30) return "الساعة " + hw + " و نص";
         if (m == 45) return "الساعة " + hw + " إلا ربع";
-        return "الساعة " + hw + " و " + words(String.valueOf(m)) + " دقيقة";
+        return "الساعة " + hw + " و " + minutes(m);
+    }
+
+    /** Three to ten take the short form in front of a plural noun: خمس دقايق, not خمسة دقايق. */
+    private static final String[] COUNTED = {"", "", "", "تلات", "أربع", "خمس", "ست", "سبع", "تمان", "تسع",
+            "عشر"};
+
+    /** Minutes as they are said, not as they are written: one minute, two minutes, three to ten minutes. */
+    private static String minutes(int m) {
+        if (m == 1) return "دقيقة واحدة";
+        if (m == 2) return "دقيقتين";
+        if (m >= 3 && m <= 10) return COUNTED[m] + " دقايق";
+        return words(String.valueOf(m)) + " دقيقة";
+    }
+
+    /** The hour as it is said: one o'clock is واحدة, and a 24-hour clock is read as written, never shifted by hand. */
+    private static String hourWords(int h) {
+        return h == 1 ? "واحدة" : words(String.valueOf(h));
     }
 
     /** An integer or decimal in Egyptian Arabic words. Shapes it does not know are left alone rather than mangled. */

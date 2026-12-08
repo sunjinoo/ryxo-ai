@@ -717,6 +717,11 @@ public final class TestMain {
         check("the number 1500 is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("1500").equals("ألف و خمسمية"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("1500"));
         check("a percentage is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("50%").contains("خمسين في المية"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("50%"));
         check("a time is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("12:30").contains("اتناشر و نص"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("12:30"));
+        check("minutes past are said as minutes", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:05").contains("تسعة و خمس دقايق"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:05"));
+        check("one minute is singular", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:01").contains("دقيقة واحدة"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:01"));
+        check("two minutes is dual", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:02").contains("دقيقتين"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("9:02"));
+        check("one o'clock is said as a feminine hour", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("1:00").contains("الساعة واحدة"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("1:00"));
+        check("a 24-hour time is read as written", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("21:30").contains("واحد و عشرين و نص"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("21:30"));
         String spoken = com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("عندك 3 ملفات 😀");
         check("a digit becomes a word and an emoji is dropped", spoken.contains("تلاتة") && spoken.indexOf(0x1F600) < 0, spoken);
         java.util.List<String> parts = com.ryxo.ai.voice.tts.ArabicTextNormalizer.chunks("الأول جملة طويلة شوية هنا. التاني جملة طويلة شوية هنا. التالت جملة طويلة شوية هنا.", 60);
