@@ -141,7 +141,14 @@ public final class DocumentsPage implements Page {
                 Label cite = new Label(I18n.t("docs.source",
                         "where", App.documents.citation(selected, openSection)));
                 cite.getStyleClass().add("dim");
-                Label body = new Label(Util.ellipsis(App.documents.sectionText(selected, openSection).trim(), 4000));
+                // The section text is shown as it reads, without the heading marker: the title above already says it,
+                // and a raw "##" in an Arabic line gets reordered to the wrong end of it.
+                String raw = App.documents.sectionText(selected, openSection).trim();
+                String[] split = raw.split("\\R", 2);
+                String head = split[0].replaceFirst("^#{1,6}\\s*", "").trim();
+                String shown = head.equals(openSection.title.trim()) && split.length > 1
+                        ? split[1].trim() : raw.replaceFirst("^#{1,6}\\s*", "");
+                Label body = new Label(Util.ellipsis(shown, 4000));
                 body.setWrapText(true);
                 body.getStyleClass().add("dim");
                 viewer.getChildren().addAll(vh, cite, body);
