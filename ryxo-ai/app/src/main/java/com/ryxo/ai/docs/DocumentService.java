@@ -215,5 +215,66 @@ public final class DocumentService {
         return out.toString().trim();
     }
 
+    /** The sections of a document, from one streaming pass. An empty outline when the file is gone. */
+    public DocumentOutline outline(String id) {
+        Document d = byId(id);
+        if (d == null) return DocumentOutline.ofText("");
+        try {
+            return DocumentOutline.of(java.nio.file.Paths.get(d.path));
+        } catch (Exception e) {
+            Log.warn("docs", "cannot outline " + d.name + ": " + e.getMessage());
+            return DocumentOutline.ofText("");
+        }
+    }
+
+    /** One section's text, read back without the rest of the file. */
+    public String sectionText(String id, DocumentOutline.Section section) {
+        Document d = byId(id);
+        if (d == null || section == null) return "";
+        try {
+            return DocumentOutline.textOf(java.nio.file.Paths.get(d.path), section);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Where an answer came from, in words a person can check: the document and the section inside it. */
+    public String citation(String id, DocumentOutline.Section section) {
+        Document d = byId(id);
+        if (d == null) return "";
+        return section == null ? d.name : d.name + " - " + section.title;
+    }
+
+    /**
+     * Asks the model about one section only. The passage handed over is that section's own text, so the answer cannot
+     * quietly come from somewhere else in the document; the caller shows the citation beside it.
+     */
+    public String askInSection(String id, DocumentOutline.Section section, String question, EngineManager engines) {
+        Document d = byId(id);
+        if (d == null || section == null) return "";
+        if (engines == null || engines.state() != EngineManager.State.READY) return "";
+        String body = sectionText(id, section);
+        if (body.trim().isEmpty()) return "";
+        List<ChatMessage> messages = new ArrayList<ChatMessage>();
+        messages.add(ChatMessage.system("Answer only from the section below. Reply in one or two short sentences "
+                + "taken from it. If the section does not answer the question, say that plainly."));
+        messages.add(ChatMessage.user("Document: " + d.name + "\nSection: " + section.title + "\n\n"
+                + Util.ellipsis(body, 8000) + "\n\nQuestion: " + question));
+        return generateBlocking(engines, messages);
+    }
+
+    /** What changed between two documents, section by section. */
+    public List<DocumentComparison.Change> compare(String idA, String idB) {
+        Document a = byId(idA);
+        Document b = byId(idB);
+        if (a == null || b == null || a.id.equals(b.id)) return new ArrayList<DocumentComparison.Change>();
+        try {
+            return DocumentComparison.compare(java.nio.file.Paths.get(a.path), java.nio.file.Paths.get(b.path));
+        } catch (Exception e) {
+            Log.warn("docs", "cannot compare: " + e.getMessage());
+            return new ArrayList<DocumentComparison.Change>();
+        }
+    }
+
     public long storageBytes() { return Util.dirSize(dir); }
 }

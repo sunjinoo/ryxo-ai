@@ -489,3 +489,11 @@ voice.playback.skip	عدّي الجملة دي
 voice.playback.gap	السكوت بين الجمل
 voice.playback.nogap	بدون
 voice.playback.note	جمل مستنية: {count}. الوقف المؤقت بيخلّص الجملة اللي بتتقال ومش بيبدأ حاجة جديدة.
+docs.sections	الأقسام ({count})
+docs.noSections	المستند ده مفيهوش عناوين يتنقل بيها.
+docs.lines	سطور {from}-{to}
+docs.source	المصدر: {where}
+docs.compare	قارن بمستند تاني
+docs.compareRun	قارن
+docs.compareEmpty	مفيش حاجة تتقارن: واحد من المستندين مفيهوش نص يتقري.
+docs.compareSummary	اللي اتغير: {summary}

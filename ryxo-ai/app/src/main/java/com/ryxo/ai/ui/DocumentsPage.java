@@ -29,6 +29,9 @@ public final class DocumentsPage implements Page {
     private final Button askButton = new Button();
     private final VBox answer = new VBox(6);
     private String selected;
+    /** The section being read, when one is open. A question asked now stays inside it. */
+    private com.ryxo.ai.docs.DocumentOutline.Section openSection;
+    private final VBox compareResults = new VBox(6);
 
     public Region build() {
         list.setPadding(new Insets(16));
@@ -98,6 +101,92 @@ public final class DocumentsPage implements Page {
             box.getChildren().addAll(name, meta, select);
             list.getChildren().add(box);
         }
+        // The sections of the selected document: a heading list to jump by, and the section itself underneath.
+        DocumentService.Document open = selected == null ? null : App.documents.byId(selected);
+        if (open != null) {
+            com.ryxo.ai.docs.DocumentOutline outline = App.documents.outline(selected);
+            VBox sections = new VBox(4);
+            sections.getStyleClass().add("card");
+            Label sh = new Label(I18n.t("docs.sections", "count", String.valueOf(outline.sections().size())));
+            sh.getStyleClass().add("label");
+            sections.getChildren().add(sh);
+            if (outline.sections().isEmpty()) {
+                sections.getChildren().add(dim(I18n.t("docs.noSections")));
+            }
+            for (com.ryxo.ai.docs.DocumentOutline.Section sec : outline.sections()) {
+                Button b = new Button(sec.title + "   (" + I18n.t("docs.lines",
+                        "from", String.valueOf(sec.startLine + 1), "to", String.valueOf(sec.endLine)) + ")");
+                b.setMaxWidth(Double.MAX_VALUE);
+                b.setOnAction(e -> {
+                    openSection = sec;
+                    refresh();
+                });
+                sections.getChildren().add(b);
+            }
+            list.getChildren().add(sections);
+
+            if (openSection != null) {
+                VBox viewer = new VBox(4);
+                viewer.getStyleClass().add("card");
+                Label vh = new Label(openSection.title);
+                vh.getStyleClass().add("label");
+                Label cite = new Label(I18n.t("docs.source",
+                        "where", App.documents.citation(selected, openSection)));
+                cite.getStyleClass().add("dim");
+                Label body = new Label(Util.ellipsis(App.documents.sectionText(selected, openSection).trim(), 4000));
+                body.setWrapText(true);
+                body.getStyleClass().add("dim");
+                viewer.getChildren().addAll(vh, cite, body);
+                list.getChildren().add(viewer);
+            }
+        }
+
+        // Comparison: two documents, section by section. Offered only when there are two to compare.
+        if (docs.size() >= 2) {
+            VBox compare = new VBox(6);
+            compare.getStyleClass().add("card");
+            Label ch = new Label(I18n.t("docs.compare"));
+            ch.getStyleClass().add("label");
+            javafx.scene.control.ComboBox<DocumentService.Document> other =
+                    new javafx.scene.control.ComboBox<DocumentService.Document>();
+            for (DocumentService.Document d : docs) if (!d.id.equals(selected)) other.getItems().add(d);
+            if (!other.getItems().isEmpty()) other.setValue(other.getItems().get(0));
+            other.setMaxWidth(Double.MAX_VALUE);
+            other.setConverter(new javafx.util.StringConverter<DocumentService.Document>() {
+                @Override public String toString(DocumentService.Document d) { return d == null ? "" : d.name; }
+                @Override public DocumentService.Document fromString(String s) { return null; }
+            });
+            Button run = new Button(I18n.t("docs.compareRun"));
+            run.setMaxWidth(Region.USE_PREF_SIZE);
+            run.setDisable(selected == null || other.getValue() == null);
+            run.setOnAction(e -> {
+                compareResults.getChildren().clear();
+                if (selected == null || other.getValue() == null) return;
+                List<com.ryxo.ai.docs.DocumentComparison.Change> changes =
+                        App.documents.compare(selected, other.getValue().id);
+                if (changes.isEmpty()) {
+                    compareResults.getChildren().add(dim(I18n.t("docs.compareEmpty")));
+                    return;
+                }
+                Label sum = new Label(I18n.t("docs.compareSummary",
+                        "summary", com.ryxo.ai.docs.DocumentComparison.summary(changes)));
+                sum.getStyleClass().add("label");
+                compareResults.getChildren().add(sum);
+                for (com.ryxo.ai.docs.DocumentComparison.Change c : changes) {
+                    Label l = new Label(c.kind + "  " + c.title + "  (" + c.wordsBefore + " -> " + c.wordsAfter
+                            + ", " + Math.round(c.overlap * 100) + "%)");
+                    l.getStyleClass().add("dim");
+                    l.setWrapText(true);
+                    compareResults.getChildren().add(l);
+                }
+            });
+            Label need = new Label(selected == null ? I18n.t("docs.needSelect") : "");
+            need.getStyleClass().add("dim");
+            need.setWrapText(true);
+            compare.getChildren().addAll(ch, other, run, need, compareResults);
+            list.getChildren().add(compare);
+        }
+
         status.setText(I18n.t(docs.size() == 1 ? "docs.statusOne" : "docs.status",
                 "count", docs.size(), "size", Util.humanBytes(App.documents.storageBytes()),
                 "types", String.join(", ", App.documents.supportedExtensions())));
@@ -135,8 +224,11 @@ public final class DocumentsPage implements Page {
         askButton.setDisable(true);
         answer.getChildren().add(dim(I18n.t("docs.asking")));
         final String id = selected;
+        final com.ryxo.ai.docs.DocumentOutline.Section section = openSection;
         Thread t = new Thread(() -> {
-            final String said = App.documents.ask(id, q, App.engines, 4);
+            final String said = section == null
+                    ? App.documents.ask(id, q, App.engines, 4)
+                    : App.documents.askInSection(id, section, q, App.engines);
             Platform.runLater(() -> {
                 answer.getChildren().clear();
                 askButton.setDisable(false);
@@ -148,6 +240,9 @@ public final class DocumentsPage implements Page {
                 a.setWrapText(true);
                 a.getStyleClass().add("label");
                 answer.getChildren().add(a);
+                // The source is shown with the answer, so the claim can be checked against the document.
+                answer.getChildren().add(dim(I18n.t("docs.source",
+                        "where", App.documents.citation(id, section))));
             });
         }, "doc-ask");
         t.setDaemon(true);

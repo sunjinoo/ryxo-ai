@@ -489,3 +489,11 @@ voice.playback.skip	Skip this sentence
 voice.playback.gap	Silence between sentences
 voice.playback.nogap	None
 voice.playback.note	Sentences waiting: {count}. Holding finishes the sentence being spoken and starts nothing new.
+docs.sections	Sections ({count})
+docs.noSections	This document has no heading to navigate by.
+docs.lines	lines {from}-{to}
+docs.source	Source: {where}
+docs.compare	Compare with another document
+docs.compareRun	Compare
+docs.compareEmpty	Nothing to compare: one of the two documents has no readable text.
+docs.compareSummary	What changed: {summary}
