@@ -1,0 +1,47 @@
+package com.ryxo.ai.voice;
+
+import java.util.List;
+
+/**
+ * The six voices Lisa offers, as the product spec names them.
+ *
+ * A profile is a set of speech parameters handed to the engine that is actually installed: pace, pitch and the voice
+ * the engine should prefer. It is not a recording and it never claims a sound the machine cannot make; the voice page
+ * says which engine is speaking.
+ */
+public final class VoiceProfile {
+
+    public final String id;
+    public final String name;
+    public final String nameAr;
+    public final String description;
+    public final int wordsPerMinute;
+    public final int pitch;
+    public final String preferredVoice;
+
+    private VoiceProfile(String id, String name, String nameAr, String description,
+                         int wordsPerMinute, int pitch, String preferredVoice) {
+        this.id = id;
+        this.name = name;
+        this.nameAr = nameAr;
+        this.description = description;
+        this.wordsPerMinute = wordsPerMinute;
+        this.pitch = pitch;
+        this.preferredVoice = preferredVoice;
+    }
+
+    public static final List<VoiceProfile> ALL = List.of(
+            new VoiceProfile("soft", "Soft", "هادئ", "Quiet and unhurried, for late sessions.", 150, 46, "arabic"),
+            new VoiceProfile("natural", "Natural", "طبيعي", "The default: an ordinary pace and a middle pitch.", 168, 52, "arabic"),
+            new VoiceProfile("energetic", "Energetic", "نشيط", "Quicker and brighter, for short answers.", 192, 62, "arabic"),
+            new VoiceProfile("deep", "Deep", "عميق", "Low and deliberate, close to a narration voice.", 132, 32, "arabic"),
+            new VoiceProfile("clear", "Clear", "واضح", "Even and unhurried, for numbers and technical readings.", 155, 48, "arabic"),
+            new VoiceProfile("friendly", "Friendly", "ودود", "Warmer and a little slower, for conversation.", 160, 56, "arabic"));
+
+    public static VoiceProfile byId(String id) {
+        for (VoiceProfile p : ALL) if (p.id.equals(id)) return p;
+        return ALL.get(1);
+    }
+
+    public static String defaultId() { return "natural"; }
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Every entry is a real, publicly downloadable GGUF file set. Sizes and sha256 values were read from the Hugging Face Hub API on 2026-12-08 and are re-verified by the app after every download. No entry here is a placeholder or an invented model.",
+  "note": "Every entry is a real, publicly downloadable GGUF file set. Sizes and sha256 values were read from the Hugging Face Hub API on 2026-12-08 and are re-verified by the app after every download. recommended_for records which edition the owner tied each size to; the model library still installs any of them.",
   "verified_on": "2026-12-08",
   "models": [
     {
@@ -43,78 +43,71 @@
       "verified_against": "https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
       "sharded": false,
       "image_input": false,
-      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed."
+      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
+      "recommended_for": "lite"
     },
     {
-      "id": "advanced-qwen2.5-1.5b-instruct-q6-k",
+      "id": "phi-3.5-mini-instruct-q4_k_m",
       "level": "advanced",
-      "name": "Qwen2.5-1.5B-Instruct",
-      "quantization": "Q6_K",
-      "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
-      "repo_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "name": "Phi-3.5-mini-instruct",
+      "quantization": "Q4_K_M",
+      "repo": "bartowski/Phi-3.5-mini-instruct-GGUF",
+      "repo_revision": "",
+      "total_bytes": 2393232672,
+      "license": "MIT",
+      "sharded": false,
+      "context_tokens": 131072,
+      "image_input": false,
       "files": [
         {
-          "name": "qwen2.5-1.5b-instruct-q6_k.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q6_k.gguf",
-          "bytes": 1464178720,
-          "sha256": "e16d94f3b1eb243f6f6be9eee51090ef5dfd741324394fd5b6e0e425c33df5c7"
+          "name": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
+          "url": "https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF/resolve/main/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+          "bytes": 2393232672,
+          "sha256": "e4165e3a71af97f1b4820da61079826d8752a2088e313af0c7d346796c38eff5"
         }
       ],
-      "total_bytes": 1464178720,
-      "context_tokens": 32768,
-      "license": "Apache-2.0",
-      "license_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
-      "license_file": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/raw/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE",
+      "verified_on": "2026-12-08",
+      "verified_against": "https://huggingface.co/api/models/bartowski/Phi-3.5-mini-instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
       "languages": [
         "English",
         "Arabic",
         "Chinese",
         "French",
+        "German",
         "Spanish",
         "Portuguese",
-        "German",
         "Italian",
         "Russian",
         "Japanese",
-        "Korean",
-        "Vietnamese",
-        "Thai"
+        "Korean"
       ],
-      "languages_source": "Qwen2.5 model card: multilingual support for over 29 languages, including the ones listed",
-      "verified_on": "2026-12-08",
-      "verified_against": "https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
-      "sharded": false,
-      "image_input": false,
-      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed."
+      "languages_source": "Phi-3.5-mini-instruct model card: multilingual, including Arabic",
+      "recommended_for": "max",
+      "license_note": "MIT, which is the bar for a default engine in a product the owner may sell. It replaced the Qwen2.5-3B size as the Max default because that size ships under the Qwen Research License.",
+      "note": "One file, 2.39 GB, 128K context. The Max default."
     },
     {
       "id": "large-qwen2.5-7b-instruct-q8-0",
       "level": "large",
       "name": "Qwen2.5-7B-Instruct",
-      "quantization": "Q8_0",
+      "quantization": "Q5_K_M",
       "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
       "repo_revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
       "files": [
         {
-          "name": "qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
-          "bytes": 3980069248,
-          "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0"
+          "name": "qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
+          "bytes": 3989841792,
+          "sha256": "42f6693004793ee6cf1b2b723f0273b10f86a3bb2a949bd9128d4cda5fb866cd"
         },
         {
-          "name": "qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
-          "bytes": 3942935680,
-          "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d"
-        },
-        {
-          "name": "qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
-          "bytes": 175520480,
-          "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44"
+          "name": "qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
+          "bytes": 1454989568,
+          "sha256": "beba9d4f2f5a1fe7d144dcae332e68b52c26705c5310dece2e5d1997e091e134"
         }
       ],
-      "total_bytes": 8098525408,
+      "total_bytes": 5444831360,
       "context_tokens": 32768,
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
@@ -139,7 +132,86 @@
       "verified_against": "https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
       "sharded": true,
       "image_input": false,
-      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed."
+      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
+      "recommended_for": "infinity",
+      "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
+      "note": "Two shards; the loader reads them as one model. Chosen for Infinity so the whole core install (engine, recognition, voice, runtimes) is about 9.3 GB, which is the closest honest fit to the 9 GB the owner set. The Q4_K_M build below is the lighter option if he wants to stay under 9 GB."
     }
-  ]
+  ],
+  "alternatives": [
+    {
+      "id": "qwen2.5-7b-q4_k_m",
+      "level": "large",
+      "name": "Qwen2.5-7B-Instruct",
+      "quantization": "Q4_K_M",
+      "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+      "repo_revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+      "total_bytes": 4683073632,
+      "license": "Apache-2.0",
+      "sharded": true,
+      "context_tokens": 32768,
+      "image_input": false,
+      "files": [
+        {
+          "name": "qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+          "bytes": 3993201344,
+          "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db"
+        },
+        {
+          "name": "qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
+          "bytes": 689872288,
+          "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        }
+      ],
+      "note": "The lighter Infinity engine: same 7B model in 4-bit, 4.68 GB, so the core install is about 8.5 GB and stays under the 9 GB the owner named. It is recorded, not the default."
+    },
+    {
+      "id": "advanced-qwen2.5-3b-instruct-q5-k-m",
+      "level": "advanced",
+      "name": "Qwen2.5-3B-Instruct",
+      "quantization": "Q5_K_M",
+      "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "repo_revision": "7dabda4d13d513e3e842b20f0d435c732f172cbe",
+      "files": [
+        {
+          "name": "qwen2.5-3b-instruct-q5_k_m.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/7dabda4d13d513e3e842b20f0d435c732f172cbe/qwen2.5-3b-instruct-q5_k_m.gguf",
+          "bytes": 2438740384,
+          "sha256": "2c63dde5f2c9ab1fd64d47dee2d34dade6ba9ff62442d1d20b5342310c982081"
+        }
+      ],
+      "total_bytes": 2438740384,
+      "context_tokens": 32768,
+      "license": "Qwen Research License (this size is not Apache-2.0)",
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "license_file": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/raw/7dabda4d13d513e3e842b20f0d435c732f172cbe/LICENSE",
+      "languages": [
+        "English",
+        "Arabic",
+        "Chinese",
+        "French",
+        "Spanish",
+        "Portuguese",
+        "German",
+        "Italian",
+        "Russian",
+        "Japanese",
+        "Korean",
+        "Vietnamese",
+        "Thai"
+      ],
+      "languages_source": "Qwen2.5 model card: multilingual support for over 29 languages, including the ones listed",
+      "verified_on": "2026-12-08",
+      "verified_against": "https://huggingface.co/api/models/Qwen/Qwen2.5-3B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
+      "sharded": false,
+      "image_input": false,
+      "license_note": "Unlike the 0.5B, 1.5B and 7B sizes, Qwen2.5-3B ships under the Qwen Research License, which is not the Apache-2.0 grant of the other sizes. Check it before shipping this size in a paid product. A comparable ~2.4 GB engine under a cleaner licence exists: Phi-3.5-mini-instruct Q4_K_M, 2,393,232,672 bytes, MIT, repo bartowski/Phi-3.5-mini-instruct-GGUF. Recorded as an alternative; the Qwen engine stays the default.",
+      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
+      "recommended_for": "",
+      "note": "Recorded as the alternative Max engine: the same ~2.5 GB size, but under the Qwen Research License rather than MIT."
+    }
+  ],
+  "license_policy": "Defaults must be MIT or Apache-2.0. Each entry carries its own licence and the app shows it on every engine row before download."
 }

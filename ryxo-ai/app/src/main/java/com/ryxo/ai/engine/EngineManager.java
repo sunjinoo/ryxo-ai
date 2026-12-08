@@ -1,0 +1,127 @@
+package com.ryxo.ai.engine;
+
+import com.ryxo.ai.core.EventBus;
+import com.ryxo.ai.core.Log;
+import com.ryxo.ai.core.Settings;
+import com.ryxo.ai.models.ModelManager;
+import com.ryxo.ai.models.ModelSpec;
+
+import java.util.List;
+
+/**
+ * The single place the rest of the application asks for a reply. It knows whether a model is active, whether the
+ * runtime exists, and it reports the honest reason when it cannot answer.
+ */
+public final class EngineManager {
+
+    public enum State { NO_MODEL, MODEL_NOT_INSTALLED, NO_RUNTIME, LOADING, READY, ERROR }
+
+    private final ModelManager models;
+    private final RuntimeManager runtimes;
+    private final Settings settings;
+    private final LlamaCppEngine engine;
+    private volatile State state = State.NO_MODEL;
+    private volatile String message = "No model is active.";
+    private volatile Thread loadThread;
+
+    public EngineManager(ModelManager models, RuntimeManager runtimes, Settings settings) {
+        this.models = models;
+        this.runtimes = runtimes;
+        this.settings = settings;
+        this.engine = new LlamaCppEngine(runtimes.dir());
+        refresh();
+    }
+
+    public LlamaCppEngine engine() { return engine; }
+    public State state() { return state; }
+    public String message() { return message; }
+
+    public boolean ready() { return state == State.READY || state == State.LOADING; }
+
+    public GenParams params() {
+        return new GenParams(
+                settings.getInt("models.maxTokens", 512),
+                settings.getDouble("models.temperature", 0.7),
+                settings.getInt("models.contextTokens", 4096),
+                settings.getInt("performance.threads", 0),
+                settings.getInt("performance.gpuLayers", 0));
+    }
+
+    /** Recomputes what can be said about the engine without starting anything. */
+    public synchronized void refresh() {
+        ModelSpec active = models.activeSpec();
+        if (active == null) {
+            state = State.NO_MODEL;
+            message = "No model is active. Install one from Models, then activate it.";
+        } else if (!models.allFilesPresent(active)) {
+            state = State.MODEL_NOT_INSTALLED;
+            message = active.name + " is selected but its files are not installed.";
+        } else if (!engine.available()) {
+            state = State.NO_RUNTIME;
+            message = engine.reason();
+        } else if (engine.loaded()) {
+            state = State.READY;
+            message = "Ready: " + active.name + " through " + engine.mechanism();
+        } else {
+            state = State.LOADING;
+            message = "Ready to start " + active.name + ".";
+        }
+        EventBus.publish(EventBus.VOICE_STATE, state);
+    }
+
+    /** Starts the model if it is not running. Blocking; the interface calls it on a worker thread. */
+    public synchronized void prepare() throws Exception {
+        refresh();
+        ModelSpec active = models.activeSpec();
+        if (active == null) throw new IllegalStateException("no model is active");
+        if (!engine.available()) throw new IllegalStateException(engine.reason());
+        if (engine.loaded()) return;
+        state = State.LOADING;
+        message = "Starting " + active.name + "…";
+        EventBus.publish(EventBus.VOICE_STATE, state);
+        try {
+            engine.load(active, params());
+            state = State.READY;
+            message = "Ready: " + active.name + " through " + engine.mechanism();
+        } catch (Exception e) {
+            state = State.ERROR;
+            message = e.getMessage() == null ? e.toString() : e.getMessage();
+            Log.error("engine", "cannot start the model", e);
+            throw e;
+        } finally {
+            EventBus.publish(EventBus.VOICE_STATE, state);
+        }
+    }
+
+    public void prepareAsync(Runnable onReady, java.util.function.Consumer<String> onError) {
+        loadThread = new Thread(() -> {
+            try {
+                prepare();
+                if (onReady != null) onReady.run();
+            } catch (Exception e) {
+                if (onError != null) onError.accept(e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+        }, "ryxo-engine-load");
+        loadThread.setDaemon(true);
+        loadThread.start();
+    }
+
+    public void generate(List<ChatMessage> messages, TokenListener listener) {
+        if (!engine.loaded()) {
+            listener.onError(message);
+            return;
+        }
+        engine.generate(messages, params(), listener);
+    }
+
+    public void cancel() { engine.cancel(); }
+
+    public void unload() {
+        engine.unload();
+        refresh();
+    }
+
+    public String describe() {
+        return engine.mechanism() + " — " + runtimes.status("llm");
+    }
+}

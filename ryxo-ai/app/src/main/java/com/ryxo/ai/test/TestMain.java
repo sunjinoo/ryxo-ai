@@ -111,6 +111,9 @@ public final class TestMain {
         check("desktop linking is in every edition",
                 lite.has("desktop-bridge") && max.has("desktop-bridge") && master.has("desktop-bridge"), "");
         check("capability docs cover registry", master.allCapabilities().containsAll(master.active().capabilities), "");
+        check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")
+                && !lite.has("wake-word-custom"), "");
+        check("image generation is Infinity only", master.has("image-generation") && !max.has("image-generation"), "");
     }
 
     private static void testCatalog() {
@@ -121,17 +124,22 @@ public final class TestMain {
         ModelSpec large = c.byLevel("large");
         check("compact size matches the record", compact != null && compact.totalBytes == 522186592L,
                 compact == null ? "missing" : compact.totalBytes + " bytes");
-        check("advanced size matches the record", advanced != null && advanced.totalBytes == 1464178720L,
+        check("advanced size matches the record", advanced != null && advanced.totalBytes == 2393232672L,
                 advanced == null ? "missing" : advanced.totalBytes + " bytes");
-        check("large is a shard set", large != null && large.files.size() == 3 && large.sharded, "");
+        check("large is a shard set", large != null && large.files.size() == 2 && large.sharded, "");
         long sum = 0;
         for (ModelFile f : large.files) sum += f.bytes;
-        check("large shard sizes add up", sum == large.totalBytes && sum == 8098525408L, sum + " bytes");
+        check("large shard sizes add up", sum == large.totalBytes && sum == 5444831360L, sum + " bytes");
         check("licenses recorded", "Apache-2.0".equals(compact.license) && "Apache-2.0".equals(large.license), "");
         check("context window recorded", compact.contextTokens == 32768, "");
         boolean hashesOk = true;
         for (ModelSpec s : c.all()) for (ModelFile f : s.files) if (f.sha256.length() != 64) hashesOk = false;
         check("every file has a sha256", hashesOk, "");
+        check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
+                && "max".equals(advanced.recommendedFor) && "infinity".equals(large.recommendedFor),
+                compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);
+        check("the Max engine licence is MIT", "MIT".equals(advanced.license), advanced.license);
+        check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());
         ModelRequirements.Assessment a = ModelRequirements.assess(compact, 4096, hw, 12288L);
         check("requirement maths", a.minRamMb > 0 && a.recRamMb > a.minRamMb && a.exact, a.minRamLabel() + " min");

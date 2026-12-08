@@ -1,0 +1,176 @@
+package com.ryxo.ai.chat;
+
+import com.ryxo.ai.core.EventBus;
+import com.ryxo.ai.core.Log;
+import com.ryxo.ai.core.Settings;
+import com.ryxo.ai.core.Util;
+import com.ryxo.ai.engine.EngineManager;
+import com.ryxo.ai.engine.TokenListener;
+import com.ryxo.ai.memory.MemoryStore;
+import com.ryxo.ai.models.ModelManager;
+import com.ryxo.ai.models.ModelSpec;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Sends a turn: builds the context, streams the reply, keeps both sides of the conversation on disk. */
+public final class ChatService {
+
+    public interface Stream {
+        void onToken(String piece);
+
+        void onDone(Message assistantMessage, ContextBuilder.Context context);
+
+        void onError(String message);
+    }
+
+    private final ConversationStore store;
+    private final MemoryStore memory;
+    private final EngineManager engines;
+    private final ModelManager models;
+    private final Settings settings;
+    private Supplier<List<String>> knowledgeSnippets = ArrayList::new;
+    private volatile boolean busy;
+
+    public ChatService(ConversationStore store, MemoryStore memory, EngineManager engines, ModelManager models,
+                       Settings settings) {
+        this.store = store;
+        this.memory = memory;
+        this.engines = engines;
+        this.models = models;
+        this.settings = settings;
+    }
+
+    public void setKnowledgeSupplier(Supplier<List<String>> supplier) { this.knowledgeSnippets = supplier; }
+
+    public boolean busy() { return busy; }
+
+    public Conversation newConversation() {
+        ModelSpec active = models == null ? null : models.activeSpec();
+        return store.create(active == null ? "" : active.id);
+    }
+
+    public void send(Conversation c, String text, Stream cb) {
+        if (text == null || text.trim().isEmpty()) return;
+        Message user = Message.user(text.trim());
+        c.messages.add(user);
+        store.save(c);
+        rememberIfAsked(c, text.trim());
+        if (c.title == null || c.title.isEmpty()) {
+            c.title = Util.ellipsis(text.trim(), 48);
+            store.save(c);
+        }
+        run(c, cb);
+    }
+
+    public void regenerate(Conversation c, Stream cb) {
+        Message last = c.lastAssistant();
+        if (last != null) c.messages.remove(last);
+        store.save(c);
+        run(c, cb);
+    }
+
+    public void continueLast(Conversation c, Stream cb) {
+        run(c, cb);
+    }
+
+    public void stop() { engines.cancel(); }
+
+    private void run(Conversation c, Stream cb) {
+        if (busy) {
+            cb.onError("Lisa is still answering the previous message. Stop that one first.");
+            return;
+        }
+        ModelSpec active = activeModel();
+        int budget = Math.max(512, settings.getInt("models.contextTokens", 4096) - settings.getInt("models.maxTokens", 512));
+        ContextBuilder.Context ctx = ContextBuilder.build(c, lastUserText(c), budget, memory,
+                knowledgeSnippets == null ? new ArrayList<String>() : knowledgeSnippets.get(), null);
+        StringBuilder out = new StringBuilder();
+        busy = true;
+        Thread worker = new Thread(() -> {
+            try {
+                engines.generate(ctx.messages, new TokenListener() {
+                    @Override public void onToken(String piece) {
+                        out.append(piece);
+                        cb.onToken(piece);
+                    }
+
+                    @Override public void onDone(String full) {
+                        String text = full == null || full.isEmpty() ? out.toString() : full;
+                        Message assistant = Message.assistant(text.trim(), active == null ? "" : active.name);
+                        if (!assistant.text.isEmpty()) {
+                            c.messages.add(assistant);
+                            store.save(c);
+                            EventBus.publish(EventBus.CONVERSATION, c);
+                        }
+                        busy = false;
+                        cb.onDone(assistant, ctx);
+                    }
+
+                    @Override public void onError(String message) {
+                        busy = false;
+                        cb.onError(message);
+                    }
+                });
+            } catch (RuntimeException e) {
+                busy = false;
+                Log.error("chat", "turn failed", e);
+                cb.onError(e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+        }, "ryxo-chat-turn");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private ModelSpec activeModel() {
+        return models == null ? null : models.activeSpec();
+    }
+
+    private String lastUserText(Conversation c) {
+        Message m = c.lastUser();
+        return m == null ? "" : m.text;
+    }
+
+    /** A remembered fact is one sentence: the rest of the message is not part of it. */
+    private static String firstSentence(String s) {
+        int cut = s.length();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == '.' || ch == '!' || ch == '?' || ch == '\n' || ch == '\u061f' || ch == '\u060c') {
+                if (i > 0) { cut = i; break; }
+            }
+        }
+        return s.substring(0, cut).trim();
+    }
+
+    /** Explicit memory commands only: Lisa never decides on her own to remember something. */
+    private void rememberIfAsked(Conversation c, String text) {
+        String lower = text.toLowerCase();
+        String[] markers = {"remember that ", "remember: ", "note that ", "افتكر إن ", "افتكر ان ", "افتكر ", "خلي بالك إن ", "خلي بالك ان "};
+        for (String marker : markers) {
+            int idx = lower.indexOf(marker);
+            if (idx >= 0) {
+                String fact = firstSentence(text.substring(idx + marker.length()).trim());
+                if (!fact.isEmpty()) {
+                    String category = (lower.contains("باحب") || lower.contains("أحب") || lower.contains("احب")
+                            || lower.contains("prefer") || lower.contains("عايز")) ? MemoryStore.PREFERENCE : MemoryStore.FACT;
+                    memory.add(fact, category, c.id);
+                    c.memoriesWritten++;
+                    store.save(c);
+                    Log.info("memory", "stored a memory from conversation " + c.id);
+                }
+                return;
+            }
+        }
+        String[] forget = {"forget ", "انسى ", "امسح من الذاكرة "};
+        for (String marker : forget) {
+            int idx = lower.indexOf(marker);
+            if (idx >= 0) {
+                String what = text.substring(idx + marker.length()).trim();
+                for (MemoryStore.Item item : memory.relevant(what, 5)) memory.delete(item.id);
+                return;
+            }
+        }
+    }
+}

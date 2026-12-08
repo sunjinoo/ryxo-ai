@@ -14,16 +14,49 @@
         "Egyptian Arabic speech recognition and speech",
         "Local knowledge bases with citations",
         "Coding workspace, workflows and extensions",
-        "Full model, memory and privacy configuration"
+        "Full model, memory and privacy configuration",
+        "Image generation with a separately downloaded licensed model",
+        "Your own wake word"
       ],
-      "limit": "Models are not bundled: the model manager downloads and verifies them after installation.",
+      "limit": "Models are not bundled: the model manager downloads and verifies them after installation. Image generation needs the optional image runtime and model, which are separate downloads.",
       "removes": [],
       "capabilities_added": [
-        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
-        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
-        "personalization", "advanced-customization", "extension-dev", "structured-notes"
+        "knowledge-base",
+        "doc-advanced",
+        "coding-workspace",
+        "workflows",
+        "extensions",
+        "image-understanding",
+        "audio-tools",
+        "model-config",
+        "advanced-permissions",
+        "personalization",
+        "advanced-customization",
+        "extension-dev",
+        "structured-notes",
+        "wake-word-custom",
+        "image-generation"
       ],
-      "components": ["core-app", "languages", "docs-basic", "voice-read-basic", "voice-full", "lisa", "lisa-control", "docs-advanced", "tools-library", "history-search", "conversation-summary", "kb", "workflows", "extensions", "coding-workspace", "audio-tools", "image-understanding"]
+      "components": [
+        "core-app",
+        "languages",
+        "docs-basic",
+        "voice-read-basic",
+        "voice-full",
+        "lisa",
+        "lisa-control",
+        "docs-advanced",
+        "tools-library",
+        "history-search",
+        "conversation-summary",
+        "kb",
+        "workflows",
+        "extensions",
+        "coding-workspace",
+        "audio-tools",
+        "image-understanding",
+        "image-generation"
+      ]
     },
     {
       "id": "max",
@@ -36,20 +69,58 @@
         "Speech recognition and speech output",
         "Document analysis, writing and coding help",
         "Advanced memory and conversation search",
-        "Model switching"
+        "Model switching",
+        "Engine around 2.4 GB (Phi-3.5-mini, MIT)"
       ],
       "limit": "No knowledge bases, workflows, extensions or coding workspace; those are Infinity.",
       "removes": [
-        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
-        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
-        "personalization", "advanced-customization", "extension-dev", "structured-notes"
+        "knowledge-base",
+        "doc-advanced",
+        "coding-workspace",
+        "workflows",
+        "extensions",
+        "image-understanding",
+        "audio-tools",
+        "model-config",
+        "advanced-permissions",
+        "personalization",
+        "advanced-customization",
+        "extension-dev",
+        "structured-notes",
+        "wake-word-custom",
+        "image-generation"
       ],
       "capabilities_added": [
-        "memory-advanced", "voice-full", "lisa-voice", "lisa-desktop-control", "stt", "tts",
-        "doc-analysis", "writing-tools", "coding-assist", "conversation-org", "history-search",
-        "model-switch", "tools-library", "context-management", "dashboard-custom", "conversation-summary"
+        "memory-advanced",
+        "voice-full",
+        "lisa-voice",
+        "lisa-desktop-control",
+        "stt",
+        "tts",
+        "doc-analysis",
+        "writing-tools",
+        "coding-assist",
+        "conversation-org",
+        "history-search",
+        "model-switch",
+        "tools-library",
+        "context-management",
+        "dashboard-custom",
+        "conversation-summary"
       ],
-      "components": ["core-app", "languages", "docs-basic", "voice-read-basic", "voice-full", "lisa", "lisa-control", "docs-advanced", "tools-library", "history-search", "conversation-summary"]
+      "components": [
+        "core-app",
+        "languages",
+        "docs-basic",
+        "voice-read-basic",
+        "voice-full",
+        "lisa",
+        "lisa-control",
+        "docs-advanced",
+        "tools-library",
+        "history-search",
+        "conversation-summary"
+      ]
     },
     {
       "id": "lite",
@@ -62,19 +133,50 @@
         "Read and extract text from files",
         "Model manager with download and verification",
         "Read answers aloud with the local voice",
-        "Appearance, privacy and storage settings"
+        "Appearance, privacy and storage settings",
+        "Engine around 0.5 GB (Qwen2.5-0.5B)"
       ],
       "limit": "No Lisa voice assistant, no speech recognition, no document analysis, no knowledge base, no workflows or extensions.",
       "removes": [
-        "knowledge-base", "doc-advanced", "coding-workspace", "workflows", "extensions",
-        "image-understanding", "audio-tools", "model-config", "advanced-permissions",
-        "personalization", "advanced-customization", "extension-dev", "structured-notes",
-        "memory-advanced", "voice-full", "lisa-voice", "lisa-desktop-control", "stt", "tts",
-        "doc-analysis", "writing-tools", "coding-assist", "conversation-org", "history-search",
-        "model-switch", "tools-library", "context-management", "dashboard-custom", "conversation-summary"
+        "knowledge-base",
+        "doc-advanced",
+        "coding-workspace",
+        "workflows",
+        "extensions",
+        "image-understanding",
+        "audio-tools",
+        "model-config",
+        "advanced-permissions",
+        "personalization",
+        "advanced-customization",
+        "extension-dev",
+        "structured-notes",
+        "memory-advanced",
+        "voice-full",
+        "lisa-voice",
+        "lisa-desktop-control",
+        "stt",
+        "tts",
+        "doc-analysis",
+        "writing-tools",
+        "coding-assist",
+        "conversation-org",
+        "history-search",
+        "model-switch",
+        "tools-library",
+        "context-management",
+        "dashboard-custom",
+        "conversation-summary",
+        "wake-word-custom",
+        "image-generation"
       ],
       "capabilities_added": [],
-      "components": ["core-app", "languages", "docs-basic", "voice-read-basic"]
+      "components": [
+        "core-app",
+        "languages",
+        "docs-basic",
+        "voice-read-basic"
+      ]
     }
   ],
   "capabilities": {
@@ -119,6 +221,8 @@
     "personalization": "Advanced personalisation of Lisa and the workspace.",
     "advanced-customization": "Backgrounds, animation intensity and full interface control.",
     "extension-dev": "Developer information for extensions.",
-    "structured-notes": "Turn documents into structured notes."
+    "structured-notes": "Turn documents into structured notes.",
+    "wake-word-custom": "Choose the wake word. The default wake word works in every edition; choosing your own is Infinity.",
+    "image-generation": "Make images through a separately downloaded, licensed local image model. A text model cannot do this."
   }
 }

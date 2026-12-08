@@ -1,0 +1,86 @@
+package com.ryxo.ai.chat;
+
+import com.ryxo.ai.engine.ChatMessage;
+import com.ryxo.ai.memory.MemoryStore;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Chooses what the model is allowed to see for one request. The whole history is never sent: the recent turns, the
+ * conversation summary, the memories that match and any local sources the user approved all fit inside a budget.
+ */
+public final class ContextBuilder {
+
+    public static final class Context {
+        public final List<ChatMessage> messages;
+        public final int tokens;
+        public final List<String> usedMemory;
+        public final List<String> usedSources;
+        public final boolean usedSummary;
+
+        Context(List<ChatMessage> messages, int tokens, List<String> usedMemory, List<String> usedSources, boolean usedSummary) {
+            this.messages = messages;
+            this.tokens = tokens;
+            this.usedMemory = usedMemory;
+            this.usedSources = usedSources;
+            this.usedSummary = usedSummary;
+        }
+    }
+
+    public static final String PERSONA =
+            "You are Lisa, the local assistant inside RYXO AI. You run on the user's own machine. "
+            + "Answer in the language the user writes in; Egyptian Arabic should read naturally, the way people speak it, "
+            + "not formal Modern Standard Arabic. Be direct and useful. Never invent facts, file contents, numbers or "
+            + "sources; when you do not know something, say so plainly.";
+
+    private ContextBuilder() {}
+
+    public static Context build(Conversation c, String userText, int budgetTokens, MemoryStore memory,
+                                List<String> kbSnippets, String personaOverride) {
+        List<ChatMessage> out = new ArrayList<ChatMessage>();
+        StringBuilder system = new StringBuilder(personaOverride == null || personaOverride.isEmpty() ? PERSONA : personaOverride);
+        List<String> usedMemory = new ArrayList<String>();
+        List<String> usedSources = new ArrayList<String>();
+
+        if (memory != null) {
+            List<MemoryStore.Item> hits = memory.relevant(userText, 6);
+            if (!hits.isEmpty()) {
+                system.append("\n\nWhat the user has told you to remember:\n");
+                for (MemoryStore.Item i : hits) {
+                    system.append("- ").append(i.text).append("\n");
+                    usedMemory.add(i.text);
+                }
+            }
+        }
+        if (kbSnippets != null && !kbSnippets.isEmpty()) {
+            system.append("\n\nLocal sources the user approved, quote them when they answer the question:\n");
+            for (String s : kbSnippets) {
+                system.append(s).append("\n");
+                usedSources.add(s);
+            }
+        }
+        boolean usedSummary = false;
+        if (c.summary != null) {
+            String text = com.ryxo.ai.core.Json.str(c.summary.get("text"), "");
+            if (!text.isEmpty()) {
+                system.append("\n\nWhat happened earlier in this conversation:\n").append(text).append("\n");
+                usedSummary = true;
+            }
+        }
+        out.add(ChatMessage.system(system.toString()));
+        int tokens = Math.max(1, system.length() / 4);
+
+        List<ChatMessage> recent = new ArrayList<ChatMessage>();
+        int recentTokens = 0;
+        for (int i = c.messages.size() - 1; i >= 0; i--) {
+            Message m = c.messages.get(i);
+            if (recentTokens + m.tokens > budgetTokens) break;
+            recent.add(0, new ChatMessage(m.role, m.text));
+            recentTokens += m.tokens;
+        }
+        out.addAll(recent);
+        tokens += recentTokens;
+        return new Context(out, tokens, usedMemory, usedSources, usedSummary);
+    }
+}
