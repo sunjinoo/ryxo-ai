@@ -421,7 +421,7 @@ public final class TestMain {
         check("Infinity is 9.57 GB to download and 10.46 GB on disk, with nothing left waiting",
                 inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
                         && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
-                        == 10_464_924_328L,
+                        == 10_464_966_560L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
                         + inf.optionalBytes() + " optional");
         boolean maxVoice = false, maxStt = false, maxImages = false;

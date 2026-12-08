@@ -56,7 +56,7 @@ public final class InstallPlan {
      * every edition ships: its jar, the jars it needs and its own Java runtime. A measured constant, like the Python
      * tree above, because the application is not something the plan downloads.
      */
-    public static final long APP_BYTES = 105_152_317L;
+    public static final long APP_BYTES = 105_194_549L;
 
     public static final class Step {
         public final String id;
