@@ -423,3 +423,4 @@ code.askWhatToBuild	Say what you want to build first, in the question field.
 code.noOutput	There is nothing to export yet.
 code.exported	Saved to {path}
 code.starting	Starting the model. The answer begins as soon as it is loaded.
+code.stop	Stop

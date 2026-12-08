@@ -423,3 +423,4 @@ code.askWhatToBuild	قول عايز تبني إيه الأول، في خانة �
 code.noOutput	مفيش حاجة تصدّرها لسه.
 code.exported	اتحفظ في {path}
 code.starting	بشغّل الموديل. الإجابة هتبدأ أول ما يتحمّل.
+code.stop	وقف

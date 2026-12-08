@@ -90,7 +90,7 @@ public final class CodingPage {
         copy.setOnAction(e -> copyOutput());
         Button export = new Button(I18n.t("code.export"));
         export.setOnAction(e -> exportOutput());
-        Button stop = new Button(I18n.t("voice.stop"));
+        Button stop = new Button(I18n.t("code.stop"));
         stop.setOnAction(e -> stop());
         HBox tools = new HBox(8, copy, export, stop);
         tools.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
