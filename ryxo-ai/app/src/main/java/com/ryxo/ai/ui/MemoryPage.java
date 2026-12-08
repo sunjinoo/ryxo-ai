@@ -35,8 +35,7 @@ public final class MemoryPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("Memory"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Shared across every conversation. Each conversation's own messages stay in that "
-                + "conversation; this is what Lisa carries from one to the next.");
+        Label sub = new Label(I18n.t("mem.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub, addRow());
@@ -55,7 +54,7 @@ public final class MemoryPage {
         clear.setOnAction(e -> {
             javafx.scene.control.Alert ask = new javafx.scene.control.Alert(
                     javafx.scene.control.Alert.AlertType.CONFIRMATION,
-                    "Delete all " + App.memory.all().size() + " remembered entries? This cannot be undone.",
+                    I18n.t("mem.confirmBody", "count", App.memory.all().size()),
                     javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
             ask.setHeaderText(I18n.t("Delete all memory"));
             ask.showAndWait().ifPresent(b -> {
@@ -72,14 +71,14 @@ public final class MemoryPage {
         TextField text = Bidi.apply(new TextField(), "Something Lisa should remember");
         text.setPromptText(I18n.t("Something Lisa should remember"));
         ComboBox<String> category = new ComboBox<String>();
-        category.getItems().addAll(MemoryStore.CATEGORIES);
-        category.setValue(MemoryStore.FACT);
+        for (String c : MemoryStore.CATEGORIES) category.getItems().add(catLabel(c));
+        category.setValue(catLabel(MemoryStore.FACT));
         Button add = new Button(I18n.t("Remember"));
         add.getStyleClass().add("primary");
         add.setOnAction(e -> {
             String value = text.getText();
             if (value == null || value.trim().isEmpty()) return;
-            App.memory.add(value.trim(), category.getValue(), "added by hand");
+            App.memory.add(value.trim(), storedCategory(category.getValue()), "added by hand");
             refresh();
         });
         HBox row = new HBox(8, text, category, add);
@@ -88,11 +87,24 @@ public final class MemoryPage {
         return row;
     }
 
+    /** The stored category stays canonical; the screen shows it in the interface language. */
+    private static String catLabel(String stored) {
+        if (MemoryStore.PREFERENCE.equals(stored)) return I18n.t("mem.catPreference");
+        if (MemoryStore.PROJECT.equals(stored)) return I18n.t("mem.catProject");
+        if (MemoryStore.FACT.equals(stored)) return I18n.t("mem.catFact");
+        return stored;
+    }
+
+    private static String storedCategory(String shown) {
+        for (String c : MemoryStore.CATEGORIES) if (catLabel(c).equals(shown)) return c;
+        return MemoryStore.FACT;
+    }
+
     /** Says where an entry came from in words; internal ids stay out of the interface. */
     private static String sourceLabel(String source) {
-        if (source == null || source.isEmpty()) return "saved by Lisa";
-        if (source.startsWith("added by hand")) return "added by hand";
-        return "from a conversation";
+        if (source == null || source.isEmpty()) return I18n.t("mem.byLisa");
+        if (source.startsWith("added by hand")) return I18n.t("mem.byHand");
+        return I18n.t("mem.fromChat");
     }
 
     /** Shows a date the way a person reads it, not the raw stored timestamp. */
@@ -107,12 +119,12 @@ public final class MemoryPage {
     private Region row(MemoryStore.Item item) {
         TextField text = Bidi.apply(new TextField(item.text), item.text);
         ComboBox<String> category = new ComboBox<String>();
-        category.getItems().addAll(MemoryStore.CATEGORIES);
-        category.setValue(item.category);
+        for (String c : MemoryStore.CATEGORIES) category.getItems().add(catLabel(c));
+        category.setValue(catLabel(item.category));
         Button save = new Button(I18n.t("Save"));
         save.getStyleClass().add("button");
         save.setOnAction(e -> {
-            App.memory.update(item.id, text.getText().trim(), category.getValue());
+            App.memory.update(item.id, text.getText().trim(), storedCategory(category.getValue()));
             refresh();
         });
         Button delete = new Button(I18n.t("Delete"));

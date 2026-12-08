@@ -80,8 +80,8 @@ public final class SettingsPanel {
         });
 
         box.getChildren().addAll(title,
-                section("Appearance"), dark, accents, section("Language"), language,
-                section("RYXO Desktop"), linkBox(), section("About"), aboutBox());
+                section(I18n.t("settings.appearance")), dark, accents, section(I18n.t("settings.language")), language,
+                section(I18n.t("settings.desktop")), linkBox(), section(I18n.t("settings.about")), aboutBox());
     }
 
     private Label section(String text) {
@@ -95,10 +95,10 @@ public final class SettingsPanel {
         VBox v = new VBox(6);
         String saved = App.settings.getString("link.desktopPath", "");
         boolean found = !saved.isEmpty() && new File(saved).exists();
-        Label state = new Label(found ? "Linked to " + saved : "RYXO Desktop: not found on this machine");
+        Label state = new Label(found ? I18n.t("settings.linked", "path", saved) : I18n.t("settings.notFound"));
         state.getStyleClass().add("dim");
         state.setWrapText(true);
-        Button choose = new Button(found ? "Change folder" : "Find it");
+        Button choose = new Button(found ? I18n.t("settings.changeFolder") : I18n.t("Find it"));
         choose.getStyleClass().add("button");
         choose.setOnAction(e -> {
             DirectoryChooser dc = new DirectoryChooser();
@@ -114,8 +114,7 @@ public final class SettingsPanel {
             App.settings.set("link.desktopPath", "");
             refresh();
         });
-        Label note = new Label("Optional. RYXO AI works on its own; linking only lets the two apps see each "
-                + "other's files, and you can disconnect at any time.");
+        Label note = new Label(I18n.t("settings.note"));
         note.getStyleClass().add("dim");
         note.setWrapText(true);
         v.getChildren().addAll(state, choose, forget, note);
@@ -128,8 +127,7 @@ public final class SettingsPanel {
         Label edition = new Label(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
         Label maker = new Label(I18n.t("Mohamed.A.F"));
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
-        Label licence = new Label("Runs fully offline. Engines and voices are separate downloads, each with its "
-                + "own licence shown before you install it.");
+        Label licence = new Label(I18n.t("settings.licence"));
         licence.getStyleClass().add("dim");
         licence.setWrapText(true);
         v.getChildren().addAll(version, edition, maker, licence);

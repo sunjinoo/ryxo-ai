@@ -51,16 +51,14 @@ public final class ImagesPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("img.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Images are made on this machine by a separate local model. It is not part of any edition "
-                + "by default: it is 1.76 GB and carries the CreativeML Open RAIL-M licence, so it downloads only when "
-                + "you ask for it.");
+        Label sub = new Label(I18n.t("img.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub, status);
 
         ImageService images = App.images;
         if (images.runtime() == null) {
-            list.getChildren().add(dim("No image runtime is recorded for this platform."));
+            list.getChildren().add(dim(I18n.t("img.noRuntime")));
             return;
         }
         boolean installed = images.state() == ImageService.State.READY;
@@ -87,15 +85,15 @@ public final class ImagesPage {
     private void installNow() {
         busy = true;
         bar.setVisible(true);
-        status.setText("Downloading the image model. Its licence is CreativeML Open RAIL-M.");
+        status.setText(I18n.t("img.downloading"));
         Thread t = new Thread(() -> {
             boolean ok = App.images.install((file, done, total, speed) -> Platform.runLater(() -> {
                 bar.setProgress(total <= 0 ? 0 : (double) done / total);
-                status.setText(file + "  " + Util.humanBytes(done) + " of " + Util.humanBytes(total));
+                status.setText(I18n.t("img.progress", "file", file, "done", Util.humanBytes(done), "total", Util.humanBytes(total)));
             }));
             Platform.runLater(() -> {
                 busy = false;
-                status.setText(ok ? "The image component is installed." : "The image component could not be installed.");
+                status.setText(I18n.t(ok ? "img.installedOk" : "img.installFailed"));
                 refresh();
             });
         }, "ryxo-image-install");
@@ -106,7 +104,7 @@ public final class ImagesPage {
     private void generate() {
         String p = prompt.getText().trim();
         if (p.isEmpty()) {
-            status.setText("Write what the image should show first.");
+            status.setText(I18n.t("img.needPrompt"));
             return;
         }
         int w = 512;
@@ -116,7 +114,7 @@ public final class ImagesPage {
             w = Integer.parseInt(wh[0].trim());
             h = Integer.parseInt(wh[1].trim());
         } catch (RuntimeException ignored) {
-            status.setText("Size should look like 512x512.");
+            status.setText(I18n.t("img.badSize"));
             return;
         }
         int stepCount;
@@ -131,14 +129,14 @@ public final class ImagesPage {
         busy = true;
         bar.setVisible(true);
         bar.setProgress(-1);
-        status.setText("Making the image on this machine. This takes a while on a processor.");
+        status.setText(I18n.t("img.working"));
         Thread t = new Thread(() -> {
             try {
                 Path out = App.images.generate(p, fs, fw, fh, System.nanoTime() & 0xFFFFFF);
                 Platform.runLater(() -> {
                     busy = false;
                     bar.setVisible(false);
-                    status.setText("Made " + out.getFileName() + "  " + Util.humanBytes(out.toFile().length()));
+                    status.setText(I18n.t("img.made", "name", out.getFileName(), "size", Util.humanBytes(out.toFile().length())));
                     Label file = new Label(out.toString());
                     file.getStyleClass().add("dim");
                     file.setWrapText(true);
@@ -148,7 +146,7 @@ public final class ImagesPage {
                 Platform.runLater(() -> {
                     busy = false;
                     bar.setVisible(false);
-                    status.setText("Could not make the image: " + e.getMessage());
+                    status.setText(I18n.t("img.couldNot", "error", e.getMessage()));
                 });
             }
         }, "ryxo-image-generate");
@@ -158,10 +156,10 @@ public final class ImagesPage {
 
     private static String stateWord(ImageService.State state) {
         switch (state) {
-            case READY: return "Ready";
-            case NO_RUNTIME: return "The image runtime is not installed";
-            case NO_MODEL: return "The image model is not installed";
-            default: return "Something went wrong";
+            case READY: return I18n.t("img.stateReady");
+            case NO_RUNTIME: return I18n.t("img.stateNoRuntime");
+            case NO_MODEL: return I18n.t("img.stateNoModel");
+            default: return I18n.t("img.stateError");
         }
     }
 

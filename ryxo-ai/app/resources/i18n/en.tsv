@@ -131,3 +131,72 @@ wf.failed	failed
 wf.toolOne	1 local tool is available.
 wf.tools	{count} local tools are available.
 settings.restartNeeded	Close RYXO AI and open it again to see the new language.
+settings.desktop	RYXO Desktop
+settings.about	About
+settings.appearance	Appearance
+settings.language	Language
+settings.linked	Linked to {path}
+settings.notFound	RYXO Desktop: not found on this machine
+settings.changeFolder	Change folder
+settings.note	Optional. RYXO AI works on its own; linking only lets the two apps see other's files, and you can disconnect at any time.
+settings.licence	Runs fully offline. Engines and voices are separate downloads, each with its own licence shown before you install it.
+img.sub	Images are made on this machine by a separate local model. It is not part of any edition by default: it is 1.76 GB and carries the CreativeML Open RAIL-M licence, so it downloads only when you ask for it.
+img.noRuntime	No image runtime is recorded for this platform.
+img.downloading	Downloading the image model. Its licence is CreativeML Open RAIL-M.
+img.progress	{file}  {done} of {total}
+img.installedOk	The image component is installed.
+img.installFailed	The image component could not be installed.
+img.needPrompt	Write what the image should show first.
+img.badSize	Size should look like 512x512.
+img.working	Making the image on this machine. This takes a while on a processor.
+img.made	Made {name}  {size}
+img.couldNot	Could not make the image: {error}
+img.stateReady	Ready
+img.stateNoRuntime	The image runtime is not installed
+img.stateNoModel	The image model is not installed
+img.stateError	Something went wrong
+mem.sub	Shared across every conversation. Each conversation's own messages stay in that conversation; this is what Lisa carries from one to the next.
+mem.confirmBody	Delete all {count} remembered entries? This cannot be undone.
+mem.byLisa	saved by Lisa
+mem.byHand	added by hand
+mem.fromChat	from a conversation
+mem.catPreference	preference
+mem.catProject	project
+mem.catFact	fact
+Delete	Delete
+Memory	Memory
+Nothing remembered yet.	Nothing remembered yet.
+Remember	Remember
+Save	Save
+Delete everything	Delete everything
+Delete all memory	Delete all memory
+Something Lisa should remember	Something Lisa should remember
+Back	Back
+Copy	Copy
+Copy code	Copy code
+Each engine is downloaded and verified separately. Sizes and hashes come from the publisher.	Each engine is downloaded and verified separately. Sizes and hashes come from the publisher.
+Get started	Get started
+Image generation  (optional)	Image generation  (optional)
+Include this component	Include this component
+Install	Install
+Install image generation	Install image generation
+Models	Models
+Mohamed.A.F	Mohamed.A.F
+Record a voice note	Record a voice note
+Set up RYXO AI	Set up RYXO AI
+This component is 1.76 GB. It is not part of the 6.1 GB core install.	This component is 1.76 GB. It is not part of the 6.1 GB core install.
+Use this engine	Use this engine
+Verify installed components	Verify installed components
+Voice	Voice
+Wake word	Wake word
+Wake word:	Wake word:
+img.title	Images
+img.install	Install the image component (1.76 GB)
+img.make	Make the image
+img.prompt	Describe the image
+img.size	size
+img.steps	steps
+Settings	Settings
+Dark mode	Dark mode
+Disconnect	Disconnect
+Find it	Find it

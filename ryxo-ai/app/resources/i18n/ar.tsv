@@ -131,3 +131,72 @@ wf.failed	فشل
 wf.toolOne	أداة محلية واحدة متاحة.
 wf.tools	{count} أدوات محلية متاحة.
 settings.restartNeeded	أغلق RYXO AI وافتحه مرة أخرى لترى اللغة الجديدة.
+settings.desktop	RYXO Desktop
+settings.about	حول
+settings.appearance	المظهر
+settings.language	اللغة
+settings.linked	مرتبط بـ {path}
+settings.notFound	RYXO Desktop: غير موجود على هذا الجهاز
+settings.changeFolder	تغيير المجلد
+settings.note	اختياري. RYXO AI يعمل بمفرده؛ الربط يسمح للتطبيقين برؤية ملفات بعضهما فقط، ويمكنك فصله في أي وقت.
+settings.licence	يعمل دون اتصال بالكامل. المحرّكات والأصوات تنزيلات منفصلة، ولكل منها رخصتها المعروضة قبل التنصيب.
+Settings	الإعدادات
+Dark mode	الوضع الداكن
+Disconnect	فصل
+Find it	ابحث عنه
+img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل. ليس جزءاً من أي نسخة افتراضياً: حجمه 1.76 غيغابايت ورخصته CreativeML Open RAIL-M، فلا يُنزَّل إلا عندما تطلبه.
+img.noRuntime	لا يوجد محرّك صور مسجّل لهذه المنصة.
+img.downloading	جارٍ تنزيل نموذج الصور. رخصته CreativeML Open RAIL-M.
+img.progress	{file}  {done} من {total}
+img.installedOk	تم تنصيب مكوّن الصور.
+img.installFailed	تعذّر تنصيب مكوّن الصور.
+img.needPrompt	اكتب أولاً ما يجب أن تظهره الصورة.
+img.badSize	الحجم يجب أن يكون مثل 512x512.
+img.working	جارٍ صنع الصورة على هذا الجهاز. هذا يستغرق وقتاً على المعالج.
+img.made	صُنعت {name}  {size}
+img.couldNot	تعذّر صنع الصورة: {error}
+img.stateReady	جاهز
+img.stateNoRuntime	محرّك الصور غير منصّب
+img.stateNoModel	نموذج الصور غير منصّب
+img.stateError	حدث خطأ ما
+mem.sub	مشتركة بين كل المحادثات. رسائل كل محادثة تبقى في تلك المحادثة؛ هذه هي الذاكرة التي تحملها ليزا من محادثة إلى أخرى.
+mem.confirmBody	حذف كل السجلات المحفوظة ({count})؟ لا يمكن التراجع عن هذا.
+mem.byLisa	حفظتها ليزا
+mem.byHand	أُضيفت يدوياً
+mem.fromChat	من محادثة
+mem.catPreference	تفضيل
+mem.catProject	مشروع
+mem.catFact	معلومة
+Delete	حذف
+Memory	الذاكرة
+Nothing remembered yet.	لا شيء محفوظ بعد.
+Remember	تذكّر
+Save	حفظ
+Delete everything	حذف كل شيء
+Delete all memory	حذف كل الذاكرة
+Something Lisa should remember	شيء يجب أن تتذكره ليزا
+Back	رجوع
+Copy	نسخ
+Copy code	نسخ الكود
+Each engine is downloaded and verified separately. Sizes and hashes come from the publisher.	كل محرّك يُنزَّل ويُتحقَّق منه على حدة. الأحجام والبصمات تأتي من الناشر.
+Get started	ابدأ
+Image generation  (optional)	توليد الصور (اختياري)
+Include this component	اشمل هذا المكوّن
+Install	تنصيب
+Install image generation	تنصيب توليد الصور
+Models	النماذج
+Mohamed.A.F	Mohamed.A.F
+Record a voice note	سجّل ملاحظة صوتية
+Set up RYXO AI	إعداد RYXO AI
+This component is 1.76 GB. It is not part of the 6.1 GB core install.	هذا المكوّن 1.76 غيغابايت، وليس جزءاً من نواة 6.1 غيغابايت.
+Use this engine	استخدم هذا المحرّك
+Verify installed components	تحقّق من المكوّنات المنصّبة
+Voice	الصوت
+Wake word	كلمة التنبيه
+Wake word:	كلمة التنبيه:
+img.title	الصور
+img.install	تنصيب مكوّن الصور (1.76 غيغابايت)
+img.make	اصنع الصورة
+img.prompt	صف الصورة
+img.size	الحجم
+img.steps	الخطوات
