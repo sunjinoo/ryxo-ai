@@ -363,3 +363,11 @@ chat.speakMode	نطق الردود
 chat.stopSpeaking	إيقاف القراءة
 persona.female.greetingAr	ازيك، أنا ليزا.
 persona.male.greetingAr	ازيك، أنا أليكس.
+engine.noModel	مفيش موديل شغال. نزّل واحد من الموديلات وفعّله.
+engine.filesMissing	{name} مختار، بس ملفاته مش متسطبة.
+engine.ready	جاهز: {name} عن طريق {mechanism}
+engine.loading	جاهز لتشغيل {name}.
+engine.starting	جارٍ تشغيل {name}…
+engine.runtimeMissing	رِنتايم llama.cpp مش متسطب. سطّبه من الإعدادات، موديلات الذكاء، الرِنتايم، أو حدّد RYXO_AI_LLAMA_SERVER لملف llama-server موجود.
+persona.female.busy	ليزا لسه بترد على الرسالة اللي قبلها. وقّف الرد ده الأول.
+persona.male.busy	أليكس لسه بيرد على الرسالة اللي قبلها. وقّف الرد ده الأول.

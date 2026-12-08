@@ -57,6 +57,7 @@ public final class TestMain {
         testSpokenText();
         testPersona();
         testSpeechQueue();
+        testEngineStrings();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -82,29 +83,6 @@ public final class TestMain {
         return ok && arName.length() > 0 && arName.length() <= 42;
     }
 
-    /** The link file must appear for a complete engine and disappear when the engine is not there. */
-    private static boolean linkFileWorks() {
-        try {
-            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-link-test");
-            java.nio.file.Path model = dir.resolve("m.gguf");
-            java.nio.file.Files.write(model, new byte[]{1, 2, 3});
-            java.nio.file.Path server = dir.resolve("llama-server");
-            java.nio.file.Files.write(server, new byte[]{1});
-            com.ryxo.ai.models.ModelCatalog cat = com.ryxo.ai.models.ModelCatalog.load();
-            com.ryxo.ai.models.ModelSpec spec = cat.all().get(0);
-            boolean written = com.ryxo.ai.bridge.AiLinkFile.write(dir, spec,
-                    java.util.Arrays.asList(model), server);
-            boolean complete = com.ryxo.ai.bridge.AiLinkFile.isComplete(dir);
-            java.nio.file.Files.delete(model);
-            boolean staleDetected = !com.ryxo.ai.bridge.AiLinkFile.isComplete(dir);
-            com.ryxo.ai.bridge.AiLinkFile.write(dir, spec, java.util.Arrays.asList(model), server);
-            boolean removed = !java.nio.file.Files.exists(com.ryxo.ai.bridge.AiLinkFile.fileIn(dir));
-            com.ryxo.ai.core.Util.deleteTree(dir);
-            return written && complete && staleDetected && removed;
-        } catch (Exception e) {
-            return false;
-        }
-    }
 
     /** Adding the same fact twice must leave one entry, not two. */
     private static boolean duplicateMemoryIsOne() {
@@ -531,6 +509,20 @@ public final class TestMain {
         check("a stop throws away what is waiting", q.pendingCount() == 0, "pending=" + q.pendingCount());
     }
 
+    /** The chat says why it cannot answer in the user's language, in the state a first-run user is in. */
+    private static void testEngineStrings() {
+        boolean ok = true;
+        for (String lang : new String[]{"i18n/ar.tsv", "i18n/en.tsv"}) {
+            String body = resourceText(lang);
+            for (String key : new String[]{"engine.noModel", "engine.filesMissing", "engine.ready",
+                    "engine.loading", "engine.starting", "engine.runtimeMissing",
+                    "persona.female.busy", "persona.male.busy"}) {
+                ok = ok && body != null && body.contains(key + "\t");
+            }
+        }
+        check("the no-model messages exist in both languages", ok, "");
+    }
+
     /** True when every key in the spoken-source list has Arabic text, so generation can never silently skip one. */
     static boolean spokenSourcesExist() {
         String list = resourceText("voice/spoken-sources.txt");
@@ -629,7 +621,6 @@ public final class TestMain {
                         "my name is Mohamed. Then say hello in one short sentence.")));
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
         check("a conversation gets a readable name", conversationName(), "");
-        check("the link file is written and then removed", linkFileWorks(), "");
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")

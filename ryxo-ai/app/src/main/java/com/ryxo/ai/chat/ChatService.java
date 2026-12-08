@@ -82,7 +82,7 @@ public final class ChatService {
 
     private void run(Conversation c, Stream cb) {
         if (busy) {
-            cb.onError("Lisa is still answering the previous message. Stop that one first.");
+            cb.onError(com.ryxo.ai.chat.Persona.t("busy"));
             return;
         }
         ModelSpec active = activeModel();

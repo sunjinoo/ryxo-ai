@@ -21,7 +21,7 @@ public final class EngineManager {
     private final Settings settings;
     private final LlamaCppEngine engine;
     private volatile State state = State.NO_MODEL;
-    private volatile String message = "No model is active.";
+    private volatile String message = "";
     private volatile Thread loadThread;
 
     public EngineManager(ModelManager models, RuntimeManager runtimes, Settings settings) {
@@ -52,19 +52,19 @@ public final class EngineManager {
         ModelSpec active = models.activeSpec();
         if (active == null) {
             state = State.NO_MODEL;
-            message = "No model is active. Install one from Models, then activate it.";
+            message = com.ryxo.ai.core.I18n.t("engine.noModel");
         } else if (!models.allFilesPresent(active)) {
             state = State.MODEL_NOT_INSTALLED;
-            message = active.name + " is selected but its files are not installed.";
+            message = com.ryxo.ai.core.I18n.t("engine.filesMissing", "name", active.name);
         } else if (!engine.available()) {
             state = State.NO_RUNTIME;
             message = engine.reason();
         } else if (engine.loaded()) {
             state = State.READY;
-            message = "Ready: " + active.name + " through " + engine.mechanism();
+            message = com.ryxo.ai.core.I18n.t("engine.ready", "name", active.name, "mechanism", engine.mechanism());
         } else {
             state = State.LOADING;
-            message = "Ready to start " + active.name + ".";
+            message = com.ryxo.ai.core.I18n.t("engine.loading", "name", active.name);
         }
         EventBus.publish(EventBus.VOICE_STATE, state);
     }
@@ -73,16 +73,16 @@ public final class EngineManager {
     public synchronized void prepare() throws Exception {
         refresh();
         ModelSpec active = models.activeSpec();
-        if (active == null) throw new IllegalStateException("no model is active");
+        if (active == null) throw new IllegalStateException(com.ryxo.ai.core.I18n.t("engine.noModel"));
         if (!engine.available()) throw new IllegalStateException(engine.reason());
         if (engine.loaded()) return;
         state = State.LOADING;
-        message = "Starting " + active.name + "…";
+        message = com.ryxo.ai.core.I18n.t("engine.starting", "name", active.name);
         EventBus.publish(EventBus.VOICE_STATE, state);
         try {
             engine.load(active, params());
             state = State.READY;
-            message = "Ready: " + active.name + " through " + engine.mechanism();
+            message = com.ryxo.ai.core.I18n.t("engine.ready", "name", active.name, "mechanism", engine.mechanism());
         } catch (Exception e) {
             state = State.ERROR;
             message = e.getMessage() == null ? e.toString() : e.getMessage();

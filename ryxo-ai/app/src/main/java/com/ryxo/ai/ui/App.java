@@ -48,26 +48,6 @@ public final class App {
 
     private App() { }
 
-    /**
-     * Keeps ryxo-ai.json honest: written while an engine is installed and active, removed when it is not, so RYXO
-     * Desktop never follows a link to files that are gone.
-     */
-    public static void writeLinkFile() {
-        try {
-            com.ryxo.ai.models.ModelSpec spec = modelManager.activeSpec();
-            if (spec == null || !modelManager.allFilesPresent(spec)) {
-                com.ryxo.ai.bridge.AiLinkFile.invalidate(AppPaths.root());
-                return;
-            }
-            java.util.List<java.nio.file.Path> files = new java.util.ArrayList<java.nio.file.Path>();
-            for (com.ryxo.ai.models.ModelFile f : spec.files) files.add(modelManager.filePath(spec, f));
-            com.ryxo.ai.engine.RuntimeComponent rt = runtimes.forPlatform("llm", com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
-            java.nio.file.Path server = rt == null ? null : runtimeManager.findBinary(rt);
-            com.ryxo.ai.bridge.AiLinkFile.write(AppPaths.root(), spec, files, server);
-        } catch (Exception e) {
-            Log.warn("bridge", "link file could not be updated: " + e.getMessage());
-        }
-    }
 
     public static void boot(String[] args) {
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
@@ -89,7 +69,6 @@ public final class App {
         final com.ryxo.ai.chat.ConversationIndex history = new com.ryxo.ai.chat.ConversationIndex(conversations);
         com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> history.recall(q, 3);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
-        modelManager.addListener(status -> writeLinkFile());
         tools = new com.ryxo.ai.tools.ToolRegistry(documents, engines);
         workflows = new com.ryxo.ai.workflow.WorkflowEngine(AppPaths.workflows(), tools);
         extensions = new com.ryxo.ai.ext.ExtensionManager(AppPaths.extensions());
@@ -108,7 +87,6 @@ public final class App {
         if (!"lite".equals(editions.activeId())) spoken.setRewriter(new com.ryxo.ai.voice.SpokenRewriter(engines));
         else Log.info("voice", "spoken-text rewrite is off on this edition: the small engine does not rewrite well");
         com.ryxo.ai.voice.tts.NamaaSpeechEngine.useSpokenText(spoken);
-        writeLinkFile();
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
     }
 }

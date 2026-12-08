@@ -83,8 +83,7 @@ public final class LlamaCppEngine implements InferenceEngine {
     @Override public String reason() {
         if (!lastError.isEmpty()) return lastError;
         if (binary() == null) {
-            return "The llama.cpp runtime is not installed. Install it from Settings, AI models, runtime, "
-                    + "or point RYXO_AI_LLAMA_SERVER at an existing llama-server binary.";
+            return com.ryxo.ai.core.I18n.t("engine.runtimeMissing");
         }
         return "";
     }
