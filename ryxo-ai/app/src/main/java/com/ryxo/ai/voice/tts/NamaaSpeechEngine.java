@@ -36,6 +36,10 @@ public final class NamaaSpeechEngine implements SpeechEngine {
     private final String pythonOverride;
     private volatile Process worker;
     private volatile boolean speaking;
+    /** Counts utterances. A run only keeps going while its own number is still the current one. */
+    private final java.util.concurrent.atomic.AtomicLong session = new java.util.concurrent.atomic.AtomicLong();
+    /** The sentence being generated ahead, so a stop can cancel it instead of letting it finish. */
+    private volatile java.util.concurrent.Future<Path> pending;
     private volatile String lastError = "";
 
     public NamaaSpeechEngine(NamaaModelManager manager) {
@@ -107,13 +111,14 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         List<String> parts = ArabicTextNormalizer.chunks(text, 220);
         if (parts.isEmpty()) return;
         lastError = "";
+        final long token = session.incrementAndGet();
         speaking = true;
-        Thread t = new Thread(() -> run(parts), "ryxo-speech");
+        Thread t = new Thread(() -> run(parts, token), "ryxo-speech");
         t.setDaemon(true);
         t.start();
     }
 
-    private void run(List<String> parts) {
+    private void run(List<String> parts, long token) {
         Path script;
         try {
             script = workerScript();
@@ -130,7 +135,8 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         java.util.concurrent.Future<Path> next = null;
         try {
             for (int i = 0; i < parts.size(); i++) {
-                if (!speaking) break;
+                // A stop, or a newer utterance, ends this run: its number is no longer the current one.
+                if (!speaking || token != session.get()) break;
                 Path wav;
                 try {
                     wav = next != null ? next.get() : synthesize(script, parts.get(i));
@@ -139,11 +145,13 @@ public final class NamaaSpeechEngine implements SpeechEngine {
                     return;
                 }
                 next = null;
+                pending = null;
                 // The next sentence is generated while this one is playing, so the pause between sentences is the
                 // output device's own buffer instead of a whole model run.
                 if (i + 1 < parts.size()) {
                     final String following = parts.get(i + 1);
                     next = prep.submit(() -> synthesize(script, following));
+                    pending = next;
                 }
                 try {
                     play(wav);
@@ -159,7 +167,9 @@ public final class NamaaSpeechEngine implements SpeechEngine {
             if (next != null && next.isDone() && !next.isCancelled()) {
                 try { Files.deleteIfExists(next.get()); } catch (Exception ignored) { }
             }
-            speaking = false;
+            pending = null;
+            // Only the current utterance may clear the flag; an older run must not silence a newer one.
+            if (token == session.get()) speaking = false;
         }
     }
 
@@ -194,7 +204,12 @@ public final class NamaaSpeechEngine implements SpeechEngine {
 
     @Override
     public void stop() {
+        session.incrementAndGet();
         speaking = false;
+        java.util.concurrent.Future<Path> ahead = pending;
+        pending = null;
+        // The sentence generated ahead is cancelled rather than left to finish a model run nobody will hear.
+        if (ahead != null && !ahead.isDone()) ahead.cancel(true);
         // Closing the open line is what stops the sound now; the flag alone left the sentence already handed to the
         // device playing to its end.
         AudioOut.stop();
