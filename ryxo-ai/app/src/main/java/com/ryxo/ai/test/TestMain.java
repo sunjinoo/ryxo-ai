@@ -5,6 +5,9 @@ import com.ryxo.ai.core.Json;
 import com.ryxo.ai.core.Log;
 import com.ryxo.ai.core.Settings;
 import com.ryxo.ai.core.Util;
+import com.ryxo.ai.crypto.ComponentCipher;
+import com.ryxo.ai.crypto.ComponentVault;
+import com.ryxo.ai.crypto.InstallKey;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
 import com.ryxo.ai.models.Downloader;
@@ -45,6 +48,7 @@ public final class TestMain {
         testJson();
         testSettings();
         testEditions();
+        testCrypto();
         testCatalog();
         testResumeAndChecksum();
         if (network) testRealModelInstall();
@@ -149,6 +153,98 @@ public final class TestMain {
         } catch (Exception e) {
             return false;
         }
+    }
+
+
+    /** Encryption at rest: round trip, tamper, foreign installation, truncation, cache reuse. */
+    private static void testCrypto() throws Exception {
+        InstallKey k1 = InstallKey.loadOrCreate();
+        InstallKey again = InstallKey.loadOrCreate();
+        check("the installation key is stable across loads", k1.keyIdHex().equals(again.keyIdHex()), k1.keyIdHex());
+        check("the keystore file is written", Files.isRegularFile(InstallKey.keyFile()), InstallKey.keyFile().toString());
+
+        byte[] plain = new byte[3 * 1024 * 1024 + 1234];
+        new Random(7).nextBytes(plain);
+        Path dir = Files.createTempDirectory("ryxo-crypto-test-");
+        Path src = dir.resolve("component.bin");
+        Path enc = dir.resolve("component.ryxo");
+        Path dec = dir.resolve("component.out");
+        Files.write(src, plain);
+
+        long t0 = System.nanoTime();
+        ComponentCipher.Header header = ComponentCipher.encrypt(src, enc, "engine-core", k1);
+        long encMs = (System.nanoTime() - t0) / 1_000_000;
+        check("encrypting records the plaintext size and hash",
+                header.plainSize == plain.length && header.plainSha256.equals(Util.sha256(src)), header.plainSha256);
+        check("the encrypted file is bigger than the plaintext by a small, bounded amount",
+                Files.size(enc) > plain.length && Files.size(enc) < plain.length + 4096 * 1024,
+                Files.size(enc) + " bytes, " + encMs + " ms");
+        byte[] cipher = Files.readAllBytes(enc);
+        boolean same = cipher.length >= plain.length;
+        if (same) {
+            same = true;
+            for (int i = 0; i < 64; i++) if (cipher[40 + i] != plain[i]) { same = false; break; }
+        }
+        check("the plaintext does not appear in the encrypted file", !same, "");
+
+        ComponentCipher.decrypt(enc, dec, "engine-core", k1);
+        check("decryption returns the file byte for byte", Arrays.equals(Files.readAllBytes(dec), plain), "");
+        check("the header can be read without the key",
+                ComponentCipher.readHeader(enc).componentId.equals("engine-core"), "");
+
+        byte[] tampered = cipher.clone();
+        tampered[tampered.length / 2] ^= 0x40;
+        Path bad = dir.resolve("tampered.ryxo");
+        Files.write(bad, tampered);
+        check("a flipped byte is refused", throwsIo(() -> ComponentCipher.decrypt(bad, dir.resolve("bad.out"), "engine-core", k1)), "");
+
+        byte[] otherSecret = new byte[32];
+        new Random(11).nextBytes(otherSecret);
+        byte[] otherSalt = new byte[16];
+        new Random(12).nextBytes(otherSalt);
+        InstallKey k2 = InstallKey.forSecret(otherSecret, otherSalt, "other-machine", dir.resolve("k2.json"));
+        check("another installation cannot open the component",
+                throwsIo(() -> ComponentCipher.decrypt(enc, dir.resolve("k2.out"), "engine-core", k2)), "");
+        check("two installations get different keys", !k1.keyIdHex().equals(k2.keyIdHex()), "");
+
+        check("the wrong component id is refused",
+                throwsIo(() -> ComponentCipher.decrypt(enc, dir.resolve("wrong.out"), "voice-egyptian", k1)), "");
+
+        byte[] truncated = Arrays.copyOf(cipher, cipher.length - 200);
+        Path cut = dir.resolve("truncated.ryxo");
+        Files.write(cut, truncated);
+        check("a truncated component is refused",
+                throwsIo(() -> ComponentCipher.decrypt(cut, dir.resolve("cut.out"), "engine-core", k1)), "");
+
+        check("nothing is left behind after a refused decrypt",
+                !Files.exists(dir.resolve("bad.out")) && !Files.exists(dir.resolve("wrong.out"))
+                        && !Files.exists(dir.resolve("cut.out")), "");
+
+        Path served = ComponentVault.plaintext("engine-core", enc);
+        long firstUse = Files.getLastModifiedTime(served).toMillis();
+        Thread.sleep(20);
+        Path servedAgain = ComponentVault.plaintext("engine-core", enc);
+        check("the vault serves a readable file and reuses it instead of decrypting again",
+                served.equals(servedAgain) && Files.getLastModifiedTime(servedAgain).toMillis() == firstUse
+                        && Arrays.equals(Files.readAllBytes(servedAgain), plain), served.toString());
+        ComponentVault.clearCache();
+        check("the decrypted cache can be cleared", !Files.exists(served), "");
+        Util.deleteTree(dir);
+    }
+
+    private static boolean throwsIo(IoRunnable r) {
+        try {
+            r.run();
+            return false;
+        } catch (java.io.IOException e) {
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private interface IoRunnable {
+        void run() throws Exception;
     }
 
     private static void check(String name, boolean ok, String detail) {

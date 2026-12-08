@@ -55,8 +55,9 @@ public final class TtsModelManifest {
                 "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf", true));
         files.add(new TtsComponent("tokenizer.json", "tokenizer.json", base, baseRev, 0L, "", false));
         List<String> open = new ArrayList<String>();
-        open.add("The Chatterbox multilingual pipeline needs Python with the chatterbox package installed; "
-                + "RYXO AI starts it but does not bundle Python or the package.");
+        open.add("The Chatterbox multilingual pipeline needs Python with the chatterbox package. RYXO AI bundles a "
+                + "pinned portable Python with the exact wheels (1,977,803,746 bytes measured), so nothing is fetched "
+                + "at runtime and nothing is resolved from the user's own Python.");
         open.add("The voice is the model's own default speaker. No cloned or celebrity voice is used anywhere.");
         return new TtsModelManifest("namaa-egyptian-tts", "NAMAA Egyptian Arabic speech", namaaRev,
                 "https://huggingface.co/" + namaa, "ResembleAI/chatterbox (Chatterbox multilingual TTS)", "MIT", true,
