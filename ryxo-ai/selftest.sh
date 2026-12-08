@@ -13,3 +13,13 @@ if grep -q '/resolve/main/' app/resources/models.json app/resources/runtimes.jso
   exit 1
 fi
 echo "  ok download urls are pinned"
+
+# The register's counts are computed from its records, so the document cannot drift from them unnoticed.
+if command -v python3 >/dev/null 2>&1; then
+  if python3 tools/register.py --check >/dev/null; then
+    echo "  ok the feature register matches its records"
+  else
+    echo "  FAIL the feature register is stale: run python3 tools/register.py"
+    exit 1
+  fi
+fi
