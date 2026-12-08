@@ -38,7 +38,7 @@ public final class InstallPlan {
      * Part one is portable CPython 3.11.18 with numpy; part two is torch and torchaudio 2.4.1+cpu. They unpack into
      * the same folder, so the engine finds one interpreter with torch already in it.
      */
-    public static final String VOICE_BASE = "https://rxyo-ai-voice.surge.sh/";
+    public static final String VOICE_BASE = "https://ryxo-ai-voice.surge.sh/";
 
     public static final long VOICE_PYTHON_PART_BYTES = 102_271_438L;
     public static final String VOICE_PYTHON_PART_SHA = "350ca49cc3aa1cd39380caa5728bf1c40bc7f10385de0e11ffd9a467cc67d7ac";
@@ -179,12 +179,12 @@ public final class InstallPlan {
             steps.add(new Step("voice:python", COMPONENT_VOICE, I18n.t("plan.pythonRuntime"),
                     "voice-runtime", VOICE_PYTHON_PART_BYTES, VOICE_PYTHON_PART_SHA,
                     VOICE_BASE + "voice-python-linux-x64.tar.gz", "Python (PSF), numpy (BSD)",
-                    "voice/python", true, "")
+                    "voice/python/voice-python-linux-x64.tar.gz", true, "")
                     .installedAs(VOICE_PYTHON_PART_UNPACKED));
             steps.add(new Step("voice:torch", COMPONENT_VOICE, I18n.t("plan.voiceTorch"),
                     "voice-runtime", VOICE_TORCH_PART_BYTES, VOICE_TORCH_PART_SHA,
                     VOICE_BASE + "voice-torch-linux-x64.tar.gz", "torch and torchaudio (BSD)",
-                    "voice/python", true, "")
+                    "voice/python/voice-torch-linux-x64.tar.gz", true, "")
                     .installedAs(VOICE_TORCH_PART_UNPACKED));
             TtsModelManifest voice = TtsModelManifest.namaa();
             for (TtsComponent c : voice.components) {
