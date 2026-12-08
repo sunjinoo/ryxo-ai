@@ -221,27 +221,52 @@ public final class InstallPlan {
     }
 
     /**
+     * The bytes the installer can actually fetch today: every required step that has a URL. A step with no
+     * distributable is counted apart from this, because a figure the user is asked to agree to has to be a figure the
+     * installer will spend.
+     */
+    public long downloadableBytes() {
+        long t = 0;
+        for (Step s : steps) if (!s.optional && s.available) t += s.bytes;
+        return t;
+    }
+
+    /** The required bytes that cannot be downloaded yet, because their step has no distributable. */
+    public long pendingBytes() {
+        long t = 0;
+        for (Step s : steps) if (!s.optional && !s.available) t += s.bytes;
+        return t;
+    }
+
+    /**
      * The figure an edition card shows, said as what it is: the bytes downloaded. The same components take more room
      * once installed, so a download number is never printed as if it were a disk number.
      */
     public String totalGb() {
-        return I18n.t("plan.download", "size", gb(totalBytes()));
+        return I18n.t("plan.download", "size", gb(downloadableBytes()));
+    }
+
+    /** The part that has no distributable yet, on a line of its own. Empty when every required step can be fetched. */
+    public String pendingGb() {
+        return pendingBytes() <= 0 ? "" : I18n.t("plan.pending", "size", gb(pendingBytes()));
     }
 
     /**
-     * The other half of the same story: the download bytes plus the application, which is what the edition occupies
-     * once its components are in place. The decrypted copy the engine needs while it runs is not counted, because it
-     * is deleted at exit.
+     * The other half of the same story: the bytes that can be fetched today plus the application, which is what the
+     * edition occupies once those components are in place. A figure that cannot be fetched is not folded in here
+     * either. The decrypted copy the engine needs while it runs is not counted, because it is deleted at exit.
      */
     public String diskGb() {
-        return I18n.t("plan.onDisk", "size", gb(totalBytes() + APP_BYTES));
+        return I18n.t("plan.onDisk", "size", gb(downloadableBytes() + APP_BYTES));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */
     public String summary() {
-        if (optionalBytes() <= 0) return totalGb();
+        long optionalDownloadable = 0;
+        for (Step s : steps) if (s.optional && s.available) optionalDownloadable += s.bytes;
+        if (optionalDownloadable <= 0) return totalGb();
         return I18n.t("plan.summaryOptional", "size", totalGb(),
-                "optional", I18n.t("plan.download", "size", gb(optionalBytes())));
+                "optional", I18n.t("plan.download", "size", gb(optionalDownloadable)));
     }
 
     public String table() {

@@ -288,6 +288,7 @@ editions.lite.limit	المحرّك الصغير وبيئة تشغيله.\nلا �
 plan.gb	{size} غيغابايت
 plan.download	{size} للتنزيل
 plan.onDisk	nحو {size} على القرص
+plan.pending	الرِنتايم بتاع الصوت {size} - مش متاح للتحميل لسه
 plan.summaryOptional	{size}، زائد {optional} اختيارية
 plan.sttModel	نموذج التعرّف على الكلام
 plan.imageModel	نموذج الصور (SD 1.5, Q8_0)

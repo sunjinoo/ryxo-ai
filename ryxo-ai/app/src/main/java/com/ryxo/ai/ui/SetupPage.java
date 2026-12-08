@@ -165,7 +165,16 @@ public final class SetupPage {
             declined.clear();
             refresh();
         });
-        box.getChildren().addAll(name, size, disk, detail, choose);
+        box.getChildren().addAll(name, size, disk);
+        String pending = p.pendingGb();
+        if (!pending.isEmpty()) {
+            Label note = new Label(pending);
+            note.getStyleClass().add("dim");
+            note.setWrapText(true);
+            note.setMaxWidth(Double.MAX_VALUE);
+            box.getChildren().add(note);
+        }
+        box.getChildren().addAll(detail, choose);
         return box;
     }
 

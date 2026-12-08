@@ -288,6 +288,7 @@ editions.lite.limit	The small engine and its runtime. No voice, no image generat
 plan.gb	{size} GB
 plan.download	{size} to download
 plan.onDisk	about {size} on disk
+plan.pending	The voice runtime is {size} and is not downloadable yet
 plan.summaryOptional	{size}, plus {optional} optional
 plan.sttModel	Speech recognition model
 plan.imageModel	Image model (SD 1.5, Q8_0)

@@ -157,7 +157,16 @@ public final class Wizard {
                 declined.clear();
                 editions();
             });
-            box.getChildren().addAll(name, size, disk, detail, pick);
+            box.getChildren().addAll(name, size, disk);
+            String pending = p.pendingGb();
+            if (!pending.isEmpty()) {
+                Label note = new Label(pending);
+                note.getStyleClass().add("dim");
+                note.setWrapText(true);
+                note.setMaxWidth(Double.MAX_VALUE);
+                box.getChildren().add(note);
+            }
+            box.getChildren().addAll(detail, pick);
             cards.getChildren().add(box);
         }
         content.getChildren().add(cards);
