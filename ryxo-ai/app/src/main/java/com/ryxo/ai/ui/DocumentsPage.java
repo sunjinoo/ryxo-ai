@@ -22,6 +22,8 @@ import java.util.List;
 public final class DocumentsPage implements Page {
 
     private final VBox list = new VBox(10);
+    /** The scroller, so a rebuild puts the page back where the person left it. */
+    private ScrollPane scroller;
     private final Label status = new Label();
     private final TextField query = new TextField();
     private final VBox results = new VBox(6);
@@ -31,6 +33,8 @@ public final class DocumentsPage implements Page {
     private String selected;
     /** The section being read, when one is open. A question asked now stays inside it. */
     private com.ryxo.ai.docs.DocumentOutline.Section openSection;
+    /** Set when a section was just opened, so the page scrolls to the section it was asked for. */
+    private boolean revealSection;
     private final VBox compareResults = new VBox(6);
 
     public Region build() {
@@ -41,6 +45,7 @@ public final class DocumentsPage implements Page {
         query.setPrefWidth(320);
         query.setOnAction(e -> search());
         ScrollPane scroll = new ScrollPane(list);
+        scroller = scroll;
         scroll.setFitToWidth(true);
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
         refresh();
@@ -48,6 +53,8 @@ public final class DocumentsPage implements Page {
     }
 
     public void refresh() {
+        // A rebuild must not move the page: the thing just touched stays where it was.
+        final double keep = scroller == null ? -1 : scroller.getVvalue();
         list.getChildren().clear();
         Label title = new Label(I18n.t("docs.title"));
         title.getStyleClass().add("brand");
@@ -119,6 +126,7 @@ public final class DocumentsPage implements Page {
                 b.setMaxWidth(Double.MAX_VALUE);
                 b.setOnAction(e -> {
                     openSection = sec;
+                    revealSection = true;
                     refresh();
                 });
                 sections.getChildren().add(b);
@@ -138,6 +146,16 @@ public final class DocumentsPage implements Page {
                 body.getStyleClass().add("dim");
                 viewer.getChildren().addAll(vh, cite, body);
                 list.getChildren().add(viewer);
+                if (revealSection) {
+                    revealSection = false;
+                    // The section that was just opened is scrolled to, instead of opening below the fold.
+                    javafx.application.Platform.runLater(() -> {
+                        double top = viewer.getBoundsInParent().getMinY();
+                        double visible = scroller.getViewportBounds().getHeight();
+                        double span = Math.max(1, list.getHeight() - visible);
+                        scroller.setVvalue(Math.max(0, Math.min(1, (top - 24) / span)));
+                    });
+                }
             }
         }
 
@@ -190,6 +208,12 @@ public final class DocumentsPage implements Page {
         status.setText(I18n.t(docs.size() == 1 ? "docs.statusOne" : "docs.status",
                 "count", docs.size(), "size", Util.humanBytes(App.documents.storageBytes()),
                 "types", String.join(", ", App.documents.supportedExtensions())));
+        restore(keep);
+    }
+
+    private void restore(double value) {
+        if (value < 0 || scroller == null) return;
+        javafx.application.Platform.runLater(() -> scroller.setVvalue(value));
     }
 
     private void choose() {

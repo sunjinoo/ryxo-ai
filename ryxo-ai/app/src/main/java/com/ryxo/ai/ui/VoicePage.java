@@ -26,6 +26,8 @@ public final class VoicePage implements Page {
 
 
     private final VBox list = new VBox(10);
+    /** The scroller, so a rebuild puts the page back where the person left it. */
+    private ScrollPane scroller;
     private final Label heard = new Label("");
 
     /** One fact per line: an Arabic label and its value, each in its own direction, never glued with separators. */
@@ -50,6 +52,7 @@ public final class VoicePage implements Page {
         // A page margin at the bottom, so the last card's own edge is not flush with the window edge.
         list.setPadding(new Insets(16, 16, 36, 16));
         ScrollPane scroll = new ScrollPane(list);
+        scroller = scroll;
         scroll.setFitToWidth(true);
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
         refresh();
@@ -57,6 +60,8 @@ public final class VoicePage implements Page {
     }
 
     public void refresh() {
+        // A rebuild must not move the page: the thing just touched stays where it was.
+        final double keep = scroller == null ? -1 : scroller.getVvalue();
         list.getChildren().clear();
         Label title = new Label(I18n.t("Voice"));
         title.getStyleClass().add("brand");
@@ -300,6 +305,12 @@ public final class VoicePage implements Page {
         wake.getChildren().addAll(wakeRow, wakeNote);
 
         list.getChildren().addAll(mic, who, out, playing, voices, speech, wake);
+        restore(keep);
+    }
+
+    private void restore(double value) {
+        if (value < 0 || scroller == null) return;
+        javafx.application.Platform.runLater(() -> scroller.setVvalue(value));
     }
 
     /**
