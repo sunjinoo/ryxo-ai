@@ -262,9 +262,16 @@ public final class TestMain {
         InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
         check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
         check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
-        check("Infinity is 11.24 GB with images optional on top",
-                inf.totalBytes() == 11_237_952_338L && inf.optionalBytes() == 1_801_263_255L,
-                inf.totalBytes() + " + " + inf.optionalBytes() + " optional, " + inf.totalGb());
+        long voiceInstalled = 0;
+        for (InstallPlan.Step s : inf.steps()) if ("voice:python".equals(s.id)) voiceInstalled = s.installedBytes;
+        check("the voice runtime is 0.54 GB to download and 1.98 GB on disk", voiceInstalled == 1_977_803_746L,
+                voiceInstalled + " bytes installed");
+        check("Infinity is 9.81 GB to download and 11.34 GB on disk once the voice archive is fetchable",
+                inf.totalBytes() == 9_805_062_595L && inf.optionalBytes() == 1_801_263_255L
+                        && inf.totalBytes() - 544_914_003L + voiceInstalled + InstallPlan.APP_BYTES
+                        == 11_343_104_655L,
+                inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
+                        + inf.optionalBytes() + " optional");
         boolean maxVoice = false, maxStt = false, maxImages = false;
         for (InstallPlan.Step s : max.steps()) {
             if ("voice-model".equals(s.kind) || "voice-runtime".equals(s.kind)) maxVoice = true;
@@ -276,7 +283,7 @@ public final class TestMain {
         boolean liteExtra = false;
         for (InstallPlan.Step s : lite.steps()) if (!"core".equals(s.component)) liteExtra = true;
         check("Lite downloads nothing but the core", !liteExtra, "");
-        check("Infinity keeps recognition and the Egyptian voice", inf.bytesFor("voice-output") > 5_000_000_000L
+        check("Infinity keeps recognition and the Egyptian voice", inf.bytesFor("voice-output") > 3_000_000_000L
                 && inf.bytesFor("core") == 6_053_117_007L, inf.bytesFor("core") + " core");
         int bad = 0, ready = 0;
         for (InstallPlan.Step s : inf.steps()) {

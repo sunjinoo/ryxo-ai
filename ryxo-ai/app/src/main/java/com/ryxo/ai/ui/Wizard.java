@@ -136,10 +136,7 @@ public final class Wizard {
             size.getStyleClass().add("label");
             size.setWrapText(true);
             size.setMaxWidth(Double.MAX_VALUE);
-            Label disk = new Label(p.diskGb());
-            disk.getStyleClass().add("dim");
-            disk.setWrapText(true);
-            disk.setMaxWidth(Double.MAX_VALUE);
+            javafx.scene.layout.Region disk = Paragraph.of(p.diskGb(), "dim");
             // The catalogue writes the card's lines as "\n" between them. A plain Label prints those two
             // characters on screen, which is why the edition cards read "...:\nالمحرّك الصغير" instead of
             // breaking into lines.
@@ -160,10 +157,7 @@ public final class Wizard {
             box.getChildren().addAll(name, size, disk);
             String pending = p.pendingGb();
             if (!pending.isEmpty()) {
-                Label note = new Label(pending);
-                note.getStyleClass().add("dim");
-                note.setWrapText(true);
-                note.setMaxWidth(Double.MAX_VALUE);
+                javafx.scene.layout.Region note = Paragraph.of(pending, "dim");
                 box.getChildren().add(note);
             }
             box.getChildren().addAll(detail, pick);

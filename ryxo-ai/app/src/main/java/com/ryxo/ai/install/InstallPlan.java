@@ -33,8 +33,15 @@ public final class InstallPlan {
     /** The recognition model an edition installs by default. */
     public static final String DEFAULT_STT_MODEL = "whisper-large-v3-turbo-q5";
 
-    /** The measured size of the portable Python tree the Egyptian voice runs on. */
+    /** The measured size of the portable Python tree the Egyptian voice runs on, once it is unpacked. */
     public static final long PORTABLE_PYTHON_BYTES = 1_977_803_746L;
+
+    /**
+     * The published archive of that same tree: 544,914,003 B, sha256
+     * 237d2a2371694ea6cc7dfc872fc4cf9836a9706b4bf748ce3defbd15c2a8c076, built on the publisher's machine from the
+     * recipe in docs/VOICE-RUNTIME.md. It is the download; the tree above is what it unpacks to.
+     */
+    public static final long VOICE_ARCHIVE_BYTES = 544_914_003L;
 
     /**
      * The measured unpacked size of the Lite package that packaging/build-lite.sh builds, which is the application
@@ -57,6 +64,12 @@ public final class InstallPlan {
         public final boolean optional;
         public final String note;
 
+        /**
+         * What this step occupies once installed. The same as {@link #bytes} for a model file, but not for an archive
+         * that unpacks to something larger, which is what the voice runtime is: 0.54 GB downloaded, 1.98 GB on disk.
+         */
+        public long installedBytes;
+
         public Step(String id, String component, String label, String kind, long bytes, String sha256, String url,
              String license, String dest, boolean available, String note) {
             this(id, component, label, kind, bytes, sha256, url, license, dest, available, false, note);
@@ -76,6 +89,13 @@ public final class InstallPlan {
             this.available = available;
             this.optional = optional;
             this.note = note;
+            this.installedBytes = bytes;
+        }
+
+        /** Say what the step takes on disk when that differs from what it costs to download. */
+        public Step installedAs(long installed) {
+            this.installedBytes = installed;
+            return this;
         }
 
         public String sizeLabel() { return com.ryxo.ai.core.Util.humanBytes(bytes); }
@@ -149,10 +169,10 @@ public final class InstallPlan {
 
         if (edition.components.contains(COMPONENT_VOICE)) {
             steps.add(new Step("voice:python", COMPONENT_VOICE, I18n.t("plan.pythonRuntime"),
-                    "voice-runtime", PORTABLE_PYTHON_BYTES, "", "", "Python (PSF) and pinned wheels (BSD/MIT/Apache-2.0)",
+                    "voice-runtime", VOICE_ARCHIVE_BYTES, "", "", "Python (PSF) and pinned wheels (BSD/MIT/Apache-2.0)",
                     "voice/python", false,
-                    "Built and measured on the build machine. The distributable archive is not produced yet, so this "
-                            + "step is listed but cannot be downloaded until it is."));
+                    "Built and measured on the build machine. The archive is published, but it is not downloadable yet, "
+                            + "so this step is listed and cannot be fetched.").installedAs(PORTABLE_PYTHON_BYTES));
             TtsModelManifest voice = TtsModelManifest.namaa();
             for (TtsComponent c : voice.components) {
                 if (!c.required || c.bytes <= 0) continue;
@@ -252,12 +272,22 @@ public final class InstallPlan {
     }
 
     /**
-     * The other half of the same story: the bytes that can be fetched today plus the application, which is what the
-     * edition occupies once those components are in place. A figure that cannot be fetched is not folded in here
-     * either. The decrypted copy the engine needs while it runs is not counted, because it is deleted at exit.
+     * What the fetchable components occupy once installed, which is not what they cost to download when a component
+     * arrives as an archive that unpacks to something larger.
+     */
+    public long installedBytes() {
+        long t = 0;
+        for (Step s : steps) if (!s.optional && s.available) t += s.installedBytes;
+        return t;
+    }
+
+    /**
+     * The other half of the same story: the installed bytes plus the application, which is what the edition occupies
+     * once those components are in place. A figure that cannot be fetched is not folded in here either. The decrypted
+     * copy the engine needs while it runs is not counted, because it is deleted at exit.
      */
     public String diskGb() {
-        return I18n.t("plan.onDisk", "size", gb(downloadableBytes() + APP_BYTES));
+        return I18n.t("plan.onDisk", "size", gb(installedBytes() + APP_BYTES), "app", gb(APP_BYTES));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */

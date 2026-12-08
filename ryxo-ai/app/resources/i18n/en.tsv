@@ -287,8 +287,8 @@ editions.lite.tagline	A local assistant for everyday work.
 editions.lite.limit	The small engine and its runtime. No voice, no image generation, no extra tools. Chat length is not capped by the application.
 plan.gb	{size} GB
 plan.download	{size} to download
-plan.onDisk	about {size} on disk
-plan.pending	The voice runtime is {size} and is not downloadable yet
+plan.onDisk	about {size} on disk,\nof which the app itself is {app}
+plan.pending	The voice runtime is {size}\nand is not downloadable yet
 plan.summaryOptional	{size}, plus {optional} optional
 plan.sttModel	Speech recognition model
 plan.imageModel	Image model (SD 1.5, Q8_0)

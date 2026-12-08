@@ -150,10 +150,8 @@ public final class SetupPage {
         size.getStyleClass().add("label");
         size.setWrapText(true);
         size.setMaxWidth(Double.MAX_VALUE);
-        Label disk = new Label(p.diskGb());
-        disk.getStyleClass().add("dim");
-        disk.setWrapText(true);
-        disk.setMaxWidth(Double.MAX_VALUE);
+        // Authored lines: a wrapped Arabic label lays its own lines out on top of each other inside a card.
+        Region disk = Paragraph.of(p.diskGb(), "dim");
         Region detail = Paragraph.of(I18n.or("editions." + e.id + ".limit", e.limit), "dim");
         Button choose = new Button(active ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
         choose.setDisable(active || busy);
@@ -168,10 +166,7 @@ public final class SetupPage {
         box.getChildren().addAll(name, size, disk);
         String pending = p.pendingGb();
         if (!pending.isEmpty()) {
-            Label note = new Label(pending);
-            note.getStyleClass().add("dim");
-            note.setWrapText(true);
-            note.setMaxWidth(Double.MAX_VALUE);
+            Region note = Paragraph.of(pending, "dim");
             box.getChildren().add(note);
         }
         box.getChildren().addAll(detail, choose);
