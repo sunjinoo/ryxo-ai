@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.voice.VoiceProfile;
 import javafx.application.Platform;
@@ -32,7 +33,7 @@ public final class VoicePage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Voice");
+        Label title = new Label(I18n.t("Voice"));
         title.getStyleClass().add("brand");
         list.getChildren().add(title);
 
@@ -42,7 +43,7 @@ public final class VoicePage {
                 : "Not available: no microphone was found on this machine.");
         micState.getStyleClass().add("dim");
         micState.setWrapText(true);
-        Button tryMic = new Button("Record a voice note");
+        Button tryMic = new Button(I18n.t("Record a voice note"));
         tryMic.setDisable(!App.voice.canListen());
         tryMic.setOnAction(e -> App.voice.listenOnce(
                 text -> Platform.runLater(() -> heard.setText("Heard: " + text)),
@@ -104,7 +105,7 @@ public final class VoicePage {
         VBox wake = card("Wake word");
         boolean canChoose = App.editions.active().has("wake-word-custom");
         TextField word = new TextField(App.settings.getString("voice.wakeWord", "يا ليزا"));
-        word.setPromptText("Wake word");
+        word.setPromptText(I18n.t("Wake word"));
         word.setPrefWidth(180);
         word.setDisable(!canChoose);
         Button toggle = new Button(App.voice.wakeWordRunning() ? "Stop listening" : "Start listening");
@@ -123,7 +124,7 @@ public final class VoicePage {
                 : "This edition uses the default wake word. Choosing your own is part of Infinity.");
         wakeNote.getStyleClass().add("dim");
         wakeNote.setWrapText(true);
-        Label wordLabel = new Label("Wake word:");
+        Label wordLabel = new Label(I18n.t("Wake word:"));
         wordLabel.getStyleClass().add("dim");
         HBox wakeRow = new HBox(8, wordLabel, word, toggle);
         wakeRow.setAlignment(Pos.CENTER_LEFT);

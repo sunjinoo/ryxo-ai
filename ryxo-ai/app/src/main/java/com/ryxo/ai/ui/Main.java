@@ -65,6 +65,7 @@ public final class Main extends Application {
     private Region voiceNode;
     private Region memoryNode;
     private Scene scene;
+    private Stage stage;
     private TextArea input;
     private Region sidebarNode;
     private SettingsPanel settingsPanel;
@@ -77,10 +78,45 @@ public final class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        this.stage = stage;
         App.boot(getParameters().getRaw().toArray(new String[0]));
         I18n.load(App.settings.getString("language.ui", "ar"));
 
-        root = new BorderPane();
+        buildUi();
+
+        scene = new Scene(root, 1180, 760);
+        Theme.apply(scene, isDark(), accent());
+        settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
+        settingsNode = settingsPanel.build();
+        stage.setTitle("RYXO AI - " + App.editions.active().name);
+        stage.setScene(scene);
+        stage.show();
+        boolean firstRun = !App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0;
+        if (firstRun) {
+            root.setCenter(wizardNode);
+        } else {
+            show(App.settings.getString("ui.page", "chat"));
+        }
+        if (App.settings.getBool("ui.settingsOpen", false)) toggleSettings();
+
+        List<Conversation> all = App.conversations.list(false);
+        open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
+        refreshList();
+        App.engines.prepareAsync(
+                () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
+                err -> Platform.runLater(() -> {
+                    status.setText(err);
+                    // "No model is active" is the normal state before anything is installed, not a failure worth a
+                    // notification; only a real start-up failure is recorded.
+                    if (err != null && !err.toLowerCase().contains("no model is active")) {
+                        com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                    }
+                }));
+    }
+
+    /** Everything the window is made of, so it can be built again when the language changes. */
+    private void buildUi() {
+        if (root == null) root = new BorderPane();
         chatNode = chatArea();
         modelsPage = new ModelsPage();
         modelsNode = modelsPage.build();
@@ -123,37 +159,32 @@ public final class Main extends Application {
         root.setLeft(sidebar());
         root.setCenter(chatNode);
         root.setBottom(statusBar());
-
-        scene = new Scene(root, 1180, 760);
-        Theme.apply(scene, isDark(), accent());
-        settingsPanel = new SettingsPanel(scene, this::applyTheme);
-        settingsNode = settingsPanel.build();
         installDragAndDrop(root);
         if (I18n.isRtl()) root.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
-        stage.setTitle("RYXO AI - " + App.editions.active().name);
-        stage.setScene(scene);
-        stage.show();
-        boolean firstRun = !App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0;
-        if (firstRun) {
-            root.setCenter(wizardNode);
-        } else {
-            show(App.settings.getString("ui.page", "chat"));
-        }
-        if (App.settings.getBool("ui.settingsOpen", false)) toggleSettings();
+    }
 
-        List<Conversation> all = App.conversations.list(false);
-        open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
-        refreshList();
-        App.engines.prepareAsync(
-                () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
-                err -> Platform.runLater(() -> {
-                    status.setText(err);
-                    // "No model is active" is the normal state before anything is installed, not a failure worth a
-                    // notification; only a real start-up failure is recorded.
-                    if (err != null && !err.toLowerCase().contains("no model is active")) {
-                        com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
-                    }
-                }));
+    /** The catalogue changed: build the window again so no label keeps the old language. */
+    /**
+     * A new language means a new window. Rebuilding the parts in place left the conversation list without a width,
+     * so the app opens itself again instead: same command, same data folder, new language.
+     */
+    private void rebuildUi() {
+        String javaBin = ProcessHandle.current().info().command().orElse(null);
+        java.util.List<String> args = ProcessHandle.current().info().arguments()
+                .map(a -> java.util.Arrays.asList(a)).orElse(null);
+        if (javaBin != null && args != null) {
+            java.util.List<String> command = new java.util.ArrayList<String>();
+            command.add(javaBin);
+            command.addAll(args);
+            try {
+                new ProcessBuilder(command).inheritIO().start();
+                javafx.application.Platform.exit();
+                return;
+            } catch (Exception e) {
+                com.ryxo.ai.core.Log.warn("ui", "could not reopen the window: " + e.getMessage());
+            }
+        }
+        if (status != null) status.setText(I18n.t("settings.restartNeeded"));
     }
 
     private Region sidebar() {
@@ -257,10 +288,14 @@ public final class Main extends Application {
     private Region chatArea() {
         ScrollPane scroll = new ScrollPane(transcript);
         scroll.setFitToWidth(true);
+        // The conversation must be able to get narrower than its longest message, or it pushes the list off the window.
+        scroll.setMinWidth(0);
+        transcript.setMinWidth(0);
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         input = new TextArea();
+        input.setMinWidth(120);
         input.setPromptText(I18n.t("shell.prompt"));
         input.setPrefRowCount(2);
         input.setWrapText(true);
@@ -447,10 +482,11 @@ public final class Main extends Application {
         VBox box = new VBox(6);
         box.getStyleClass().add(user ? "bubble-user" : "bubble-lisa");
         box.setMaxWidth(760);
+        box.setMinWidth(0);
 
         Label who = Bidi.apply(new Label(user ? "You" : "Lisa"), m.text);
         who.getStyleClass().add("dim");
-        Button copyAll = new Button("Copy");
+        Button copyAll = new Button(I18n.t("Copy"));
         copyAll.getStyleClass().add("button");
         copyAll.setOnAction(e -> copy(m.text));
         Region gap = new Region();
@@ -469,7 +505,7 @@ public final class Main extends Application {
                 Label codeLabel = Bidi.apply(new Label(code), code);
                 codeLabel.getStyleClass().add("code");
                 codeLabel.setWrapText(true);
-                Button copyCode = new Button("Copy code");
+                Button copyCode = new Button(I18n.t("Copy code"));
                 copyCode.getStyleClass().add("button");
                 final String codeText = code;
                 copyCode.setOnAction(e -> copy(codeText));

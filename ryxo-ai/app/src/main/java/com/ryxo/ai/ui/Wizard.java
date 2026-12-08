@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.AppPaths;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.editions.EditionRegistry;
@@ -41,8 +42,8 @@ public final class Wizard {
     private final Label stepLabel = new Label();
     private final Label progressLabel = new Label();
     private final ProgressBar bar = new ProgressBar(0);
-    private final Button back = new Button("Back");
-    private final Button next = new Button("Get started");
+    private final Button back = new Button(I18n.t("Back"));
+    private final Button next = new Button(I18n.t("Get started"));
     private final Set<String> declined = new LinkedHashSet<String>();
     private String editionId = App.editions.activeId();
     private int step;
@@ -187,7 +188,7 @@ public final class Wizard {
             box.getChildren().addAll(name, files);
             if (installed == count && count > 0) box.getChildren().add(line("Already installed"));
             if (optional) {
-                CheckBox include = new CheckBox("Include this component");
+                CheckBox include = new CheckBox(I18n.t("Include this component"));
                 include.setSelected(!declined.contains(component));
                 include.setOnAction(ev -> {
                     if (include.isSelected()) declined.remove(component);

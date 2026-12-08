@@ -20,11 +20,13 @@ public final class SettingsPanel {
 
     private final Scene scene;
     private final Runnable onThemeChange;
+    private final Runnable onLanguageChange;
     private final VBox box = new VBox(12);
 
-    public SettingsPanel(Scene scene, Runnable onThemeChange) {
+    public SettingsPanel(Scene scene, Runnable onThemeChange, Runnable onLanguageChange) {
         this.scene = scene;
         this.onThemeChange = onThemeChange;
+        this.onLanguageChange = onLanguageChange;
     }
 
     public Region build() {
@@ -37,10 +39,10 @@ public final class SettingsPanel {
 
     public void refresh() {
         box.getChildren().clear();
-        Label title = new Label("Settings");
+        Label title = new Label(I18n.t("Settings"));
         title.getStyleClass().add("brand");
 
-        CheckBox dark = new CheckBox("Dark mode");
+        CheckBox dark = new CheckBox(I18n.t("Dark mode"));
         dark.setSelected(App.settings.getBool("appearance.dark", true));
         dark.setOnAction(e -> {
             App.settings.set("appearance.dark", dark.isSelected());
@@ -73,10 +75,8 @@ public final class SettingsPanel {
             String lang = language.getValue();
             App.settings.set("language.ui", lang);
             I18n.load(lang);
-            scene.getRoot().setNodeOrientation(I18n.isRtl()
-                    ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
-                    : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
-            refresh();
+            // Build the window again, so every label, button and page speaks the new language at once.
+            javafx.application.Platform.runLater(onLanguageChange);
         });
 
         box.getChildren().addAll(title,
@@ -107,7 +107,7 @@ public final class SettingsPanel {
             App.settings.set("link.desktopPath", f.getAbsolutePath());
             refresh();
         });
-        Button forget = new Button("Disconnect");
+        Button forget = new Button(I18n.t("Disconnect"));
         forget.getStyleClass().add("button");
         forget.setDisable(!found);
         forget.setOnAction(e -> {
@@ -126,7 +126,7 @@ public final class SettingsPanel {
         VBox v = new VBox(4);
         Label version = new Label("RYXO AI " + App.VERSION);
         Label edition = new Label(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
-        Label maker = new Label("Mohamed.A.F");
+        Label maker = new Label(I18n.t("Mohamed.A.F"));
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
         Label licence = new Label("Runs fully offline. Engines and voices are separate downloads, each with its "
                 + "own licence shown before you install it.");

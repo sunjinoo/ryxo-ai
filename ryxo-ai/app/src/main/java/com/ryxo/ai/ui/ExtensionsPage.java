@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.ext.ExtensionManager;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -28,13 +29,12 @@ public final class ExtensionsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Extensions");
+        Label title = new Label(I18n.t("extensions.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Extensions are local folders with a manifest. Each one lists the permissions it asks for, "
-                + "and nothing runs until you switch it on.");
+        Label sub = new Label(I18n.t("extensions.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        Button rescan = new Button("Rescan folder");
+        Button rescan = new Button(I18n.t("extensions.rescan"));
         rescan.setOnAction(e -> {
             App.extensions.scan();
             refresh();
@@ -44,21 +44,21 @@ public final class ExtensionsPage {
         for (ExtensionManager.Info info : App.extensions.all()) {
             VBox box = new VBox(4);
             box.getStyleClass().add("card");
-            Label name = new Label(info.name + "  " + info.version + (info.enabled ? "  (running)" : ""));
+            Label name = new Label(info.name + "  " + info.version + (info.enabled ? "  " + I18n.t("extensions.running") : ""));
             name.getStyleClass().add("label");
-            Label perms = new Label("Permissions: " + (info.permissions.isEmpty() ? "none" : String.join(", ", info.permissions)));
+            Label perms = new Label(I18n.t("extensions.permissions", "list", info.permissions.isEmpty() ? I18n.t("extensions.none") : String.join(", ", info.permissions)));
             perms.getStyleClass().add("dim");
             perms.setWrapText(true);
             Label desc = new Label(info.description + (info.error.isEmpty() ? "" : "  -  " + info.error));
             desc.getStyleClass().add("dim");
             desc.setWrapText(true);
-            Button toggle = new Button(info.enabled ? "Disable" : "Enable");
+            Button toggle = new Button(I18n.t(info.enabled ? "extensions.disable" : "extensions.enable"));
             toggle.setOnAction(e -> {
                 if (info.enabled) App.extensions.disable(info.id);
                 else App.extensions.enable(info.id);
                 refresh();
             });
-            Button remove = new Button("Remove");
+            Button remove = new Button(I18n.t("extensions.remove"));
             remove.setOnAction(e -> {
                 App.extensions.remove(info.id);
                 refresh();
@@ -67,6 +67,7 @@ public final class ExtensionsPage {
             list.getChildren().add(box);
         }
         int n = App.extensions.all().size();
-        status.setText((n == 1 ? "1 extension found in " : n + " extensions found in ") + App.extensions.dir() + ".");
+        status.setText(I18n.t("extensions.status", "count", n == 1 ? I18n.t("extensions.one") : I18n.t("extensions.many", "count", n),
+                "dir", App.extensions.dir()));
     }
 }

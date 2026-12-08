@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.assistant.AuditLog;
 import com.ryxo.ai.assistant.PermissionStore;
 import com.ryxo.ai.tools.ToolRegistry;
@@ -34,10 +35,9 @@ public final class PermissionsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Permissions and activity");
+        Label title = new Label(I18n.t("permissions.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Every tool Lisa can use is listed with what it does. Ask means she has to get your "
-                + "agreement each time, Allow means she may use it without asking, Deny means she may not use it at all.");
+        Label sub = new Label(I18n.t("permissions.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub, status);
@@ -48,31 +48,32 @@ public final class PermissionsPage {
             box.getStyleClass().add("card");
             Label name = new Label(t.name + "  (" + t.id + ")");
             name.getStyleClass().add("label");
-            Label desc = new Label(t.description + (t.requiresModel ? "  Needs the engine." : ""));
+            Label desc = new Label(t.description + (t.requiresModel ? "  " + I18n.t("permissions.needsEngine") : ""));
             desc.getStyleClass().add("dim");
             desc.setWrapText(true);
             ChoiceBox<String> choice = new ChoiceBox<String>();
-            choice.getItems().addAll(PermissionStore.ASK, PermissionStore.ALLOWED, PermissionStore.DENIED);
-            choice.setValue(App.permissions.state(t.id));
+            for (String s : new String[]{PermissionStore.ASK, PermissionStore.ALLOWED, PermissionStore.DENIED}) choice.getItems().add(stateLabel(s));
+            choice.setValue(stateLabel(App.permissions.state(t.id)));
             choice.setPrefWidth(140);
             choice.setOnAction(e -> {
-                App.permissions.set(t.id, choice.getValue());
-                status.setText(t.id + " is now " + choice.getValue() + ".");
+                String stored = storedState(choice.getValue());
+                App.permissions.set(t.id, stored);
+                status.setText(I18n.t("permissions.now", "id", t.id, "state", stateLabel(stored)));
             });
-            HBox row = new HBox(8, new Label("Permission"), choice);
+            HBox row = new HBox(8, new Label(I18n.t("permissions.permission")), choice);
             row.setAlignment(Pos.CENTER_LEFT);
             box.getChildren().addAll(name, desc, row);
             list.getChildren().add(box);
         }
 
-        Label auditTitle = new Label("What she has done");
+        Label auditTitle = new Label(I18n.t("permissions.done"));
         auditTitle.getStyleClass().add("label");
-        Button refreshAudit = new Button("Refresh");
+        Button refreshAudit = new Button(I18n.t("permissions.refresh"));
         refreshAudit.setOnAction(e -> refresh());
         list.getChildren().addAll(auditTitle, refreshAudit);
         List<AuditLog.Entry> entries = App.audit.recent(25);
         if (entries.isEmpty()) {
-            list.getChildren().add(dim("Nothing recorded yet."));
+            list.getChildren().add(dim(I18n.t("permissions.empty")));
         }
         for (AuditLog.Entry e : entries) {
             Label l = new Label(e.line());
@@ -80,8 +81,24 @@ public final class PermissionsPage {
             l.setWrapText(true);
             list.getChildren().add(l);
         }
-        status.setText(tools.size() + (tools.size() == 1 ? " tool" : " tools") + " can act on this machine. "
-                + (entries.size() == 1 ? "1 recorded action." : entries.size() + " recorded actions."));
+        status.setText(I18n.t("permissions.status",
+                "tools", tools.size() == 1 ? I18n.t("permissions.toolOne") : I18n.t("permissions.tools", "count", tools.size()),
+                "actions", entries.size() == 1 ? I18n.t("permissions.actionOne")
+                        : I18n.t("permissions.actions", "count", entries.size())));
+    }
+
+    /** The stored value stays canonical; the screen shows it in the interface language. */
+    private static String stateLabel(String stored) {
+        if (PermissionStore.ASK.equals(stored)) return I18n.t("permissions.ask");
+        if (PermissionStore.ALLOWED.equals(stored)) return I18n.t("permissions.allow");
+        if (PermissionStore.DENIED.equals(stored)) return I18n.t("permissions.deny");
+        return stored;
+    }
+
+    private static String storedState(String shown) {
+        if (I18n.t("permissions.allow").equals(shown)) return PermissionStore.ALLOWED;
+        if (I18n.t("permissions.deny").equals(shown)) return PermissionStore.DENIED;
+        return PermissionStore.ASK;
     }
 
     private Label dim(String text) {

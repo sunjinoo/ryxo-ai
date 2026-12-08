@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.workflow.Workflow;
 import com.ryxo.ai.workflow.WorkflowEngine;
@@ -31,11 +32,11 @@ public final class WorkflowsPage {
         list.setPadding(new Insets(16));
         status.getStyleClass().add("dim");
         status.setWrapText(true);
-        name.setPromptText("Workflow name");
+        name.setPromptText(I18n.t("wf.namePrompt"));
         name.setPrefWidth(200);
-        steps.setPromptText("Tools, comma separated");
+        steps.setPromptText(I18n.t("wf.stepsPrompt"));
         steps.setPrefWidth(340);
-        input.setPromptText("Input text to run it on");
+        input.setPromptText(I18n.t("wf.inputPrompt"));
         input.setPrefWidth(340);
         ScrollPane scroll = new ScrollPane(list);
         scroll.setFitToWidth(true);
@@ -46,13 +47,12 @@ public final class WorkflowsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Workflows");
+        Label title = new Label(I18n.t("wf.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("A workflow is a named list of local tool steps. It runs on this machine, and each step's "
-                + "result is shown, so a failure is visible instead of hidden.");
+        Label sub = new Label(I18n.t("wf.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        Button create = new Button("Create");
+        Button create = new Button(I18n.t("wf.create"));
         create.setOnAction(e -> create());
         HBox maker = new HBox(8, name, steps, create);
         maker.setAlignment(Pos.CENTER_LEFT);
@@ -60,17 +60,17 @@ public final class WorkflowsPage {
 
         List<Workflow> all = App.workflows.all();
         if (all.isEmpty()) {
-            list.getChildren().add(dim("No workflows yet. " + toolCount()));
+            list.getChildren().add(dim(I18n.t("wf.none") + " " + toolCount()));
         }
         for (Workflow w : all) {
             VBox box = new VBox(4);
             box.getStyleClass().add("card");
-            Label title2 = new Label(w.name + "  (" + w.steps.size() + " step(s))");
+            Label title2 = new Label(w.name + "  " + (w.steps.size() == 1 ? I18n.t("wf.stepOne") : I18n.t("wf.steps", "count", w.steps.size())));
             title2.getStyleClass().add("label");
             Label stepList = dim(String.join(" -> ", w.steps));
-            Button run = new Button("Run");
+            Button run = new Button(I18n.t("wf.run"));
             run.setOnAction(e -> run(w));
-            Button delete = new Button("Delete");
+            Button delete = new Button(I18n.t("wf.delete"));
             delete.setOnAction(e -> {
                 App.workflows.delete(w.id);
                 refresh();
@@ -78,7 +78,7 @@ public final class WorkflowsPage {
             box.getChildren().addAll(title2, stepList, new HBox(8, run, delete));
             list.getChildren().add(box);
         }
-        status.setText(count(all.size(), "workflow") + ", " + toolCount());
+        status.setText((all.size() == 1 ? I18n.t("wf.workflowOne") : I18n.t("wf.workflows", "count", all.size())) + ", " + toolCount());
     }
 
     private void create() {
@@ -86,7 +86,7 @@ public final class WorkflowsPage {
         List<String> stepList = new ArrayList<String>();
         for (String s : steps.getText().split(",")) if (!s.trim().isEmpty()) stepList.add(s.trim());
         if (n.isEmpty() || stepList.isEmpty()) {
-            status.setText("A workflow needs a name and at least one tool.");
+            status.setText(I18n.t("wf.needName"));
             return;
         }
         App.workflows.create(n, stepList, true);
@@ -98,16 +98,16 @@ public final class WorkflowsPage {
     private void run(Workflow w) {
         String text = input.getText().trim();
         output.getChildren().clear();
-        status.setText("Running " + w.name + "...");
+        status.setText(I18n.t("wf.running", "name", w.name));
         Thread t = new Thread(() -> {
             WorkflowEngine.RunResult r = App.workflows.run(w, text, (tool, detail) -> true,
                     line -> Platform.runLater(() -> output.getChildren().add(dim(line))));
             Platform.runLater(() -> {
                 for (WorkflowEngine.StepResult s : r.steps) {
-                    output.getChildren().add(dim((s.ok ? "ok  " : "failed  ") + s.tool + ": "
+                    output.getChildren().add(dim((s.ok ? I18n.t("wf.ok") : I18n.t("wf.failed")) + "  " + s.tool + ": "
                             + Util.ellipsis(s.ok ? s.output.replace('\n', ' ') : s.error, 200)));
                 }
-                status.setText(r.ok ? "Finished " + w.name + "." : "Stopped: " + (r.error == null ? "a step failed" : r.error));
+                status.setText(r.ok ? I18n.t("wf.finished", "name", w.name) : I18n.t("wf.stopped", "error", r.error == null ? I18n.t("wf.stepFailed") : r.error));
             });
         }, "ryxo-workflow");
         t.setDaemon(true);
@@ -116,7 +116,7 @@ public final class WorkflowsPage {
 
     private String toolCount() {
         int n = App.tools.available(App.editions).size();
-        return n + (n == 1 ? " local tool is available." : " local tools are available.");
+        return n == 1 ? I18n.t("wf.toolOne") : I18n.t("wf.tools", "count", n);
     }
 
     private static String count(int n, String noun) {

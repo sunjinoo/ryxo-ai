@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.kb.KnowledgeBase;
 import javafx.geometry.Insets;
@@ -29,7 +30,7 @@ public final class KnowledgePage {
         list.setPadding(new Insets(16));
         status.getStyleClass().add("dim");
         status.setWrapText(true);
-        query.setPromptText("Ask the knowledge base");
+        query.setPromptText(I18n.t("kb.prompt"));
         query.setPrefWidth(320);
         query.setOnAction(e -> search());
         ScrollPane scroll = new ScrollPane(list);
@@ -41,20 +42,19 @@ public final class KnowledgePage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Knowledge base");
+        Label title = new Label(I18n.t("kb.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Folders you add are indexed on this machine. Answers quote the file and the passage they "
-                + "came from, so nothing is claimed without a source.");
+        Label sub = new Label(I18n.t("kb.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        Button add = new Button("Add a folder");
+        Button add = new Button(I18n.t("kb.add"));
         add.setOnAction(e -> chooseFolder());
-        Button reindex = new Button("Reindex");
+        Button reindex = new Button(I18n.t("kb.reindex"));
         reindex.setOnAction(e -> {
             App.knowledge.reindex();
             refresh();
         });
-        Button search = new Button("Search");
+        Button search = new Button(I18n.t("kb.search"));
         search.setOnAction(e -> search());
         HBox actions = new HBox(8, add, reindex, query, search);
         actions.setAlignment(Pos.CENTER_LEFT);
@@ -62,7 +62,7 @@ public final class KnowledgePage {
 
         List<KnowledgeBase.Source> sources = App.knowledge.sources();
         if (sources.isEmpty()) {
-            list.getChildren().add(dim("No sources yet."));
+            list.getChildren().add(dim(I18n.t("kb.none")));
         }
         for (KnowledgeBase.Source s : sources) {
             VBox box = new VBox(4);
@@ -70,11 +70,13 @@ public final class KnowledgePage {
             Label name = new Label(s.path);
             name.getStyleClass().add("label");
             name.setWrapText(true);
-            Label meta = new Label(s.files + " file(s), " + s.passages + " passage(s), added " + s.added
-                    + (s.error.isEmpty() ? "" : "  -  " + s.error));
+            Label meta = new Label(I18n.t("kb.meta",
+                    "files", s.files == 1 ? I18n.t("kb.filesOne") : I18n.t("kb.files", "count", s.files),
+                    "passages", s.passages == 1 ? I18n.t("kb.passagesOne") : I18n.t("kb.passages", "count", s.passages),
+                    "date", s.added) + (s.error.isEmpty() ? "" : "  -  " + s.error));
             meta.getStyleClass().add("dim");
             meta.setWrapText(true);
-            Button remove = new Button("Remove");
+            Button remove = new Button(I18n.t("kb.remove"));
             remove.setOnAction(e -> {
                 App.knowledge.removeSource(s.path);
                 refresh();
@@ -82,21 +84,23 @@ public final class KnowledgePage {
             box.getChildren().addAll(name, meta, remove);
             list.getChildren().add(box);
         }
-        status.setText(sources.size() == 1 ? "1 source indexed." : sources.size() + " sources indexed.");
+        status.setText(I18n.t(sources.size() == 1 ? "kb.indexedOne" : "kb.indexed", "count", sources.size()));
     }
 
     private void chooseFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
-        chooser.setTitle("Add a folder to the knowledge base");
+        chooser.setTitle(I18n.t("kb.chooseTitle"));
         File f = chooser.showDialog(null);
         if (f == null) return;
         try {
             KnowledgeBase.Source s = App.knowledge.addSource(f.toPath());
             refresh();
-            status.setText("Indexed " + s.path + ": " + s.files + " file(s), " + s.passages + " passage(s)."
+            status.setText(I18n.t("kb.added", "path", s.path,
+                    "files", s.files == 1 ? I18n.t("kb.filesOne") : I18n.t("kb.files", "count", s.files),
+                    "passages", s.passages == 1 ? I18n.t("kb.passagesOne") : I18n.t("kb.passages", "count", s.passages))
                     + (s.error.isEmpty() ? "" : "  " + s.error));
         } catch (Exception e) {
-            status.setText("Could not index that folder: " + e.getMessage());
+            status.setText(I18n.t("kb.cannotIndex", "error", e.getMessage()));
         }
     }
 
@@ -106,7 +110,7 @@ public final class KnowledgePage {
         if (q.isEmpty()) return;
         List<KnowledgeBase.Hit> hits = App.knowledge.search(q, 5);
         if (hits.isEmpty()) {
-            results.getChildren().add(dim("Nothing indexed matches \"" + q + "\"."));
+            results.getChildren().add(dim(I18n.t("kb.noMatch", "query", q)));
             return;
         }
         for (KnowledgeBase.Hit h : hits) {
@@ -115,7 +119,7 @@ public final class KnowledgePage {
             l.setWrapText(true);
             results.getChildren().add(l);
         }
-        status.setText(hits.size() == 1 ? "1 passage matched." : hits.size() + " passages matched.");
+        status.setText(I18n.t(hits.size() == 1 ? "kb.matchedOne" : "kb.matched", "count", hits.size()));
     }
 
     private Label dim(String text) {

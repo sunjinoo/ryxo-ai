@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.AppPaths;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.editions.EditionRegistry;
@@ -64,10 +65,10 @@ public final class SetupPage {
     private void buildFooter() {
         totalLabel.getStyleClass().add("label");
         totalLabel.setWrapText(true);
-        installButton = new Button("Install");
+        installButton = new Button(I18n.t("Install"));
         installButton.setId("install-button");
         installButton.setOnAction(e -> startInstall(plan()));
-        verifyButton = new Button("Verify installed components");
+        verifyButton = new Button(I18n.t("Verify installed components"));
         verifyButton.setId("verify-button");
         verifyButton.setOnAction(e -> startVerify(plan()));
         HBox actions = new HBox(8, installButton, verifyButton);
@@ -85,7 +86,7 @@ public final class SetupPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Set up RYXO AI");
+        Label title = new Label(I18n.t("Set up RYXO AI"));
         title.getStyleClass().add("brand");
         Label sub = new Label("Choose an edition, then look at what it installs. Every component shows its real size "
                 + "and its licence before anything is downloaded, and optional components can be left out.");
@@ -202,7 +203,7 @@ public final class SetupPage {
             box.getChildren().add(why);
         }
         if (optional) {
-            CheckBox include = new CheckBox("Include this component");
+            CheckBox include = new CheckBox(I18n.t("Include this component"));
             include.setSelected(!declined.contains(component));
             include.setOnAction(ev -> {
                 if (include.isSelected()) declined.remove(component);

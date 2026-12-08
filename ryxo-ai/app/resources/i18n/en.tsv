@@ -29,3 +29,105 @@ shell.prompt	Write to Lisa, or record a voice note
 status.ready	Lisa is ready: {engine}
 chat.hello	Lisa is here. Everything stays on this machine.
 chat.conversationTitle	Conversation {date}
+notifications.title	Notifications
+notifications.sub	A record of things that happened in this installation: components installed, installs that failed, the engine failing to start. Nothing is written here that did not take place.
+notifications.markAllRead	Mark all read
+notifications.clear	Clear
+notifications.empty	Nothing yet.
+notifications.one	1 entry
+notifications.many	{count} entries
+notifications.summary	{count}, {unread} unread.
+extensions.title	Extensions
+extensions.sub	Extensions are local folders with a manifest. Each one lists the permissions it asks for, and nothing runs until you switch it on.
+extensions.rescan	Rescan folder
+extensions.running	(running)
+extensions.permissions	Permissions: {list}
+extensions.none	none
+extensions.enable	Enable
+extensions.disable	Disable
+extensions.remove	Remove
+extensions.one	1 extension
+extensions.many	{count} extensions
+extensions.status	{count} found in {dir}.
+permissions.title	Permissions and activity
+permissions.sub	Every tool Lisa can use is listed with what it does. Ask means she has to get your agreement each time, Allow means she may use it without asking, Deny means she may not use it at all.
+permissions.needsEngine	Needs the engine.
+permissions.permission	Permission
+permissions.done	What she has done
+permissions.refresh	Refresh
+permissions.empty	Nothing recorded yet.
+permissions.ask	Ask
+permissions.allow	Allow
+permissions.deny	Deny
+permissions.now	{id} is now {state}.
+permissions.toolOne	1 tool
+permissions.tools	{count} tools
+permissions.actionOne	1 recorded action
+permissions.actions	{count} recorded actions
+permissions.status	{tools} can act on this machine. {actions}
+docs.title	Documents
+docs.sub	Files you add are read on this machine and kept in the application data folder. Nothing is uploaded anywhere.
+docs.add	Add a file
+docs.removeSelected	Remove selected
+docs.search	Search
+docs.searchPrompt	Search inside the selected document
+docs.none	No documents yet.
+docs.passagesOne	1 passage
+docs.passages	{count} passages
+docs.sizeLine	{size}  {chars} characters
+docs.meta	{date}  sha256 {hash}  {passages}
+docs.select	Select
+docs.selected	Selected
+docs.statusOne	1 document, {size} on disk. Readable types: {types}.
+docs.status	{count} documents, {size} on disk. Readable types: {types}.
+docs.chooseTitle	Add a document
+docs.added	Added {name}: {chars} characters in {passages}.
+docs.cannotRead	Could not read that file: {error}
+docs.needSelect	Select a document first.
+docs.noMatch	Nothing in that document matches "{query}".
+docs.matchedOne	1 passage matched.
+docs.matched	{count} passages matched.
+kb.title	Knowledge base
+kb.sub	Folders you add are indexed on this machine. Answers quote the file and the passage they came from, so nothing is claimed without a source.
+kb.add	Add a folder
+kb.reindex	Reindex
+kb.search	Search
+kb.prompt	Ask the knowledge base
+kb.none	No sources yet.
+kb.filesOne	1 file
+kb.files	{count} files
+kb.passagesOne	1 passage
+kb.passages	{count} passages
+kb.meta	{files}, {passages}, added {date}
+kb.remove	Remove
+kb.indexedOne	1 source indexed.
+kb.indexed	{count} sources indexed.
+kb.chooseTitle	Add a folder to the knowledge base
+kb.added	Indexed {path}: {files}, {passages}.
+kb.cannotIndex	Could not index that folder: {error}
+kb.noMatch	Nothing indexed matches "{query}".
+kb.matchedOne	1 passage matched.
+kb.matched	{count} passages matched.
+wf.title	Workflows
+wf.sub	A workflow is a named list of local tool steps. It runs on this machine, and each step's result is shown, so a failure is visible instead of hidden.
+wf.create	Create
+wf.namePrompt	Workflow name
+wf.stepsPrompt	Tools, comma separated
+wf.inputPrompt	Input text to run it on
+wf.none	No workflows yet.
+wf.stepOne	(1 step)
+wf.steps	({count} steps)
+wf.run	Run
+wf.delete	Delete
+wf.workflowOne	1 workflow
+wf.workflows	{count} workflows
+wf.needName	A workflow needs a name and at least one tool.
+wf.running	Running {name}...
+wf.finished	Finished {name}.
+wf.stopped	Stopped: {error}
+wf.stepFailed	a step failed
+wf.ok	ok
+wf.failed	failed
+wf.toolOne	1 local tool is available.
+wf.tools	{count} local tools are available.
+settings.restartNeeded	Close RYXO AI and open it again to see the new language.

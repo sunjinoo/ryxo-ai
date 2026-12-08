@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.image.ImageService;
 import javafx.application.Platform;
@@ -33,7 +34,7 @@ public final class ImagesPage {
         list.setPadding(new Insets(16));
         status.getStyleClass().add("dim");
         status.setWrapText(true);
-        prompt.setPromptText("Describe the image");
+        prompt.setPromptText(I18n.t("img.prompt"));
         prompt.setPrefWidth(420);
         size.setPrefWidth(90);
         steps.setPrefWidth(60);
@@ -48,7 +49,7 @@ public final class ImagesPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Images");
+        Label title = new Label(I18n.t("img.title"));
         title.getStyleClass().add("brand");
         Label sub = new Label("Images are made on this machine by a separate local model. It is not part of any edition "
                 + "by default: it is 1.76 GB and carries the CreativeML Open RAIL-M licence, so it downloads only when "
@@ -69,16 +70,16 @@ public final class ImagesPage {
         list.getChildren().add(stateLabel);
 
         if (!installed) {
-            Button install = new Button("Install the image component (1.76 GB)");
+            Button install = new Button(I18n.t("img.install"));
             install.setDisable(busy);
             install.setOnAction(e -> installNow());
             list.getChildren().addAll(install, bar);
             return;
         }
-        Button make = new Button("Make the image");
+        Button make = new Button(I18n.t("img.make"));
         make.setDisable(busy);
         make.setOnAction(e -> generate());
-        HBox row = new HBox(8, prompt, new Label("size"), size, new Label("steps"), steps, make);
+        HBox row = new HBox(8, prompt, new Label(I18n.t("img.size")), size, new Label(I18n.t("img.steps")), steps, make);
         row.setAlignment(Pos.CENTER_LEFT);
         list.getChildren().addAll(row, bar, output);
     }

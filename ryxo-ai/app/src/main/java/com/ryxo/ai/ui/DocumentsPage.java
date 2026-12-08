@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.docs.DocumentService;
 import javafx.application.Platform;
@@ -30,7 +31,7 @@ public final class DocumentsPage {
         list.setPadding(new Insets(16));
         status.getStyleClass().add("dim");
         status.setWrapText(true);
-        query.setPromptText("Search inside the selected document");
+        query.setPromptText(I18n.t("docs.searchPrompt"));
         query.setPrefWidth(320);
         query.setOnAction(e -> search());
         ScrollPane scroll = new ScrollPane(list);
@@ -42,15 +43,14 @@ public final class DocumentsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Documents");
+        Label title = new Label(I18n.t("docs.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Files you add are read on this machine and kept in the application data folder. Nothing "
-                + "is uploaded anywhere.");
+        Label sub = new Label(I18n.t("docs.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        Button add = new Button("Add a file");
+        Button add = new Button(I18n.t("docs.add"));
         add.setOnAction(e -> choose());
-        Button remove = new Button("Remove selected");
+        Button remove = new Button(I18n.t("docs.removeSelected"));
         remove.setOnAction(e -> {
             if (selected != null) {
                 App.documents.remove(selected);
@@ -58,25 +58,25 @@ public final class DocumentsPage {
                 refresh();
             }
         });
-        HBox tools = new HBox(8, add, remove, query, new Button("Search") {{ setOnAction(e -> search()); }});
+        HBox tools = new HBox(8, add, remove, query, new Button(I18n.t("docs.search")) {{ setOnAction(e -> search()); }});
         tools.setAlignment(Pos.CENTER_LEFT);
         list.getChildren().addAll(title, sub, tools, status, results);
 
         List<DocumentService.Document> docs = App.documents.all();
         if (docs.isEmpty()) {
-            Label none = new Label("No documents yet.");
+            Label none = new Label(I18n.t("docs.none"));
             none.getStyleClass().add("dim");
             list.getChildren().add(none);
         }
         for (DocumentService.Document d : docs) {
             VBox box = new VBox(4);
             box.getStyleClass().add("card");
-            Label name = new Label(d.name + "  " + Util.humanBytes(d.bytes) + "  " + d.chars + " characters");
+            Label name = new Label(d.name + "  " + I18n.t("docs.sizeLine", "size", Util.humanBytes(d.bytes), "chars", d.chars));
             name.getStyleClass().add("label");
-            Label meta = new Label(d.added + "  sha256 " + Util.ellipsis(d.sha256, 16)
-                    + "  " + d.chunks.size() + " passages");
+            Label meta = new Label(I18n.t("docs.meta", "date", d.added, "hash", Util.ellipsis(d.sha256, 16),
+                    "passages", d.chunks.size() == 1 ? I18n.t("docs.passagesOne") : I18n.t("docs.passages", "count", d.chunks.size())));
             meta.getStyleClass().add("dim");
-            Button select = new Button(d.id.equals(selected) ? "Selected" : "Select");
+            Button select = new Button(I18n.t(d.id.equals(selected) ? "docs.selected" : "docs.select"));
             select.setDisable(d.id.equals(selected));
             select.setOnAction(e -> {
                 selected = d.id;
@@ -85,36 +85,38 @@ public final class DocumentsPage {
             box.getChildren().addAll(name, meta, select);
             list.getChildren().add(box);
         }
-        status.setText((docs.size() == 1 ? "1 document, " : docs.size() + " documents, ") + Util.humanBytes(App.documents.storageBytes())
-                + " on disk. Readable types: " + String.join(", ", App.documents.supportedExtensions()) + ".");
+        status.setText(I18n.t(docs.size() == 1 ? "docs.statusOne" : "docs.status",
+                "count", docs.size(), "size", Util.humanBytes(App.documents.storageBytes()),
+                "types", String.join(", ", App.documents.supportedExtensions())));
     }
 
     private void choose() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Add a document");
+        chooser.setTitle(I18n.t("docs.chooseTitle"));
         File f = chooser.showOpenDialog(null);
         if (f == null) return;
         try {
             DocumentService.Document d = App.documents.importFile(f.toPath());
             selected = d.id;
             refresh();
-            status.setText("Added " + d.name + ": " + d.chars + " characters in " + d.chunks.size() + " passages.");
+            status.setText(I18n.t("docs.added", "name", d.name, "chars", d.chars, "passages",
+                    d.chunks.size() == 1 ? I18n.t("docs.passagesOne") : I18n.t("docs.passages", "count", d.chunks.size())));
         } catch (Exception e) {
-            status.setText("Could not read that file: " + e.getMessage());
+            status.setText(I18n.t("docs.cannotRead", "error", e.getMessage()));
         }
     }
 
     private void search() {
         results.getChildren().clear();
         if (selected == null) {
-            results.getChildren().add(dim("Select a document first."));
+            results.getChildren().add(dim(I18n.t("docs.needSelect")));
             return;
         }
         String q = query.getText().trim();
         if (q.isEmpty()) return;
         List<String> hits = App.documents.search(selected, q, 5);
         if (hits.isEmpty()) {
-            results.getChildren().add(dim("Nothing in that document matches \"" + q + "\"."));
+            results.getChildren().add(dim(I18n.t("docs.noMatch", "query", q)));
             return;
         }
         for (String h : hits) {
@@ -123,7 +125,7 @@ public final class DocumentsPage {
             l.setWrapText(true);
             results.getChildren().add(l);
         }
-        Platform.runLater(() -> status.setText((hits.size() == 1 ? "1 passage matched." : hits.size() + " passages matched.")));
+        Platform.runLater(() -> status.setText(I18n.t(hits.size() == 1 ? "docs.matchedOne" : "docs.matched", "count", hits.size())));
     }
 
     private Label dim(String text) {

@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.memory.MemoryStore;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,7 +33,7 @@ public final class MemoryPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Memory");
+        Label title = new Label(I18n.t("Memory"));
         title.getStyleClass().add("brand");
         Label sub = new Label("Shared across every conversation. Each conversation's own messages stay in that "
                 + "conversation; this is what Lisa carries from one to the next.");
@@ -42,13 +43,13 @@ public final class MemoryPage {
 
         java.util.List<MemoryStore.Item> items = App.memory.all();
         if (items.isEmpty()) {
-            Label none = new Label("Nothing remembered yet.");
+            Label none = new Label(I18n.t("Nothing remembered yet."));
             none.getStyleClass().add("dim");
             list.getChildren().add(none);
         }
         for (MemoryStore.Item item : items) list.getChildren().add(row(item));
 
-        Button clear = new Button("Delete everything");
+        Button clear = new Button(I18n.t("Delete everything"));
         clear.getStyleClass().add("button");
         clear.setDisable(items.isEmpty());
         clear.setOnAction(e -> {
@@ -56,7 +57,7 @@ public final class MemoryPage {
                     javafx.scene.control.Alert.AlertType.CONFIRMATION,
                     "Delete all " + App.memory.all().size() + " remembered entries? This cannot be undone.",
                     javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
-            ask.setHeaderText("Delete all memory");
+            ask.setHeaderText(I18n.t("Delete all memory"));
             ask.showAndWait().ifPresent(b -> {
                 if (b == javafx.scene.control.ButtonType.OK) {
                     App.memory.clear();
@@ -69,11 +70,11 @@ public final class MemoryPage {
 
     private Region addRow() {
         TextField text = Bidi.apply(new TextField(), "Something Lisa should remember");
-        text.setPromptText("Something Lisa should remember");
+        text.setPromptText(I18n.t("Something Lisa should remember"));
         ComboBox<String> category = new ComboBox<String>();
         category.getItems().addAll(MemoryStore.CATEGORIES);
         category.setValue(MemoryStore.FACT);
-        Button add = new Button("Remember");
+        Button add = new Button(I18n.t("Remember"));
         add.getStyleClass().add("primary");
         add.setOnAction(e -> {
             String value = text.getText();
@@ -108,13 +109,13 @@ public final class MemoryPage {
         ComboBox<String> category = new ComboBox<String>();
         category.getItems().addAll(MemoryStore.CATEGORIES);
         category.setValue(item.category);
-        Button save = new Button("Save");
+        Button save = new Button(I18n.t("Save"));
         save.getStyleClass().add("button");
         save.setOnAction(e -> {
             App.memory.update(item.id, text.getText().trim(), category.getValue());
             refresh();
         });
-        Button delete = new Button("Delete");
+        Button delete = new Button(I18n.t("Delete"));
         delete.getStyleClass().add("button");
         delete.setOnAction(e -> {
             App.memory.delete(item.id);

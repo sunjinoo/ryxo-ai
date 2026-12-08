@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Notifications;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -30,18 +31,17 @@ public final class NotificationsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Notifications");
+        Label title = new Label(I18n.t("notifications.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("A record of things that happened in this installation: components installed, installs "
-                + "that failed, the engine failing to start. Nothing is written here that did not take place.");
+        Label sub = new Label(I18n.t("notifications.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        Button read = new Button("Mark all read");
+        Button read = new Button(I18n.t("notifications.markAllRead"));
         read.setOnAction(e -> {
             Notifications.markAllRead();
             refresh();
         });
-        Button clear = new Button("Clear");
+        Button clear = new Button(I18n.t("notifications.clear"));
         clear.setOnAction(e -> {
             Notifications.clear();
             refresh();
@@ -50,7 +50,7 @@ public final class NotificationsPage {
 
         List<Notifications.Entry> entries = Notifications.recent(50);
         if (entries.isEmpty()) {
-            list.getChildren().add(dim("Nothing yet."));
+            list.getChildren().add(dim(I18n.t("notifications.empty")));
         }
         for (Notifications.Entry e : entries) {
             VBox box = new VBox(3);
@@ -64,8 +64,9 @@ public final class NotificationsPage {
             box.getChildren().addAll(head, when);
             list.getChildren().add(box);
         }
-        status.setText(entries.size() + (entries.size() == 1 ? " entry, " : " entries, ") + Notifications.unread()
-                + " unread.");
+        status.setText(I18n.t("notifications.summary",
+                "count", entries.size() == 1 ? I18n.t("notifications.one") : I18n.t("notifications.many", "count", entries.size()),
+                "unread", Notifications.unread()));
     }
 
     /** Stored as UTC ISO; shown in the user's own time, to the second. */

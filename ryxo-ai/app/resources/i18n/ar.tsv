@@ -29,3 +29,105 @@ shell.prompt	اكتب لليزا، أو سجّل ملاحظة صوتية
 status.ready	ليزا جاهزة: {engine}
 chat.hello	ليزا موجودة. كل شيء يبقى على هذا الجهاز.
 chat.conversationTitle	محادثة {date}
+notifications.title	الإشعارات
+notifications.sub	سجل لما حدث فعلاً في هذا التنصيب: مكوّنات نُصّبت، تنصيبات فشلت، ومحرّك تعذّر تشغيله. لا يُكتب هنا شيء لم يحدث.
+notifications.markAllRead	تعليم الكل كمقروء
+notifications.clear	مسح
+notifications.empty	لا شيء بعد.
+notifications.one	سجل واحد
+notifications.many	{count} سجل
+notifications.summary	{count}، {unread} غير مقروء.
+extensions.title	الإضافات
+extensions.sub	الإضافات مجلدات محلية فيها ملف بيان. كل إضافة تذكر الأذونات التي تطلبها، ولا يعمل أي شيء قبل أن تشغّله.
+extensions.rescan	إعادة فحص المجلد
+extensions.running	(يعمل)
+extensions.permissions	الأذونات: {list}
+extensions.none	لا شيء
+extensions.enable	تشغيل
+extensions.disable	إيقاف
+extensions.remove	إزالة
+extensions.one	إضافة واحدة
+extensions.many	{count} إضافات
+extensions.status	{count} في {dir}.
+permissions.title	الأذونات والنشاط
+permissions.sub	كل أداة تستطيع ليزا استخدامها مذكورة مع ما تفعله. «اسأل» تعني أنها تحتاج موافقتك في كل مرة، و«اسمح» تعني أنها تستخدمها دون سؤال، و«امنع» تعني أنها لا تستخدمها أبداً.
+permissions.needsEngine	تحتاج المحرّك.
+permissions.permission	الإذن
+permissions.done	ما فعلته
+permissions.refresh	تحديث
+permissions.empty	لم يُسجَّل شيء بعد.
+permissions.ask	اسأل
+permissions.allow	اسمح
+permissions.deny	امنع
+permissions.now	{id} الآن {state}.
+permissions.toolOne	أداة واحدة
+permissions.tools	{count} أدوات
+permissions.actionOne	إجراء واحد مسجّل
+permissions.actions	{count} إجراء مسجّل
+permissions.status	{tools} يمكنها العمل على هذا الجهاز. {actions}.
+docs.title	المستندات
+docs.sub	الملفات التي تضيفها تُقرأ على هذا الجهاز وتُحفظ في مجلد بيانات التطبيق. لا يُرفع أي شيء إلى أي مكان.
+docs.add	إضافة ملف
+docs.removeSelected	إزالة المحدد
+docs.search	بحث
+docs.searchPrompt	ابحث داخل المستند المحدد
+docs.none	لا مستندات بعد.
+docs.passagesOne	مقطع واحد
+docs.passages	{count} مقطع
+docs.sizeLine	{size}  {chars} حرفاً
+docs.meta	{date}  sha256 {hash}  {passages}
+docs.select	تحديد
+docs.selected	محدد
+docs.statusOne	مستند واحد، {size} على القرص. الأنواع المقروءة: {types}.
+docs.status	{count} مستند، {size} على القرص. الأنواع المقروءة: {types}.
+docs.chooseTitle	إضافة مستند
+docs.added	أُضيف {name}: {chars} حرفاً في {passages}.
+docs.cannotRead	تعذّرت قراءة هذا الملف: {error}
+docs.needSelect	حدّد مستنداً أولاً.
+docs.noMatch	لا شيء في هذا المستند يطابق «{query}».
+docs.matchedOne	مقطع واحد مطابق.
+docs.matched	{count} مقطع مطابق.
+kb.title	قاعدة المعرفة
+kb.sub	المجلدات التي تضيفها تُفهرَس على هذا الجهاز. الإجابات تذكر الملف والمقطع الذي جاءت منه، فلا يُقال شيء بلا مصدر.
+kb.add	إضافة مجلد
+kb.reindex	إعادة الفهرسة
+kb.search	بحث
+kb.prompt	اسأل قاعدة المعرفة
+kb.none	لا مصادر بعد.
+kb.filesOne	ملف واحد
+kb.files	{count} ملفات
+kb.passagesOne	مقطع واحد
+kb.passages	{count} مقطع
+kb.meta	{files}، {passages}، أُضيف {date}
+kb.remove	إزالة
+kb.indexedOne	مصدر واحد مفهرس.
+kb.indexed	{count} مصادر مفهرسة.
+kb.chooseTitle	إضافة مجلد إلى قاعدة المعرفة
+kb.added	فُهرس {path}: {files}، {passages}.
+kb.cannotIndex	تعذّرت فهرسة هذا المجلد: {error}
+kb.noMatch	لا شيء مفهرس يطابق «{query}».
+kb.matchedOne	مقطع واحد مطابق.
+kb.matched	{count} مقطع مطابق.
+wf.title	سير العمل
+wf.sub	سير العمل قائمة مسماة من خطوات أدوات محلية. يعمل على هذا الجهاز، وتظهر نتيجة كل خطوة، فيكون الفشل مرئياً لا مخفياً.
+wf.create	إنشاء
+wf.namePrompt	اسم سير العمل
+wf.stepsPrompt	الأدوات، مفصولة بفواصل
+wf.inputPrompt	النص الذي يعمل عليه
+wf.none	لا يوجد سير عمل بعد.
+wf.stepOne	(خطوة واحدة)
+wf.steps	({count} خطوات)
+wf.run	تشغيل
+wf.delete	حذف
+wf.workflowOne	سير عمل واحد
+wf.workflows	{count} سير عمل
+wf.needName	سير العمل يحتاج اسماً وأداة واحدة على الأقل.
+wf.running	جارٍ تشغيل {name}...
+wf.finished	انتهى {name}.
+wf.stopped	توقف: {error}
+wf.stepFailed	فشلت إحدى الخطوات
+wf.ok	تم
+wf.failed	فشل
+wf.toolOne	أداة محلية واحدة متاحة.
+wf.tools	{count} أدوات محلية متاحة.
+settings.restartNeeded	أغلق RYXO AI وافتحه مرة أخرى لترى اللغة الجديدة.

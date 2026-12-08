@@ -1,5 +1,6 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.models.ModelManager;
 import com.ryxo.ai.models.ModelSpec;
@@ -37,9 +38,9 @@ public final class ModelsPage {
 
     public void refresh() {
         list.getChildren().clear();
-        Label title = new Label("Models");
+        Label title = new Label(I18n.t("Models"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Each engine is downloaded and verified separately. Sizes and hashes come from the publisher.");
+        Label sub = new Label(I18n.t("Each engine is downloaded and verified separately. Sizes and hashes come from the publisher."));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub);
@@ -99,7 +100,7 @@ public final class ModelsPage {
             t.start();
         });
 
-        Button activate = new Button("Use this engine");
+        Button activate = new Button(I18n.t("Use this engine"));
         activate.setDisable(st.state != ModelManager.State.INSTALLED || st.active);
         activate.setOnAction(e -> {
             App.modelManager.activate(spec);
@@ -107,7 +108,7 @@ public final class ModelsPage {
             refresh();
         });
 
-        Button remove = new Button("Delete");
+        Button remove = new Button(I18n.t("Delete"));
         remove.setDisable(st.state != ModelManager.State.INSTALLED);
         remove.setOnAction(e -> {
             App.modelManager.delete(spec);
@@ -127,7 +128,7 @@ public final class ModelsPage {
     private Region imageCard() {
         VBox box = new VBox(6);
         box.getStyleClass().add("card");
-        Label name = new Label("Image generation  (optional)");
+        Label name = new Label(I18n.t("Image generation  (optional)"));
         name.getStyleClass().add("label");
         Label what = new Label("A text engine cannot make pictures. This is a separate runtime and a licensed image "
                 + "model, downloaded only if you ask for it.");
@@ -137,13 +138,13 @@ public final class ModelsPage {
                 + "allowed under its use restrictions, and the terms are shown before download.");
         licence.getStyleClass().add("dim");
         licence.setWrapText(true);
-        Label size = new Label("This component is 1.76 GB. It is not part of the 6.1 GB core install.");
+        Label size = new Label(I18n.t("This component is 1.76 GB. It is not part of the 6.1 GB core install."));
         size.getStyleClass().add("dim");
         size.setWrapText(true);
         Label state = new Label(App.images.message());
         state.getStyleClass().add("label");
         state.setWrapText(true);
-        Button install = new Button("Install image generation");
+        Button install = new Button(I18n.t("Install image generation"));
         install.setDisable(App.images.state() == com.ryxo.ai.image.ImageService.State.READY);
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
