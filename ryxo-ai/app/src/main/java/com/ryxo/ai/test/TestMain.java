@@ -63,6 +63,7 @@ public final class TestMain {
         testPersonas();
         testCommands();
         testProductIdentity();
+        testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -668,6 +669,37 @@ public final class TestMain {
                 odd.source == com.ryxo.ai.core.ProductIdentity.Source.FALLBACK && "lite".equals(odd.editionId),
                 odd.source + " " + odd.editionId);
         check("the build knows which editions it carries", reg.known("lite") && !reg.known("diamond"), "lite only");
+    }
+
+    /** Every engine state has a sentence, and the sentence says what to do next. */
+    private static void testAiStatus() {
+        String before = com.ryxo.ai.core.I18n.lang();
+        com.ryxo.ai.core.I18n.load("en");
+        com.ryxo.ai.engine.EngineManager.State[] states = com.ryxo.ai.engine.EngineManager.State.values();
+        boolean everyStateHasWords = true;
+        for (com.ryxo.ai.engine.EngineManager.State st : states) {
+            String words = com.ryxo.ai.core.AiStatus.map(st, true, "Qwen test", "boom").sentence();
+            if (words == null || words.isEmpty() || words.startsWith("ai.")) everyStateHasWords = false;
+        }
+        check("every engine state has a sentence", everyStateHasWords, states.length + " states");
+        check("no model means install one",
+                com.ryxo.ai.core.AiStatus.map(com.ryxo.ai.engine.EngineManager.State.NO_MODEL, false, "", "")
+                        .state == com.ryxo.ai.core.AiStatus.State.NEEDS_MODEL, "needs model");
+        check("missing files name the model",
+                com.ryxo.ai.core.AiStatus.map(com.ryxo.ai.engine.EngineManager.State.MODEL_NOT_INSTALLED, false,
+                        "Qwen test", "").sentence().contains("Qwen test"), "named");
+        check("a missing runtime is its own state",
+                com.ryxo.ai.core.AiStatus.map(com.ryxo.ai.engine.EngineManager.State.NO_RUNTIME, true,
+                        "Qwen test", "").state == com.ryxo.ai.core.AiStatus.State.NEEDS_RUNTIME, "needs runtime");
+        check("ready is ready",
+                com.ryxo.ai.core.AiStatus.map(com.ryxo.ai.engine.EngineManager.State.READY, true, "Qwen test", "")
+                        .ready(), "ready");
+        check("a failure carries its reason",
+                com.ryxo.ai.core.AiStatus.map(com.ryxo.ai.engine.EngineManager.State.ERROR, true, "Qwen test",
+                        "out of memory").sentence().contains("out of memory"), "reason kept");
+        check("an engine that has not looked yet is not ready",
+                !com.ryxo.ai.core.AiStatus.map(null, true, "Qwen test", "").ready(), "not ready");
+        com.ryxo.ai.core.I18n.load(before);
     }
 
     private static void check(String name, boolean ok, String detail) {

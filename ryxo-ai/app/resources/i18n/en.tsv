@@ -384,7 +384,6 @@ command.forgotten	Forgotten: {text}
 command.spoken	Said it out loud: {text}
 command.noVoice	The voice is not installed yet, so nothing was spoken. Setup shows what it needs.
 command.speechStopped	Stopped speaking.
-command.state	Edition {edition}. Model {model}. Language {language}. Page {page}.
 command.noModel	no model loaded
 command.nothing	There is nothing in that sentence the application can do by itself.
 identity.fromRecord	The edition comes from the build record at {path}.
@@ -392,3 +391,12 @@ identity.unsignedRecord	The build record at {path} carries no signature yet, so 
 identity.noRecord	This install has no build record yet, so the edition comes from the app's own settings. A signed build will say what it is.
 identity.unknownRecord	The build record at {path} names an edition this build does not carry, so it was not used.
 identity.unreadableRecord	The build record at {path} could not be read, so the edition comes from the app's own settings.
+ai.noModel	No model is loaded, so the assistant cannot answer yet. Models shows what can be installed.
+ai.filesMissing	The model {name} is chosen, but its files are not all here. Models can download it.
+ai.noRuntime	The model {name} is here, but the program that runs it is missing. Setup installs it.
+ai.ready	{name} is loaded and answering.
+ai.loading	{name} is starting.
+ai.failed	The model could not start: {message}
+ai.noReason	no reason was given
+ai.notChecked	The assistant has not been started yet in this window.
+command.state	Edition {edition}. {ai} Language {language}. Page {page}.

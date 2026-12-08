@@ -92,7 +92,7 @@ public final class Main extends Application {
         Theme.apply(scene, isDark(), accent());
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
         commands = new com.ryxo.ai.tools.CommandRunner(App.settings, App.memory, App.voice,
-                App.editions, App.modelManager, App.engines);
+                App.editions, () -> com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager));
         settingsNode = settingsPanel.build();
         stage.setTitle(installMode ? I18n.t("shell.installerTitle") : "RYXO AI - " + editionLabel());
         stage.setScene(scene);

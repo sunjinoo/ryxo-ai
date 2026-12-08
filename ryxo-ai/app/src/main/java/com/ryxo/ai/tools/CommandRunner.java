@@ -3,14 +3,13 @@ package com.ryxo.ai.tools;
 import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Settings;
 import com.ryxo.ai.editions.EditionRegistry;
-import com.ryxo.ai.engine.EngineManager;
 import com.ryxo.ai.memory.MemoryStore;
 import com.ryxo.ai.models.ModelManager;
-import com.ryxo.ai.models.ModelSpec;
 import com.ryxo.ai.voice.VoiceService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Carries out what {@link Commands} recognised, against the application that is running.
@@ -47,17 +46,16 @@ public final class CommandRunner {
     private final MemoryStore memory;
     private final VoiceService voice;
     private final EditionRegistry editions;
-    private final ModelManager models;
-    private final EngineManager engines;
+    /** What the assistant can do right now, as the window computes it: one answer, asked in one place. */
+    private final Supplier<com.ryxo.ai.core.AiStatus.Status> aiStatus;
 
     public CommandRunner(Settings settings, MemoryStore memory, VoiceService voice, EditionRegistry editions,
-                         ModelManager models, EngineManager engines) {
+                         Supplier<com.ryxo.ai.core.AiStatus.Status> aiStatus) {
         this.settings = settings;
         this.memory = memory;
         this.voice = voice;
         this.editions = editions;
-        this.models = models;
-        this.engines = engines;
+        this.aiStatus = aiStatus;
     }
 
     public Outcome run(Commands.Match match, Ui ui) {
@@ -127,15 +125,13 @@ public final class CommandRunner {
         return new Outcome("command.forgotten", "text", item.text);
     }
 
-    /** Only what the application can actually report: the edition, the loaded model, the language, the page. */
+    /** Only what the application can actually report: the edition, the assistant's own state, the language, the page. */
     private Outcome state(Ui ui) {
         String edition = editions == null ? "" : editions.active().name;
-        ModelSpec spec = models == null ? null : models.activeSpec();
-        String model = spec == null || spec.name.isEmpty()
-                ? I18n.t("command.noModel") : spec.name;
+        String ai = aiStatus == null ? I18n.t("ai.notChecked") : aiStatus.get().sentence();
         String language = I18n.t("en".equals(I18n.lang()) ? "command.langEn" : "command.langAr");
         String page = ui == null ? "" : ui.pageLabel(ui.currentPage());
-        return new Outcome("command.state", "edition", edition, "model", model,
+        return new Outcome("command.state", "edition", edition, "ai", ai,
                 "language", language, "page", page);
     }
 }

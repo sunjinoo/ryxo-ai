@@ -384,7 +384,6 @@ command.forgotten	نسيت: {text}
 command.spoken	قلتها بصوت عالي: {text}
 command.noVoice	الصوت مش متثبت لسه، فمفيش حاجة اتقالت بصوت. صفحة التهيئة بتقول ناقص إيه.
 command.speechStopped	وقفت الكلام.
-command.state	النسخة {edition}. الموديل {model}. اللغة {language}. الصفحة {page}.
 command.noModel	مفيش موديل شغال
 command.nothing	مفيش في الجملة دي حاجة التطبيق يعملها لوحده.
 identity.fromRecord	النسخة جاية من ملف البناء عند {path}.
@@ -392,3 +391,12 @@ identity.unsignedRecord	ملف البناء عند {path} مفيهوش توقي�
 identity.noRecord	التسطيبة دي مفيهاش ملف بناء لسه، فالنسخة جاية من إعدادات التطبيق. البناء الموقّع هو اللي هيقول هو إيه.
 identity.unknownRecord	ملف البناء عند {path} بيقول نسخة مش موجودة في البناء ده، فمستخدمتوش.
 identity.unreadableRecord	ملف البناء عند {path} مقدرناش نقراه، فالنسخة جاية من إعدادات التطبيق.
+ai.noModel	مفيش موديل محمّل، فالمساعد مش هيقدر يرد لسه. صفحة النماذج بتقول إيه المتاح.
+ai.filesMissing	الموديل {name} متختار، بس ملفاته مش كلها موجودة. صفحة النماذج بتنزّله.
+ai.noRuntime	الموديل {name} موجود، بس البرنامج اللي بيشغّله ناقص. صفحة التهيئة بتنزّله.
+ai.ready	{name} محمّل وبيرد.
+ai.loading	{name} بيبدأ.
+ai.failed	الموديل مقدرش يبدأ: {message}
+ai.noReason	مفيش سبب مكتوب
+ai.notChecked	المساعد لسه ما اشتغلش في النافذة دي.
+command.state	النسخة {edition}. {ai} اللغة {language}. الصفحة {page}.
