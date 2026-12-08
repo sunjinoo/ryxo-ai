@@ -48,9 +48,8 @@ public final class ModelsPage {
         list.getChildren().add(imageCard());
         com.ryxo.ai.install.InstallPlan active = com.ryxo.ai.install.InstallPlan.forEdition(
                 App.editions.activeId(), com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
-        footnote.setText("The chosen edition, " + active.edition() + ", installs " + active.summary()
-                + " in total, and the Setup page lists every component with its own size and licence. "
-                + "Installed so far: " + Util.humanBytes(App.modelManager.installedBytes()) + ".");
+        footnote.setText(I18n.t("models.footnote", "edition", active.edition(), "summary", active.summary(),
+                "installed", Util.humanBytes(App.modelManager.installedBytes())));
         list.getChildren().add(footnote);
     }
 
@@ -62,15 +61,15 @@ public final class ModelsPage {
         Label name = new Label(spec.name + "  " + spec.quantization);
         name.getStyleClass().add("label");
         Label meta = new Label(spec.levelLabel() + "  |  " + Util.humanBytes(spec.totalBytes) + "  |  "
-                + spec.files.size() + (spec.files.size() == 1 ? " file" : " shards")
-                + (spec.recommendedFor.isEmpty() ? "" : "  |  recommended for " + spec.recommendedFor));
+                + (spec.files.size() == 1 ? I18n.t("models.fileOne") : I18n.t("models.files", "count", spec.files.size()))
+                + (spec.recommendedFor.isEmpty() ? "" : "  |  " + I18n.t("models.recommended", "for", spec.recommendedFor)));
         meta.getStyleClass().add("dim");
-        Label licence = new Label("Licence: " + spec.license);
+        Label licence = new Label(I18n.t("models.licence", "licence", spec.license));
         licence.getStyleClass().add("dim");
         Label hash = new Label("sha256 " + (spec.files.isEmpty() ? "" : Util.ellipsis(spec.files.get(0).sha256, 24)));
         hash.getStyleClass().add("dim");
 
-        Label state = new Label(st.state + (st.active ? "  (active)" : "")
+        Label state = new Label(st.state + (st.active ? "  " + I18n.t("models.active") : "")
                 + (st.totalBytes > 0 ? "  " + st.percentLabel() : "")
                 + (st.error == null || st.error.isEmpty() ? "" : "  " + st.error));
         state.getStyleClass().add("label");
@@ -80,18 +79,18 @@ public final class ModelsPage {
         bar.setMaxWidth(Double.MAX_VALUE);
         bar.setVisible(st.state == ModelManager.State.DOWNLOADING || st.state == ModelManager.State.VERIFYING);
 
-        Button install = new Button(st.state == ModelManager.State.INSTALLED ? "Re-verify" : "Install");
+        Button install = new Button(st.state == ModelManager.State.INSTALLED ? I18n.t("models.reverify") : I18n.t("Install"));
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 if (st.state == ModelManager.State.INSTALLED) {
                     App.modelManager.verifyNow(spec, (f, done, total, speed) ->
-                            Platform.runLater(() -> state.setText("Verifying " + f + " " + Util.humanBytes(done))));
+                            Platform.runLater(() -> state.setText(I18n.t("models.verifying", "file", f, "done", Util.humanBytes(done)))));
                 } else {
                     App.modelManager.installNow(spec, (f, done, total, speed) ->
                             Platform.runLater(() -> {
                                 bar.setProgress(total <= 0 ? 0 : (double) done / total);
-                                state.setText("Downloading " + f + "  " + Util.humanBytes(done) + " of "
-                                        + Util.humanBytes(total));
+                                state.setText(I18n.t("models.downloading", "file", f,
+                                        "done", Util.humanBytes(done), "total", Util.humanBytes(total)));
                             }));
                 }
                 Platform.runLater(this::refresh);

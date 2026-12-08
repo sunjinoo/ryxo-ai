@@ -200,3 +200,12 @@ img.make	اصنع الصورة
 img.prompt	صف الصورة
 img.size	الحجم
 img.steps	الخطوات
+models.footnote	النسخة المختارة، {edition}، تنصّب {summary} إجمالاً، وصفحة التهيئة تذكر كل مكوّن بحجمه ورخصته. المنصّب حتى الآن: {installed}.
+models.fileOne	ملف واحد
+models.files	{count} أجزاء
+models.recommended	مناسب لـ {for}
+models.licence	الرخصة: {licence}
+models.active	(نشط)
+models.reverify	إعادة التحقق
+models.verifying	جارٍ التحقق من {file} {done}
+models.downloading	جارٍ تنزيل {file}  {done} من {total}
