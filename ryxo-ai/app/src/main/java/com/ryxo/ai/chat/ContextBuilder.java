@@ -12,6 +12,9 @@ import java.util.List;
  */
 public final class ContextBuilder {
 
+    /** Set once at start-up from the active edition's topic policy; the chat code itself never filters anything. */
+    public static volatile String topicPolicy = "";
+
     public static final class Context {
         public final List<ChatMessage> messages;
         public final int tokens;
@@ -40,6 +43,7 @@ public final class ContextBuilder {
                                 List<String> kbSnippets, String personaOverride) {
         List<ChatMessage> out = new ArrayList<ChatMessage>();
         StringBuilder system = new StringBuilder(personaOverride == null || personaOverride.isEmpty() ? PERSONA : personaOverride);
+        if (topicPolicy != null && !topicPolicy.isEmpty()) system.append("\n\n").append(topicPolicy);
         List<String> usedMemory = new ArrayList<String>();
         List<String> usedSources = new ArrayList<String>();
 

@@ -111,6 +111,12 @@ public final class TestMain {
         check("desktop linking is in every edition",
                 lite.has("desktop-bridge") && max.has("desktop-bridge") && master.has("desktop-bridge"), "");
         check("capability docs cover registry", master.allCapabilities().containsAll(master.active().capabilities), "");
+        com.ryxo.ai.editions.EditionRegistry.Edition liteEdition = null;
+        for (com.ryxo.ai.editions.EditionRegistry.Edition e : master.all()) if ("lite".equals(e.id)) liteEdition = e;
+        check("Infinity adds no topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(master.master())
+                .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
+        check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
+                .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")
                 && !lite.has("wake-word-custom"), "");
         check("image generation is Infinity only", master.has("image-generation") && !max.has("image-generation"), "");

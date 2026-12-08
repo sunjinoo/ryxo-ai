@@ -16,7 +16,8 @@
         "Coding workspace, workflows and extensions",
         "Full model, memory and privacy configuration",
         "Image generation with a separately downloaded licensed model",
-        "Your own wake word"
+        "Your own wake word",
+        "Any subject, with no topic limits added by the app"
       ],
       "limit": "Models are not bundled: the model manager downloads and verifies them after installation. Image generation needs the optional image runtime and model, which are separate downloads.",
       "removes": [],
@@ -70,7 +71,8 @@
         "Document analysis, writing and coding help",
         "Advanced memory and conversation search",
         "Model switching",
-        "Engine around 2.4 GB (Phi-3.5-mini, MIT)"
+        "Engine around 2.4 GB (Phi-3.5-mini, MIT)",
+        "Any subject, with no topic limits added by the app"
       ],
       "limit": "No knowledge bases, workflows, extensions or coding workspace; those are Infinity.",
       "removes": [
@@ -134,7 +136,8 @@
         "Model manager with download and verification",
         "Read answers aloud with the local voice",
         "Appearance, privacy and storage settings",
-        "Engine around 0.5 GB (Qwen2.5-0.5B)"
+        "Engine around 0.5 GB (Qwen2.5-0.5B)",
+        "General topics only"
       ],
       "limit": "No Lisa voice assistant, no speech recognition, no document analysis, no knowledge base, no workflows or extensions.",
       "removes": [
@@ -168,7 +171,8 @@
         "dashboard-custom",
         "conversation-summary",
         "wake-word-custom",
-        "image-generation"
+        "image-generation",
+        "unrestricted-topics"
       ],
       "capabilities_added": [],
       "components": [
@@ -223,6 +227,7 @@
     "extension-dev": "Developer information for extensions.",
     "structured-notes": "Turn documents into structured notes.",
     "wake-word-custom": "Choose the wake word. The default wake word works in every edition; choosing your own is Infinity.",
-    "image-generation": "Make images through a separately downloaded, licensed local image model. A text model cannot do this."
+    "image-generation": "Make images through a separately downloaded, licensed local image model. A text model cannot do this.",
+    "unrestricted-topics": "Talk about any subject. This application adds no topic limits, no refusals and no content filters of its own; the local model answers with whatever its own training gives it. Nothing leaves the machine."
   }
 }

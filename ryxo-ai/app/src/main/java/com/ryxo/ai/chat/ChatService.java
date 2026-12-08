@@ -40,6 +40,9 @@ public final class ChatService {
         this.engines = engines;
         this.models = models;
         this.settings = settings;
+        if (ContextBuilder.topicPolicy == null || ContextBuilder.topicPolicy.isEmpty()) {
+            ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED;
+        }
     }
 
     public void setKnowledgeSupplier(Supplier<List<String>> supplier) { this.knowledgeSnippets = supplier; }

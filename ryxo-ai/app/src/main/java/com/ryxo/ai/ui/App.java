@@ -50,6 +50,7 @@ public final class App {
         memory = new MemoryStore(AppPaths.memory());
         documents = new DocumentService(AppPaths.root().resolve("documents"));
         knowledge = new KnowledgeBase(AppPaths.knowledge(), documents);
+        com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
         voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());
