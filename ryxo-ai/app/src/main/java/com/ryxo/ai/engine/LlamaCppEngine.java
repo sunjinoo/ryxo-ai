@@ -111,10 +111,12 @@ public final class LlamaCppEngine implements InferenceEngine {
         cmd.add(model.toString());
         cmd.add("-c");
         cmd.add(Integer.toString(params.contextTokens));
-        if (params.threads > 0) {
-            cmd.add("-t");
-            cmd.add(Integer.toString(params.threads));
-        }
+        // Zero means "decide for me" in the settings, and letting llama.cpp decide gave one thread on a two-core
+        // machine. A small engine on one thread is slow enough to look broken, so the thread count is set here.
+        int threads = params.threads > 0 ? params.threads
+                : Math.max(1, Math.min(8, Runtime.getRuntime().availableProcessors()));
+        cmd.add("-t");
+        cmd.add(Integer.toString(threads));
         if (params.gpuLayers > 0) {
             cmd.add("-ngl");
             cmd.add(Integer.toString(params.gpuLayers));
@@ -220,7 +222,11 @@ public final class LlamaCppEngine implements InferenceEngine {
                     "messages", msgs,
                     "stream", Boolean.TRUE,
                     "max_tokens", params.maxTokens,
-                    "temperature", params.temperature);
+                    "temperature", params.temperature,
+                    // A guard against the small model settling into a loop. It does not fix a bad prompt on its own;
+                    // with the persona below it keeps a long answer from repeating one word to the token limit.
+                    "repeat_penalty", 1.1,
+                    "top_p", 0.9);
             byte[] payload = Json.write(body).getBytes(StandardCharsets.UTF_8);
             conn = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/v1/chat/completions").openConnection();
             activeConnection = conn;

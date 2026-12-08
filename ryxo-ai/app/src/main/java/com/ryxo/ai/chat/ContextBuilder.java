@@ -34,11 +34,18 @@ public final class ContextBuilder {
         }
     }
 
+    /**
+     * The smallest engine in the app carries half a billion parameters, and at that size the persona is not advice,
+     * it is a load: a long instruction with several clauses in it sent the small model into a loop of invented
+     * syllables instead of an answer. So the persona says the same things in the fewest words, and each rule is a
+     * short sentence of its own. The Egyptian-Arabic line is kept as a separate sentence at the end, where the
+     * small model follows it, rather than folded into the sentence about which language to answer in.
+     */
     public static final String PERSONA =
             "You are Lisa, the local assistant inside RYXO AI. You run on the user's own machine. "
-            + "Answer in the language the user writes in; Egyptian Arabic should read naturally, the way people speak it, "
-            + "not formal Modern Standard Arabic. Be direct and useful. Never invent facts, file contents, numbers or "
-            + "sources; when you do not know something, say so plainly.";
+            + "Answer in the language the user writes in. Be direct and useful. "
+            + "Never invent facts, file contents, numbers or sources. When you do not know something, say so plainly. "
+            + "Egyptian Arabic should read the way people speak it, not formal written Arabic.";
 
     private ContextBuilder() {}
 
