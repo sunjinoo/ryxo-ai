@@ -64,6 +64,7 @@ public final class VoicePage {
             @Override public VoiceProfile fromString(String s) { return null; }
         });
         pick.setMaxWidth(Double.MAX_VALUE);
+        pick.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         pick.setOnAction(e -> {
             VoiceProfile p = pick.getValue();
             if (p != null) {
@@ -93,8 +94,8 @@ public final class VoicePage {
             t.setDaemon(true);
             t.start();
         });
-        Label speechLimit = new Label("The Chatterbox pipeline this voice runs on needs Python with its package; "
-                + "RYXO AI starts it but does not bundle Python.");
+        Label speechLimit = new Label("This voice runs on its own portable runtime that RYXO AI downloads with it, "
+                + "so nothing has to be installed on the machine first.");
         speechLimit.getStyleClass().add("dim");
         speechLimit.setWrapText(true);
         speech.getChildren().addAll(speechState, install, speechLimit);

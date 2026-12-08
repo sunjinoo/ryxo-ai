@@ -115,7 +115,12 @@ public final class Main extends Application {
         conversationList.setCellFactory(v -> new ListCell<Conversation>() {
             @Override protected void updateItem(Conversation c, boolean empty) {
                 super.updateItem(c, empty);
-                setText(empty || c == null ? null : com.ryxo.ai.core.Util.ellipsis(c.displayTitle(), 30));
+                if (empty || c == null) {
+            setText(null);
+            return;
+        }
+        setText(c.displayTitle());
+        com.ryxo.ai.ui.Bidi.apply(this, c.displayTitle());
             }
         });
         conversationList.getSelectionModel().selectedItemProperty().addListener((obs, was, is) -> {
@@ -298,6 +303,12 @@ public final class Main extends Application {
 
     private void refreshList() {
         List<Conversation> all = App.conversations.list(false);
+        for (Conversation c : all) {
+            if (com.ryxo.ai.chat.ConversationNaming.needsRenaming(c)) {
+                c.title = com.ryxo.ai.chat.ConversationNaming.name(c);
+                App.conversations.save(c);
+            }
+        }
         conversationList.getItems().setAll(all);
         if (current != null) conversationList.getSelectionModel().select(current);
     }
@@ -320,7 +331,7 @@ public final class Main extends Application {
         box.getStyleClass().add(user ? "bubble-user" : "bubble-lisa");
         box.setMaxWidth(760);
 
-        Label who = new Label(user ? "You" : "Lisa");
+        Label who = Bidi.apply(new Label(user ? "You" : "Lisa"), m.text);
         who.getStyleClass().add("dim");
         Button copyAll = new Button("Copy");
         copyAll.getStyleClass().add("button");
@@ -338,7 +349,7 @@ public final class Main extends Application {
             if (i % 2 == 1) {
                 int nl = piece.indexOf('\n');
                 String code = nl >= 0 ? piece.substring(nl + 1) : piece;
-                Label codeLabel = new Label(code);
+                Label codeLabel = Bidi.apply(new Label(code), code);
                 codeLabel.getStyleClass().add("code");
                 codeLabel.setWrapText(true);
                 Button copyCode = new Button("Copy code");
@@ -347,7 +358,7 @@ public final class Main extends Application {
                 copyCode.setOnAction(e -> copy(codeText));
                 box.getChildren().addAll(codeLabel, copyCode);
             } else {
-                Label text = new Label(piece.trim());
+                Label text = Bidi.apply(new Label(piece.trim()), piece);
                 text.getStyleClass().add("label");
                 text.setWrapText(true);
                 box.getChildren().add(text);

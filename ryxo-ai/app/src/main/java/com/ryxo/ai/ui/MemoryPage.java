@@ -68,7 +68,7 @@ public final class MemoryPage {
     }
 
     private Region addRow() {
-        TextField text = new TextField();
+        TextField text = Bidi.apply(new TextField(), "Something Lisa should remember");
         text.setPromptText("Something Lisa should remember");
         ComboBox<String> category = new ComboBox<String>();
         category.getItems().addAll(MemoryStore.CATEGORIES);
@@ -104,7 +104,7 @@ public final class MemoryPage {
     }
 
     private Region row(MemoryStore.Item item) {
-        TextField text = new TextField(item.text);
+        TextField text = Bidi.apply(new TextField(item.text), item.text);
         ComboBox<String> category = new ComboBox<String>();
         category.getItems().addAll(MemoryStore.CATEGORIES);
         category.setValue(item.category);

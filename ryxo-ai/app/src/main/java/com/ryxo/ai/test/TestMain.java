@@ -56,6 +56,18 @@ public final class TestMain {
         if (!failures.isEmpty()) System.exit(1);
     }
 
+    /** The sidebar name comes from the subject, not from the first thirty characters of the message. */
+    private static boolean conversationName() {
+        com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("n1");
+        c.messages.add(com.ryxo.ai.chat.Message.user("Please can you help me build a bakery app that prints receipts"));
+        String name = com.ryxo.ai.chat.ConversationNaming.name(c);
+        boolean ok = !name.startsWith("Please can you help me") && name.length() <= 42 && name.contains("bakery");
+        com.ryxo.ai.chat.Conversation arabic = new com.ryxo.ai.chat.Conversation("n2");
+        arabic.messages.add(com.ryxo.ai.chat.Message.user("ممكن تساعدني أعمل تطبيق مخبز"));
+        String arName = com.ryxo.ai.chat.ConversationNaming.name(arabic);
+        return ok && arName.length() > 0 && arName.length() <= 42;
+    }
+
     /** The link file must appear for a complete engine and disappear when the engine is not there. */
     private static boolean linkFileWorks() {
         try {
@@ -206,6 +218,7 @@ public final class TestMain {
                 String.valueOf(com.ryxo.ai.chat.ChatService.extractFact(
                         "my name is Mohamed. Then say hello in one short sentence.")));
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
+        check("a conversation gets a readable name", conversationName(), "");
         check("the link file is written and then removed", linkFileWorks(), "");
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");

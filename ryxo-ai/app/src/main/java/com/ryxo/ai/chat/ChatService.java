@@ -60,8 +60,8 @@ public final class ChatService {
         c.messages.add(user);
         store.save(c);
         rememberIfAsked(c, text.trim());
-        if (c.title == null || c.title.isEmpty()) {
-            c.title = Util.ellipsis(text.trim(), 48);
+        if (c.title == null || c.title.isEmpty() || com.ryxo.ai.chat.ConversationNaming.needsRenaming(c)) {
+            c.title = com.ryxo.ai.chat.ConversationNaming.name(c);
             store.save(c);
         }
         run(c, cb);
