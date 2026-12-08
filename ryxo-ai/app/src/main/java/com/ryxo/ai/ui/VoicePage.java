@@ -91,7 +91,7 @@ public final class VoicePage {
             VoiceProfile p = pick.getValue();
             if (p != null) {
                 App.settings.set("voice.profile", p.id);
-                App.voice.speak("RYXO AI, " + p.name);
+                preview(I18n.t("chat.greeting"));
             }
         });
         Label voicesNote = new Label(I18n.t("voice.note"));
@@ -161,6 +161,25 @@ public final class VoicePage {
         wake.getChildren().addAll(wakeRow, wakeNote);
 
         list.getChildren().addAll(mic, voices, speech, wake);
+    }
+
+    /**
+     * Speaks a fixed sentence as a preview of the chosen voice. A press is deliberate, so it waits for the spoken form
+     * when the build carries one or a model is rewriting it, rather than playing the sentence as it is typed.
+     */
+    private static void preview(String line) {
+        com.ryxo.ai.voice.SpokenText layer = App.spoken;
+        Thread t = new Thread(() -> {
+            String spoken = line;
+            if (layer != null) {
+                layer.request(line);
+                spoken = layer.awaitSpoken(line, 20000);
+            }
+            String text = spoken;
+            Platform.runLater(() -> App.voice.speak(text));
+        }, "ryxo-voice-preview");
+        t.setDaemon(true);
+        t.start();
     }
 
     private VBox card(String heading) {

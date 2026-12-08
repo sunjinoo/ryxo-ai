@@ -1,0 +1,10 @@
+# Spoken forms for the fixed sentences the application itself says.
+# One entry per line: the sentence as the application writes it, a tab, the sentence the voice is given.
+# Written by tools/gen-spoken.py from a local model, never typed by hand. A line that does not keep the words of
+# its source is dropped when the build loads it, so a wrong entry here cannot reach the engine.
+#
+# The list is empty until a model large enough to rewrite Arabic correctly is run over it. On this build machine
+# the largest engine that fits in memory is a 1.5B model, and it produced no usable rewrite for the greeting, so
+# nothing was invented here. Run:
+#   python3 tools/gen-spoken.py --cli /path/to/llama-cli --model /path/to/7b.gguf
+# and commit the file it writes.

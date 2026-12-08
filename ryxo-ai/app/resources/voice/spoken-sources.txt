@@ -1,0 +1,4 @@
+# The sentences the application itself says out loud, as i18n keys.
+# tools/gen-spoken.py resolves each key against app/resources/i18n/ar.tsv and writes its spoken form into
+# app/resources/voice/spoken-ar.tsv. Anything the model writes at runtime is not here: it is rewritten as it comes.
+chat.greeting

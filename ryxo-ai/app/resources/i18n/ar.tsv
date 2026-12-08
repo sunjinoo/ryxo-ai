@@ -31,6 +31,7 @@ shell.prompt	اكتب لليزا، أو سجّل ملاحظة صوتية
 status.readyShort	ليزا جاهزة.
 status.ready	ليزا جاهزة: {engine}
 chat.hello	ليزا موجودة. كل شيء يبقى على هذا الجهاز.
+chat.greeting	ازيك، أنا ليزا.
 chat.conversationTitle	محادثة {date}
 notifications.title	الإشعارات
 notifications.sub	سجل لما حدث فعلاً في هذا التنصيب:\nمكوّنات نُصّبت، تنصيبات فشلت،\nومحرّك تعذّر تشغيله.\nلا يُكتب هنا شيء لم يحدث.

@@ -31,6 +31,7 @@ shell.prompt	Write to Lisa, or record a voice note
 status.readyShort	Lisa is ready.
 status.ready	Lisa is ready: {engine}
 chat.hello	Lisa is here. Everything stays on this machine.
+chat.greeting	Hello, I'm Lisa.
 chat.conversationTitle	Conversation {date}
 notifications.title	Notifications
 notifications.sub	A record of things that happened in this installation: components installed, installs that failed, the engine failing to start. Nothing is written here that did not take place.

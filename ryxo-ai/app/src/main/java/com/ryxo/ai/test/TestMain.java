@@ -301,6 +301,26 @@ public final class TestMain {
         check("a word replaced by another word is refused",
                 !com.ryxo.ai.voice.SpokenText.plausible("ازيك يا محمد انا ليزا",
                         "أحمد، يا محمد، انا ليزا"), "");
+        // The spoken form of a fixed sentence ships with the build, and one that does not keep its words is dropped.
+        java.util.Map<String, String> shipped = com.ryxo.ai.voice.SpokenText.parseShipped(
+                "# a comment\n"
+                        + "ازيك، أنا ليزا.\tإزيّك، أنا ليزا.\n"
+                        + "ازيك، أنا ليزا.\tأحمد، أنا ليزا.\n");
+        check("a shipped spoken form is kept, a wrong one is dropped",
+                shipped.size() == 1 && shipped.get("ازيك، أنا ليزا.").equals("إزيّك، أنا ليزا."),
+                "size=" + shipped.size());
+        String body = resourceText("voice/spoken-ar.tsv");
+        int entries = 0;
+        if (body != null) {
+            for (String line : body.split("\n")) {
+                if (!line.isBlank() && !line.startsWith("#") && line.indexOf('\t') > 0) entries++;
+            }
+        }
+        check("every shipped spoken form matches its source",
+                body != null && com.ryxo.ai.voice.SpokenText.parseShipped(body).size() == entries,
+                entries + " entries in the build");
+        check("every sentence the app says itself exists in the Arabic strings",
+                com.ryxo.ai.test.TestMain.spokenSourcesExist(), "");
     }
 
     private static void testInstallPlan() throws Exception {
@@ -467,6 +487,31 @@ public final class TestMain {
                 opened != null && Files.isRegularFile(opened)
                         && Arrays.equals(Files.readAllBytes(opened), body), String.valueOf(opened));
         Util.deleteTree(dir);
+    }
+
+
+    /** True when every key in the spoken-source list has Arabic text, so generation can never silently skip one. */
+    static boolean spokenSourcesExist() {
+        String list = resourceText("voice/spoken-sources.txt");
+        String arabic = resourceText("i18n/ar.tsv");
+        if (list == null || arabic == null) return false;
+        for (String line : list.split("\n")) {
+            String key = line.trim();
+            if (key.isEmpty() || key.startsWith("#")) continue;
+            boolean found = false;
+            for (String row : arabic.split("\n")) if (row.startsWith(key + "\t")) { found = true; break; }
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    private static String resourceText(String name) {
+        try (java.io.InputStream in = TestMain.class.getClassLoader().getResourceAsStream(name)) {
+            if (in == null) return null;
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            return null;
+        }
     }
 
     private static void check(String name, boolean ok, String detail) {
