@@ -105,7 +105,7 @@ public final class Main extends Application {
         App.settings.addListener(() -> javafx.application.Platform.runLater(this::refreshEditionChrome));
 
         scene = new Scene(root, 1180, 760);
-        Theme.apply(scene, isDark(), accent());
+        Theme.apply(scene, skin(), accent());
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
         commands = new com.ryxo.ai.tools.CommandRunner(App.settings, App.memory, App.voice,
                 App.editions, () -> com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager));
@@ -548,15 +548,22 @@ public final class Main extends Application {
         return I18n.t(id.noteKey, "path", path);
     }
 
-    private String accent() { return Theme.accentHex(App.settings.getString("appearance.accent", Theme.ACCENT_BLUE)); }
+    /** Empty means the skin's own accent; a stored hex is the owner overriding it. */
+    private String accent() { return App.settings.getString("appearance.accent", ""); }
 
-    private void applyTheme() { Theme.apply(scene, isDark(), accent()); }
+    /** The skin on screen: the owner's choice, or the one their dark/light setting implies. */
+    private Skins.Skin skin() {
+        String id = App.settings.getString("appearance.skin", "");
+        return id.isEmpty() ? Skins.forMode(isDark()) : Skins.byId(id);
+    }
+
+    private void applyTheme() { Theme.apply(scene, skin(), accent()); }
 
     /** The conversation list stays open by default; this folds it away so the workspace can grow. */
     private void toggleSidebar() {
         boolean showing = root.getLeft() != null;
         root.setLeft(showing ? null : sidebarNode);
-        if (!showing) Theme.apply(scene, isDark(), accent());
+        if (!showing) Theme.apply(scene, skin(), accent());
     }
 
     /** Settings open beside the conversation, never on top of it. */

@@ -48,16 +48,22 @@ public final class Theme {
     }
 
     public static String css(boolean dark, String accent) {
-        String bg = dark ? "#070b14" : "#f4f7fc";
-        String panel = dark ? "#0a101c" : "#ffffff";
-        String card = dark ? "#0e1626" : "#eaeff8";
-        String cardHi = dark ? "#14203a" : "#dde5f4";
-        String line = dark ? "#26344a" : "#c6d2e6";
-        String text = dark ? "#e8eefb" : "#101a2c";
-        String dim = dark ? "#8fa0bb" : "#5b6b86";
-        String second = dark ? "#35e0d0" : "#0d8f86";
-        String codeBg = dark ? "#060a12" : "#f0f3fa";
-        String acc = accentHex(accent);
+        return css(Skins.forMode(dark), accent);
+    }
+
+    /** The stylesheet for one skin, with the owner's accent colour when they have picked one of their own. */
+    public static String css(Skins.Skin skin, String accent) {
+        Skins.Skin k = skin == null ? Skins.MIDNIGHT : skin;
+        String bg = k.bg;
+        String panel = k.panel;
+        String card = k.card;
+        String cardHi = k.cardHi;
+        String line = k.line;
+        String text = k.text;
+        String dim = k.dim;
+        String second = k.second;
+        String codeBg = k.codeBg;
+        String acc = accentHex(accent == null || accent.isEmpty() ? k.accent : accent);
         return ".root{-fx-font-family:'" + uiFont() + "';-fx-font-size:13px;"
                 + "-fx-background-color:" + bg + ";}"
                 + ".sidebar{-fx-background-color:" + panel + ";-fx-padding:10;}"
@@ -118,10 +124,14 @@ public final class Theme {
     }
 
     public static void apply(Scene scene, boolean dark, String accent) {
+        apply(scene, Skins.forMode(dark), accent);
+    }
+
+    public static void apply(Scene scene, Skins.Skin skin, String accent) {
         scene.getRoot().getStyleClass().add("root");
         try {
             java.nio.file.Path p = java.nio.file.Files.createTempFile("ryxo-theme", ".css");
-            java.nio.file.Files.write(p, css(dark, accent).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.nio.file.Files.write(p, css(skin, accent).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             p.toFile().deleteOnExit();
             scene.getStylesheets().clear();
             scene.getStylesheets().add(p.toUri().toString());

@@ -47,8 +47,39 @@ public final class SettingsPanel {
         dark.setOnAction(e -> {
             App.settings.set("appearance.dark", dark.isSelected());
             App.settings.set("appearance.mode", dark.isSelected() ? "dark" : "light");
+            // The switch still works: it moves to the default skin of the side it lands on, and keeps a skin that
+            // already matches, so the two controls never disagree about what is on screen.
+            Skins.Skin now = currentSkin();
+            if (now.dark != dark.isSelected()) {
+                Skins.Skin next = Skins.forMode(dark.isSelected());
+                App.settings.set("appearance.skin", next.id);
+                App.settings.set("appearance.accent", "");
+            }
             onThemeChange.run();
+            refresh();
         });
+
+        // Five names in a row were cut to "Day...", "Midn...", "Obsi..." in the settings column, so each skin gets
+        // its own line and its name in full.
+        javafx.scene.layout.VBox skins = new javafx.scene.layout.VBox(4);
+        Skins.Skin chosen = currentSkin();
+        for (Skins.Skin k : Skins.ALL) {
+            Button b = new Button(I18n.or("skin." + k.id, k.name));
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setAlignment(Pos.CENTER_LEFT);
+            b.setStyle("-fx-background-color:" + k.card + ";-fx-text-fill:" + k.text + ";-fx-border-color:"
+                    + (k.id.equals(chosen.id) ? k.accent : k.line) + ";-fx-border-radius:8;-fx-background-radius:8;");
+            b.setOnAction(e -> {
+                App.settings.set("appearance.skin", k.id);
+                App.settings.set("appearance.dark", k.dark);
+                App.settings.set("appearance.mode", k.dark ? "dark" : "light");
+                // A skin carries its own accent; an older accent choice would otherwise repaint over it.
+                App.settings.set("appearance.accent", "");
+                onThemeChange.run();
+                refresh();
+            });
+            skins.getChildren().add(b);
+        }
 
         HBox accents = new HBox(6);
         accents.setAlignment(Pos.CENTER_LEFT);
@@ -80,8 +111,18 @@ public final class SettingsPanel {
         });
 
         box.getChildren().addAll(title,
-                section(I18n.t("settings.appearance")), dark, accents, section(I18n.t("settings.language")), language,
+                section(I18n.t("settings.appearance")), skins, dark, accents,
+                section(I18n.t("settings.language")), language,
                 section(I18n.t("settings.desktop")), linkBox(), section(I18n.t("settings.about")), aboutBox());
+    }
+
+    /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */
+    private static Skins.Skin currentSkin() {
+        String id = App.settings.getString("appearance.skin", "");
+        if (!id.isEmpty()) return Skins.byId(id);
+        String mode = App.settings.getString("appearance.mode", "");
+        boolean dark = mode.isEmpty() ? App.settings.getBool("appearance.dark", true) : "dark".equalsIgnoreCase(mode);
+        return Skins.forMode(dark);
     }
 
     private Label section(String text) {

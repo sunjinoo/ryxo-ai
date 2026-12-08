@@ -464,3 +464,9 @@ conv.delete	Delete...
 conv.deleteTitle	Delete conversation
 conv.deleteConfirm	Delete "{title}"? Its messages are removed from this machine and this cannot be undone.
 conv.folderTag	[{name}]
+
+skin.daylight	Daylight
+skin.sand	Sand
+skin.dusk	Dusk
+skin.midnight	Midnight
+skin.obsidian	Obsidian
