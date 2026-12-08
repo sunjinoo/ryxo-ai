@@ -95,6 +95,12 @@ public final class App {
         // model once per distinct sentence, kept on disk, and it never holds up a playback.
         com.ryxo.ai.chat.Persona.useVoiceProfile(settings.getString("voice.profile",
                 com.ryxo.ai.voice.VoiceProfile.defaultId()));
+        // Who the assistant is: the user's choice when they made one, otherwise the voice the engine actually has.
+        String engineVoice = voice instanceof com.ryxo.ai.voice.VoiceService
+                ? ((com.ryxo.ai.voice.VoiceService) voice).speechPersona() : com.ryxo.ai.chat.Persona.FEMALE;
+        com.ryxo.ai.chat.Persona.set(settings.getString("voice.persona", engineVoice));
+        // Speech goes to the device the user chose, or to the system default when they have not chosen one.
+        com.ryxo.ai.voice.tts.AudioOut.useDevice(settings.getString("voice.device", ""));
         spoken = new com.ryxo.ai.voice.SpokenText(AppPaths.root().resolve("voice/spoken-text.tsv"));
         // Only the large engine rewrites. Measured on the small one, the rewrite mangled a sentence that was merely
         // misspelled ("ya mohamed" came back as a different word), and a bad rewrite is worse than the original.

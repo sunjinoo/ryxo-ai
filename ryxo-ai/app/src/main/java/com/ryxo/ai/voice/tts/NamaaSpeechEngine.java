@@ -99,6 +99,9 @@ public final class NamaaSpeechEngine implements SpeechEngine {
 
     @Override public boolean speaking() { return speaking; }
 
+    /** The checkpoint's own speaker is male: the publisher ships one builtin voice and it is a man's. */
+    @Override public String builtinPersona() { return "male"; }
+
     @Override
     public void speak(String text, VoiceProfile profile, String languageCode) throws Exception {
         if (!available()) throw new IOException(reason());
@@ -113,12 +116,12 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         lastError = "";
         final long token = session.incrementAndGet();
         speaking = true;
-        Thread t = new Thread(() -> run(parts, token), "ryxo-speech");
+        Thread t = new Thread(() -> run(parts, token, profile), "ryxo-speech");
         t.setDaemon(true);
         t.start();
     }
 
-    private void run(List<String> parts, long token) {
+    private void run(List<String> parts, long token, VoiceProfile profile) {
         Path script;
         try {
             script = workerScript();
@@ -154,7 +157,7 @@ public final class NamaaSpeechEngine implements SpeechEngine {
                     pending = next;
                 }
                 try {
-                    play(wav);
+                    play(wav, profile);
                 } catch (Exception e) {
                     lastError = "the generated audio could not be played: " + e.getMessage();
                     return;
@@ -196,10 +199,17 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         return wav;
     }
 
-    private void play(Path wav) throws Exception {
+    private void play(Path wav, VoiceProfile profile) throws Exception {
         // The device is asked what it accepts and the stream is converted to that: the model's 24 kHz WAV is not a
         // format every sound card offers, and opening it as it came out of the model was the reason nothing played.
-        AudioOut.play(wav, () -> speaking);
+        AudioOut.play(wav, () -> speaking, pace(profile));
+    }
+
+    /** The profile's speed relative to the default profile. Clamped so no profile makes speech unintelligible. */
+    public static double pace(VoiceProfile profile) {
+        if (profile == null) return 1.0;
+        double ratio = profile.wordsPerMinute / 168.0;
+        return Math.max(0.75, Math.min(1.35, ratio));
     }
 
     @Override

@@ -16,4 +16,10 @@ public interface SpeechEngine {
     void stop();
 
     boolean speaking();
+
+    /**
+     * The voice this engine can actually produce: "female" (Lisa) or "male" (Alex). The interface names the assistant
+     * from this, so it never calls a male voice Lisa.
+     */
+    default String builtinPersona() { return "female"; }
 }

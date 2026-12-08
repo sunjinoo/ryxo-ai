@@ -77,6 +77,89 @@ public final class VoicePage implements Page {
         heard.setWrapText(true);
         mic.getChildren().addAll(micState, tryMic, heard);
 
+        // Who is speaking. One of the two is the voice this copy really has; the other says why it cannot be chosen
+        // instead of offering a button that would change nothing.
+        VBox who = card(I18n.t("voice.who"));
+        String engineVoice = svc().speechPersona();
+        String chosen = App.settings.getString("voice.persona", engineVoice);
+        for (String id : new String[]{com.ryxo.ai.chat.Persona.FEMALE, com.ryxo.ai.chat.Persona.MALE}) {
+            boolean has = id.equals(engineVoice);
+            Button b = new Button(I18n.t("voice.who." + id) + (id.equals(chosen) ? "   " + I18n.t("voice.who.chosen") : ""));
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setDisable(!has);
+            b.setOnAction(e -> {
+                App.settings.set("voice.persona", id);
+                com.ryxo.ai.chat.Persona.set(id);
+                refresh();
+            });
+            who.getChildren().add(b);
+        }
+        Label whoNote = new Label(I18n.t("voice.who.note"));
+        whoNote.getStyleClass().add("dim");
+        whoNote.setWrapText(true);
+        who.getChildren().add(whoNote);
+
+        // Where the sound goes, and a button that proves it: a short tone written here and played through the
+        // chosen device, so a switch is heard rather than assumed.
+        VBox out = card(I18n.t("voice.device"));
+        ComboBox<String> pickDevice = new ComboBox<String>();
+        String defaultLabel = I18n.t("voice.device.default");
+        pickDevice.getItems().add(defaultLabel);
+        pickDevice.getItems().addAll(com.ryxo.ai.voice.tts.AudioOut.devices());
+        String savedDevice = App.settings.getString("voice.device", "");
+        pickDevice.setValue(savedDevice.isEmpty() ? defaultLabel : savedDevice);
+        pickDevice.setMaxWidth(Double.MAX_VALUE);
+        pickDevice.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        Label outState = new Label("");
+        outState.getStyleClass().add("dim");
+        outState.setWrapText(true);
+        pickDevice.setOnAction(e -> {
+            String v = pickDevice.getValue();
+            String name = (v == null || v.equals(defaultLabel)) ? "" : v;
+            App.settings.set("voice.device", name);
+            com.ryxo.ai.voice.tts.AudioOut.useDevice(name);
+            outState.setText("");
+        });
+        Button tryOut = new Button(I18n.t("voice.device.try"));
+        tryOut.setMaxWidth(Region.USE_PREF_SIZE);
+        tryOut.setDisable(!com.ryxo.ai.voice.tts.AudioOut.available());
+        tryOut.setOnAction(e -> {
+            outState.setText(I18n.t("voice.device.playing"));
+            Thread t = new Thread(() -> {
+                String result;
+                try {
+                    java.nio.file.Path tone = java.nio.file.Files.createTempFile("ryxo-tone-", ".wav");
+                    int rate = 24000;
+                    int frames = rate / 2;
+                    byte[] pcm = new byte[frames * 2];
+                    for (int i = 0; i < frames; i++) {
+                        short v = (short) (Math.sin(2 * Math.PI * 440 * i / (double) rate) * 6000);
+                        pcm[i * 2] = (byte) (v & 0xff);
+                        pcm[i * 2 + 1] = (byte) ((v >> 8) & 0xff);
+                    }
+                    try (java.io.ByteArrayInputStream bytes = new java.io.ByteArrayInputStream(pcm);
+                         javax.sound.sampled.AudioInputStream ais = new javax.sound.sampled.AudioInputStream(bytes,
+                                 new javax.sound.sampled.AudioFormat(rate, 16, 1, true, false), frames)) {
+                        javax.sound.sampled.AudioSystem.write(ais,
+                                javax.sound.sampled.AudioFileFormat.Type.WAVE, tone.toFile());
+                    }
+                    long written = com.ryxo.ai.voice.tts.AudioOut.play(tone, () -> true);
+                    java.nio.file.Files.deleteIfExists(tone);
+                    result = I18n.t("voice.device.played", "frames", String.valueOf(written));
+                } catch (Exception ex) {
+                    result = I18n.t("voice.device.failed", "error", String.valueOf(ex.getMessage()));
+                }
+                String line = result;
+                Platform.runLater(() -> outState.setText(line));
+            }, "ryxo-device-test");
+            t.setDaemon(true);
+            t.start();
+        });
+        Label outNote = new Label(I18n.t("voice.device.note"));
+        outNote.getStyleClass().add("dim");
+        outNote.setWrapText(true);
+        out.getChildren().addAll(pickDevice, tryOut, outState, outNote);
+
         VBox voices = card(com.ryxo.ai.chat.Persona.t("profiles"));
         ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
         pick.getItems().addAll(VoiceProfile.ALL);
@@ -171,7 +254,7 @@ public final class VoicePage implements Page {
         HBox.setHgrow(word, Priority.ALWAYS);
         wake.getChildren().addAll(wakeRow, wakeNote);
 
-        list.getChildren().addAll(mic, voices, speech, wake);
+        list.getChildren().addAll(mic, who, out, voices, speech, wake);
     }
 
     /**

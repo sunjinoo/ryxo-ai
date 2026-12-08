@@ -44,6 +44,9 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
 
     public SpeechEngine speech() { return speech; }
 
+    /** Which voice the installed engine really has, so the interface names the assistant honestly. */
+    public String speechPersona() { return speech.builtinPersona(); }
+
     public NamaaModelManager speechModels() { return speechModels; }
 
     /** Everything the application says out loud goes through one queue, so two answers cannot talk over each other. */

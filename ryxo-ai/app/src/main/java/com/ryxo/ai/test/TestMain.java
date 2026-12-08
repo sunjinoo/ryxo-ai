@@ -171,6 +171,61 @@ public final class TestMain {
         }
     }
 
+    /** Choosing a device by name has to reach that device, not fall back to the default silently. */
+    private static boolean chosenDeviceOpens() {
+        java.util.List<String> devices = com.ryxo.ai.voice.tts.AudioOut.devices();
+        if (devices.isEmpty()) return false;
+        String was = com.ryxo.ai.voice.tts.AudioOut.device();
+        try {
+            String pick = devices.get(0);
+            com.ryxo.ai.voice.tts.AudioOut.useDevice(pick);
+            boolean named = pick.equals(com.ryxo.ai.voice.tts.AudioOut.device());
+            boolean opens = com.ryxo.ai.voice.tts.AudioOut.openFormat(
+                    new javax.sound.sampled.AudioFormat(24000f, 16, 1, true, false)) != null;
+            // A name that is not on this machine must not quietly play somewhere else.
+            com.ryxo.ai.voice.tts.AudioOut.useDevice("no-such-device-ryxo");
+            boolean refused = !com.ryxo.ai.voice.tts.AudioOut.available();
+            return named && opens && refused;
+        } finally {
+            com.ryxo.ai.voice.tts.AudioOut.useDevice(was);
+        }
+    }
+
+    /** The six profiles differ by pace, and the pace has to change the sound, not only a label. */
+    private static boolean paceChangesLength() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-pace-test");
+            java.nio.file.Path wav = dir.resolve("tone.wav");
+            int rate = 24000;
+            int frames = rate;
+            byte[] pcm = new byte[frames * 2];
+            for (int i = 0; i < frames; i++) {
+                short v = (short) (Math.sin(2 * Math.PI * 440 * i / (double) rate) * 6000);
+                pcm[i * 2] = (byte) (v & 0xff);
+                pcm[i * 2 + 1] = (byte) ((v >> 8) & 0xff);
+            }
+            try (java.io.ByteArrayInputStream bytes = new java.io.ByteArrayInputStream(pcm);
+                 javax.sound.sampled.AudioInputStream ais = new javax.sound.sampled.AudioInputStream(bytes,
+                         new javax.sound.sampled.AudioFormat(rate, 16, 1, true, false), frames)) {
+                javax.sound.sampled.AudioSystem.write(ais,
+                        javax.sound.sampled.AudioFileFormat.Type.WAVE, wav.toFile());
+            }
+            double slow = com.ryxo.ai.voice.tts.NamaaSpeechEngine.pace(
+                    com.ryxo.ai.voice.VoiceProfile.byId("deep"));
+            double fast = com.ryxo.ai.voice.tts.NamaaSpeechEngine.pace(
+                    com.ryxo.ai.voice.VoiceProfile.byId("energetic"));
+            long atSlow = com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true, slow);
+            long atFast = com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true, fast);
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            System.out.println("  pace check: slow=" + slow + " frames=" + atSlow + " fast=" + fast + " frames=" + atFast);
+            // Faster speech is over sooner: the deep profile takes longer than the energetic one for one clip.
+            return atSlow > atFast * 1.1 && atFast > 0;
+        } catch (Exception e) {
+            System.out.println("  pace check could not run: " + e);
+            return false;
+        }
+    }
+
     /**
      * A new sentence must end the previous run: whatever was queued for the old one must not play after the new one
      * starts. The stand-in interpreter keeps its own log and a small model record keeps the check honest, so the whole
@@ -960,6 +1015,18 @@ public final class TestMain {
         com.ryxo.ai.core.I18n.load(before);
     }
 
+    /** One value from the shipped English table, by key. Empty when the key is not there. */
+    private static String englishWord(String key) {
+        try (java.io.InputStream in = TestMain.class.getResourceAsStream("/i18n/en.tsv")) {
+            if (in == null) return "";
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                int tab = line.indexOf('\t');
+                if (tab > 0 && line.substring(0, tab).equals(key)) return line.substring(tab + 1).trim();
+            }
+        } catch (Exception ignored) { }
+        return "";
+    }
+
     private static void check(String name, boolean ok, String detail) {
         if (ok) {
             passed++;
@@ -1038,9 +1105,24 @@ public final class TestMain {
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");
             check("a new sentence ends the one before it", speechStopsTheOldSentence(), "");
+            check("the chosen output device is the one that opens", chosenDeviceOpens(), "");
+            check("a quicker profile plays the same clip shorter", paceChangesLength(), "");
         } else {
             System.out.println("SKIP voice playback (this machine has no audio output device)");
         }
+        String wasPersona = com.ryxo.ai.chat.Persona.id();
+        com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.MALE);
+        String maleName = com.ryxo.ai.chat.Persona.name();
+        com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.FEMALE);
+        String femaleName = com.ryxo.ai.chat.Persona.name();
+        com.ryxo.ai.chat.Persona.set(wasPersona);
+        // The names come out of the shipped English table, so this fails if a persona is wired to the wrong key.
+        String maleWords = englishWord(maleName);
+        String femaleWords = englishWord(femaleName);
+        check("the assistant is named by the voice", "Alex".equals(maleWords) && "Lisa".equals(femaleWords)
+                && !maleName.equals(femaleName), maleWords + " / " + femaleWords);
+        check("the Egyptian engine states that its own voice is male",
+                "male".equals(com.ryxo.ai.voice.tts.TtsEngines.namaa(java.nio.file.Paths.get("/tmp")).builtinPersona()), "");
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")

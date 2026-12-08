@@ -470,3 +470,15 @@ skin.sand	Sand
 skin.dusk	Dusk
 skin.midnight	Midnight
 skin.obsidian	Obsidian
+voice.who	Who speaks
+voice.who.female	Lisa, a female voice
+voice.who.male	Alex, a male voice
+voice.who.chosen	in use
+voice.who.note	This copy carries the male Egyptian voice, so the assistant is Alex and speaks with that voice. A female voice needs a different model, which this build does not have; nothing here pretends otherwise.
+voice.device	Output device
+voice.device.default	System default
+voice.device.try	Try this device
+voice.device.playing	Playing a short tone...
+voice.device.played	The tone reached the device ({frames} frames written).
+voice.device.failed	The tone did not play: {error}
+voice.device.note	Speech goes to this device. The tone is generated here, not downloaded, so the button proves the route and not the voice.

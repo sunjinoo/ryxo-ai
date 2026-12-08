@@ -470,3 +470,15 @@ skin.sand	رملي
 skin.dusk	غسق
 skin.midnight	منتصف الليل
 skin.obsidian	أسود حالك
+voice.who	مين بيتكلم
+voice.who.female	ليزا، صوت بنت
+voice.who.male	أليكس، صوت ولد
+voice.who.chosen	شغّال
+voice.who.note	النسخة دي فيها الصوت المصري الولد، فالاسم أليكس وهو اللي بيتكلم. صوت البنت محتاج موديل تاني مش موجود هنا، ومفيش حاجة بتدّعي غير كده.
+voice.device	جهاز الصوت
+voice.device.default	الافتراضي بتاع النظام
+voice.device.try	جرّب الجهاز ده
+voice.device.playing	بيتشغل نغمة قصيرة...
+voice.device.played	النغمة وصلت للجهاز (اتكتب {frames} فريم).
+voice.device.failed	النغمة ما اشتغلتش: {error}
+voice.device.note	الكلام بيروح للجهاز ده. النغمة بتتولد هنا مش بتتحمل، فالزرار بيثبت المسار مش الصوت.
