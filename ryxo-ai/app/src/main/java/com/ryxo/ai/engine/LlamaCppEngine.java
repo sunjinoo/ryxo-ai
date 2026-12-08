@@ -48,6 +48,9 @@ public final class LlamaCppEngine implements InferenceEngine {
     /** Set at start-up so an encrypted runtime can be reached. */
     public static RuntimeManager resolver;
 
+    /** Set at start-up so an encrypted engine file is opened through the same resolver as everything else. */
+    public static com.ryxo.ai.models.ModelManager models;
+
     public Path binary() {
         String override = System.getenv("RYXO_AI_LLAMA_SERVER");
         if (override != null && !override.isBlank()) {
@@ -155,6 +158,10 @@ public final class LlamaCppEngine implements InferenceEngine {
     private Path firstModelFile(ModelSpec spec) {
         if (spec.files.isEmpty()) return null;
         ModelFile f = spec.files.get(0);
+        if (models != null) {
+            Path throughStore = models.filePath(spec, f);
+            if (throughStore != null && Files.exists(throughStore)) return throughStore;
+        }
         Path p = com.ryxo.ai.core.AppPaths.models().resolve(spec.id).resolve(f.name);
         return Files.exists(p) ? p : null;
     }

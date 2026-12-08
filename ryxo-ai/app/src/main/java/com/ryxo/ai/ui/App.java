@@ -71,6 +71,7 @@ public final class App {
         runtimes = RuntimeCatalog.load();
         runtimeManager = new RuntimeManager(runtimes, AppPaths.runtimes());
         LlamaCppEngine.resolver = runtimeManager;
+        LlamaCppEngine.models = modelManager;
         modelManager.autoSelectIfNone("lite".equals(editions.activeId()) ? "compact" : "large");
         engines = new EngineManager(modelManager, runtimeManager, settings);
         conversations = new ConversationStore(AppPaths.conversations());
