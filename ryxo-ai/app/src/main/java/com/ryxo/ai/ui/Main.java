@@ -8,12 +8,20 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.NodeOrientation;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -26,6 +34,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Main window: conversations on the left, the chat with Lisa in the middle, machine state along the bottom. */
@@ -35,6 +44,9 @@ public final class Main extends Application {
 
     { transcript.setPadding(new Insets(14)); }
     private final ListView<Conversation> conversationList = new ListView<Conversation>();
+    /** True while the list is showing the archive instead of the live conversations. */
+    private boolean showingArchived = false;
+    private Button archiveToggle;
     private Conversation current;
     private Label status;
     private BorderPane root;
@@ -231,15 +243,33 @@ public final class Main extends Application {
             open(c);
         });
 
+        archiveToggle = new Button();
+        archiveToggle.getStyleClass().add("nav");
+        archiveToggle.setMaxWidth(Double.MAX_VALUE);
+        archiveToggle.setOnAction(e -> { showingArchived = !showingArchived; refreshList(); });
+        archiveToggle.setVisible(false);
+        archiveToggle.setManaged(false);
+
         conversationList.setCellFactory(v -> new ListCell<Conversation>() {
             @Override protected void updateItem(Conversation c, boolean empty) {
                 super.updateItem(c, empty);
-                if (empty || c == null) {
-            setText(null);
-            return;
-        }
-        setText(c.displayTitle());
-        com.ryxo.ai.ui.Bidi.apply(this, c.displayTitle());
+                setContextMenu(null);
+                if (empty || c == null) { setText(null); setGraphic(null); return; }
+                Label name = new Label(rowTitle(c));
+                name.setMaxWidth(Double.MAX_VALUE);
+                Bidi.apply(name, rowTitle(c));
+                HBox.setHgrow(name, Priority.ALWAYS);
+                Button more = new Button("\u22EF");
+                more.getStyleClass().add("convmenu");
+                more.setOnAction(e -> {
+                    ContextMenu menu = new ContextMenu(rowMenu(c).toArray(new MenuItem[0]));
+                    menu.show(more, Side.RIGHT, 0, 0);
+                });
+                HBox row = new HBox(4, name, more);
+                row.setAlignment(Pos.CENTER_LEFT);
+                setText(null);
+                setGraphic(row);
+                setContextMenu(new ContextMenu(rowMenu(c).toArray(new MenuItem[0])));
             }
         });
         conversationList.getSelectionModel().selectedItemProperty().addListener((obs, was, is) -> {
@@ -324,7 +354,7 @@ public final class Main extends Application {
         addIfPresent(side, navImages, imagesNode);
         addIfPresent(side, navPerms, permissionsNode);
         addIfPresent(side, navNotes, notificationsNode);
-        side.getChildren().addAll(navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(navModels, fresh, archiveToggle, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
         // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
