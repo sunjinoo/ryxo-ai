@@ -43,6 +43,8 @@ public final class Main extends Application {
     private ModelsPage modelsPage;
     private MemoryPage memoryPage;
     private VoicePage voicePage;
+    private SetupPage setupPage;
+    private Region setupNode;
     private Region voiceNode;
     private Region memoryNode;
     private Scene scene;
@@ -69,6 +71,8 @@ public final class Main extends Application {
         memoryNode = memoryPage.build();
         voicePage = new VoicePage();
         voiceNode = voicePage.build();
+        setupPage = new SetupPage();
+        setupNode = setupPage.build();
         root.setLeft(sidebar());
         root.setCenter(chatNode);
         root.setBottom(statusBar());
@@ -82,7 +86,8 @@ public final class Main extends Application {
         stage.setTitle("RYXO AI - " + App.editions.active().name);
         stage.setScene(scene);
         stage.show();
-        show(App.settings.getString("ui.page", "chat"));
+        show(App.modelManager.installedBytes() == 0 && App.settings.getString("ui.page", "chat").equals("chat")
+                ? "setup" : App.settings.getString("ui.page", "chat"));
         if (App.settings.getBool("ui.settingsOpen", false)) toggleSettings();
 
         List<Conversation> all = App.conversations.list(false);
@@ -142,6 +147,10 @@ public final class Main extends Application {
         navMemory.getStyleClass().add("nav");
         navMemory.setMaxWidth(Double.MAX_VALUE);
         navMemory.setOnAction(e -> show("memory"));
+        Button navSetup = new Button("Setup");
+        navSetup.getStyleClass().add("nav");
+        navSetup.setMaxWidth(Double.MAX_VALUE);
+        navSetup.setOnAction(e -> show("setup"));
         Button navModels = new Button("Models");
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -153,7 +162,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navModels, fresh, conversationList, mic);
         sidebarNode = side;
         return side;
     }
@@ -294,7 +303,9 @@ public final class Main extends Application {
         boolean models = "models".equals(page);
         boolean mem = "memory".equals(page);
         boolean voi = "voice".equals(page);
-        root.setCenter(models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        boolean setup = "setup".equals(page);
+        root.setCenter(setup ? setupNode : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        if (setup && setupPage != null) setupPage.refresh();
         if (voi && voicePage != null) voicePage.refresh();
         if (models && modelsPage != null) modelsPage.refresh();
         if (mem && memoryPage != null) memoryPage.refresh();

@@ -45,11 +45,11 @@ public final class ModelsPage {
         list.getChildren().addAll(title, sub);
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
         list.getChildren().add(imageCard());
-        footnote.setText("Core install: about 6.1 GB, which is the chat engine, speech recognition, the runtimes and "
-                + "the application. Voice output is a separate component of about 5.01 GB (1.80 GB portable runtime "
-                + "plus 3.21 GB of voice files) and image generation a separate component of about 1.76 GB. Each one "
-                + "downloads only after you see its size and licence. Installed so far: "
-                + Util.humanBytes(App.modelManager.installedBytes()) + ".");
+        com.ryxo.ai.install.InstallPlan active = com.ryxo.ai.install.InstallPlan.forEdition(
+                App.editions.activeId(), com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
+        footnote.setText("The chosen edition, " + active.edition() + ", installs " + active.summary()
+                + " in total, and the Setup page lists every component with its own size and licence. "
+                + "Installed so far: " + Util.humanBytes(App.modelManager.installedBytes()) + ".");
         list.getChildren().add(footnote);
     }
 

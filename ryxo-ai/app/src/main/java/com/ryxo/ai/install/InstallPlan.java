@@ -103,8 +103,12 @@ public final class InstallPlan {
             String level = "lite".equals(editionId) ? "compact" : "large";
             ModelSpec spec = models.byLevel(level);
             if (spec == null) throw new IllegalStateException("the model catalog has no '" + level + "' engine");
+            int shard = 0;
             for (ModelFile f : spec.files) {
-                steps.add(new Step("engine:" + f.name, COMPONENT_CORE, spec.name, "engine-model", f.bytes, f.sha256,
+                shard++;
+                String label = spec.name + (spec.files.size() > 1
+                        ? " (shard " + shard + " of " + spec.files.size() + ")" : "");
+                steps.add(new Step("engine:" + f.name, COMPONENT_CORE, label, "engine-model", f.bytes, f.sha256,
                         f.url, spec.license, "models/" + spec.id + "/" + f.name, true, ""));
             }
             RuntimeComponent llama = runtimes.forPlatform("llm", platform, vulkan);
