@@ -171,6 +171,83 @@ public final class TestMain {
         }
     }
 
+    /** Section navigation, comparison and large files, all proved on files written here. */
+    private static void documentIntelligence() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-docs-test");
+            String md = "# Intro\nfirst line\nsecond line\n## Details\ndetail text here\n"
+                    + "3. Third part\nthird body\n";
+            java.nio.file.Path a = dir.resolve("a.md");
+            java.nio.file.Files.write(a, md.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            com.ryxo.ai.docs.DocumentOutline outline = com.ryxo.ai.docs.DocumentOutline.of(a);
+            java.util.List<com.ryxo.ai.docs.DocumentOutline.Section> sections = outline.sections();
+            check("a document's headings become sections", sections.size() == 3, String.valueOf(sections));
+            if (sections.size() == 3) {
+                check("a section keeps its own level and title",
+                        "Intro".equals(sections.get(0).title) && sections.get(0).level == 1
+                                && "Details".equals(sections.get(1).title) && sections.get(1).level == 2
+                                && "3. Third part".equals(sections.get(2).title) && sections.get(2).level == 1,
+                        String.valueOf(sections));
+                check("a section reads back only its own text",
+                        com.ryxo.ai.docs.DocumentOutline.textOf(a, sections.get(1)).trim()
+                                .equals("## Details\ndetail text here"),
+                        com.ryxo.ai.docs.DocumentOutline.textOf(a, sections.get(1)));
+            }
+            // A page break is a section, which is how a PDF is navigated.
+            java.nio.file.Path pdfText = dir.resolve("pages.txt");
+            java.nio.file.Files.write(pdfText, "one\f\ntwo\f\nthree".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.util.List<com.ryxo.ai.docs.DocumentOutline.Section> pages =
+                    com.ryxo.ai.docs.DocumentOutline.of(pdfText).sections();
+            check("a page break becomes a section, and the last page keeps the text after it",
+                    pages.size() == 2 && "Page 2".equals(pages.get(1).title) && pages.get(1).endLine == 3,
+                    String.valueOf(pages));
+
+            // A large document: 200,000 lines, a heading every thousand.
+            java.nio.file.Path big = dir.resolve("big.md");
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 200000; i++) {
+                if (i % 1000 == 0) b.append("## Part ").append(i / 1000).append('\n');
+                b.append("line ").append(i).append(" of the long document\n");
+            }
+            java.nio.file.Files.write(big, b.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            long bytes = java.nio.file.Files.size(big);
+            long started = System.currentTimeMillis();
+            com.ryxo.ai.docs.DocumentOutline bigOutline = com.ryxo.ai.docs.DocumentOutline.of(big);
+            long took = System.currentTimeMillis() - started;
+            check("a large document is outlined in one streaming pass",
+                    bigOutline.sections().size() == 200 && took < 4000 && bytes > 5_000_000,
+                    bytes + " bytes, " + bigOutline.sections().size() + " sections, " + took + " ms");
+
+            // Comparison: one section unchanged, one changed, one removed, one added.
+            java.nio.file.Path before = dir.resolve("before.md");
+            java.nio.file.Path after = dir.resolve("after.md");
+            java.nio.file.Files.write(before, ("# Same\nalpha beta gamma delta\n# Changed\n"
+                    + "the quick brown fox jumps over the lazy dog\n# Removed\nonly in the first\n")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.nio.file.Files.write(after, ("# Same\nalpha beta gamma delta\n# Changed\n"
+                    + "a completely different sentence about nothing at all\n# Added\nonly in the second\n")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.util.List<com.ryxo.ai.docs.DocumentComparison.Change> changes =
+                    com.ryxo.ai.docs.DocumentComparison.compare(before, after);
+            boolean same = false, changed = false, removed = false, added = false;
+            for (com.ryxo.ai.docs.DocumentComparison.Change c : changes) {
+                if ("Same".equals(c.title)) same = c.kind == com.ryxo.ai.docs.DocumentComparison.Kind.SAME;
+                if ("Changed".equals(c.title)) changed = c.kind == com.ryxo.ai.docs.DocumentComparison.Kind.CHANGED;
+                if ("Removed".equals(c.title)) removed = c.kind == com.ryxo.ai.docs.DocumentComparison.Kind.REMOVED;
+                if ("Added".equals(c.title)) added = c.kind == com.ryxo.ai.docs.DocumentComparison.Kind.ADDED;
+            }
+            check("a comparison says what changed, not that everything did", same && changed && removed && added,
+                    com.ryxo.ai.docs.DocumentComparison.summary(changes));
+        } catch (Exception e) {
+            check("document intelligence", false, String.valueOf(e));
+        } finally {
+            if (dir != null) {
+                try { com.ryxo.ai.core.Util.deleteTree(dir); } catch (Exception ignored) { }
+            }
+        }
+    }
+
     /** The controls around playback: the gap between sentences, holding the queue, and stop clearing what waits. */
     private static boolean speechQueueControls() {
         try {
@@ -843,9 +920,12 @@ public final class TestMain {
             release.await(2, java.util.concurrent.TimeUnit.SECONDS);
         }, () -> { });
         q.say("one");
-        q.say("one");
+        // Wait until the first line is actually being spoken, so what is queued afterwards is unambiguous.
+        long until = System.currentTimeMillis() + 2000;
+        while (said.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(10);
         q.say("two");
-        Thread.sleep(300);
+        q.say("two");   // a repeat of a line already waiting is dropped, not queued twice
+        Thread.sleep(150);
         check("the queue speaks one utterance at a time", q.isSpeaking() && said.size() == 1 && q.pendingCount() == 1,
                 "said=" + said + " pending=" + q.pendingCount());
         q.stop();
@@ -1159,6 +1239,7 @@ public final class TestMain {
         // The names come out of the shipped English table, so this fails if a persona is wired to the wrong key.
         String maleWords = englishWord(maleName);
         String femaleWords = englishWord(femaleName);
+        documentIntelligence();
         check("the assistant is named by the voice", "Alex".equals(maleWords) && "Lisa".equals(femaleWords)
                 && !maleName.equals(femaleName), maleWords + " / " + femaleWords);
         check("the Egyptian engine states that its own voice is male",
