@@ -71,7 +71,7 @@ public final class VoicePage {
         heard.setWrapText(true);
         mic.getChildren().addAll(micState, tryMic, heard);
 
-        VBox voices = card(I18n.t("voice.profiles"));
+        VBox voices = card(com.ryxo.ai.chat.Persona.t("profiles"));
         ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
         pick.getItems().addAll(VoiceProfile.ALL);
         String saved = App.settings.getString("voice.profile", VoiceProfile.defaultId());
@@ -91,7 +91,8 @@ public final class VoicePage {
             VoiceProfile p = pick.getValue();
             if (p != null) {
                 App.settings.set("voice.profile", p.id);
-                preview(I18n.t("chat.greeting"));
+                com.ryxo.ai.chat.Persona.useVoiceProfile(p.id);
+                preview(com.ryxo.ai.chat.Persona.t("greeting"));
             }
         });
         Label voicesNote = new Label(I18n.t("voice.note"));

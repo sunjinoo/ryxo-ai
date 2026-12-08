@@ -340,3 +340,21 @@ voice.totalWord	الإجمالي مع بيئة التشغيل المحمولة �
 voice.licenceWord	الترخيص
 voice.stateInstalled	منصّب، وكل ملف مطابق لبصمته المنشورة
 voice.stateMissing	مش منصّب
+persona.female.name	ليزا
+persona.female.hello	ليزا موجودة. كل شيء يبقى على هذا الجهاز.
+persona.female.thinking	ليزا بتفكر
+persona.female.readyShort	ليزا جاهزة.
+persona.female.ready	ليزا جاهزة: {engine}
+persona.female.prompt	اكتب لليزا، أو سجّل ملاحظة صوتية
+persona.female.profiles	أصوات ليزا
+persona.female.byline	حفظتها ليزا
+persona.female.greeting	ازيك، أنا ليزا.
+persona.male.name	أليكس
+persona.male.hello	أليكس موجود. كل شيء يبقى على هذا الجهاز.
+persona.male.thinking	أليكس بيفكر
+persona.male.readyShort	أليكس جاهز.
+persona.male.ready	أليكس جاهز: {engine}
+persona.male.prompt	اكتب لأليكس، أو سجّل ملاحظة صوتية
+persona.male.profiles	أصوات أليكس
+persona.male.byline	حفظها أليكس
+persona.male.greeting	ازيك، أنا أليكس.

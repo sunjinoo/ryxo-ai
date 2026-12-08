@@ -100,6 +100,8 @@ public final class App {
         voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());
         // The voice is given the sentence as it is said, not as it is typed. The rewrite is asked of the local
         // model once per distinct sentence, kept on disk, and it never holds up a playback.
+        com.ryxo.ai.chat.Persona.useVoiceProfile(settings.getString("voice.profile",
+                com.ryxo.ai.voice.VoiceProfile.defaultId()));
         spoken = new com.ryxo.ai.voice.SpokenText(AppPaths.root().resolve("voice/spoken-text.tsv"));
         // Only the large engine rewrites. Measured on the small one, the rewrite mangled a sentence that was merely
         // misspelled ("ya mohamed" came back as a different word), and a bad rewrite is worse than the original.

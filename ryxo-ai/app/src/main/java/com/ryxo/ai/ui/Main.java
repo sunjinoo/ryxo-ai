@@ -111,7 +111,7 @@ public final class Main extends Application {
                 () -> Platform.runLater(() -> {
                     // The bar says the state in a few words. The engine's own description carries a path and a
                     // version and used to run off the end of the bar, so it goes to the log where it can be read.
-                    status.setText(I18n.t("status.readyShort"));
+                    status.setText(com.ryxo.ai.chat.Persona.t("readyShort"));
                     com.ryxo.ai.core.Log.info("engine", App.engines.describe());
                 }),
                 err -> Platform.runLater(() -> {
@@ -160,7 +160,7 @@ public final class Main extends Application {
                     () -> Platform.runLater(() -> {
                     // The bar says the state in a few words. The engine's own description carries a path and a
                     // version and used to run off the end of the bar, so it goes to the log where it can be read.
-                    status.setText(I18n.t("status.readyShort"));
+                    status.setText(com.ryxo.ai.chat.Persona.t("readyShort"));
                     com.ryxo.ai.core.Log.info("engine", App.engines.describe());
                 }),
                     err -> Platform.runLater(() -> {
@@ -322,7 +322,7 @@ public final class Main extends Application {
 
         input = new TextArea();
         input.setMinWidth(120);
-        input.setPromptText(I18n.t("shell.prompt"));
+        input.setPromptText(com.ryxo.ai.chat.Persona.t("prompt"));
         input.setPrefRowCount(2);
         input.setWrapText(true);
 
@@ -506,7 +506,7 @@ public final class Main extends Application {
         transcript.getChildren().clear();
         for (Message m : c.messages) transcript.getChildren().add(bubble(m));
         if (c.messages.isEmpty()) {
-            Label hello = new Label(I18n.t("chat.hello"));
+            Label hello = new Label(com.ryxo.ai.chat.Persona.t("hello"));
             hello.getStyleClass().add("dim");
             transcript.getChildren().add(hello);
         }
@@ -520,7 +520,7 @@ public final class Main extends Application {
         box.setMaxWidth(760);
         box.setMinWidth(0);
 
-        Label who = Bidi.apply(new Label(user ? I18n.t("chat.you") : I18n.t("chat.lisa")), m.text);
+        Label who = Bidi.apply(new Label(user ? I18n.t("chat.you") : com.ryxo.ai.chat.Persona.name()), m.text);
         who.getStyleClass().add("dim");
         Button copyAll = new Button(I18n.t("Copy"));
         copyAll.getStyleClass().add("button");
@@ -572,7 +572,7 @@ public final class Main extends Application {
         pending.getStyleClass().add("label");
         pending.setWrapText(true);
         transcript.getChildren().add(pending);
-        status.setText(I18n.t("chat.thinking"));
+        status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
         App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
                 Platform.runLater(() -> pending.setText(pending.getText() + piece));

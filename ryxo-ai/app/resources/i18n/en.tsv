@@ -340,3 +340,21 @@ voice.totalWord	Total with the portable runtime to download
 voice.licenceWord	Licence
 voice.stateInstalled	installed, every file matches its published checksum
 voice.stateMissing	not installed
+persona.female.name	Lisa
+persona.female.hello	Lisa is here. Everything stays on this machine.
+persona.female.thinking	Lisa is thinking
+persona.female.readyShort	Lisa is ready.
+persona.female.ready	Lisa is ready: {engine}
+persona.female.prompt	Write to Lisa, or record a voice note
+persona.female.profiles	Lisa's voices
+persona.female.byline	Saved by Lisa
+persona.female.greeting	Hello, I'm Lisa.
+persona.male.name	Alex
+persona.male.hello	Alex is here. Everything stays on this machine.
+persona.male.thinking	Alex is thinking
+persona.male.readyShort	Alex is ready.
+persona.male.ready	Alex is ready: {engine}
+persona.male.prompt	Write to Alex, or record a voice note
+persona.male.profiles	Alex's voices
+persona.male.byline	Saved by Alex
+persona.male.greeting	Hello, I'm Alex.

@@ -105,7 +105,7 @@ public final class MemoryPage {
 
     /** Says where an entry came from in words; internal ids stay out of the interface. */
     private static String sourceLabel(String source) {
-        if (source == null || source.isEmpty()) return I18n.t("mem.byLisa");
+        if (source == null || source.isEmpty()) return com.ryxo.ai.chat.Persona.t("byline");
         if (source.startsWith("added by hand")) return I18n.t("mem.byHand");
         return I18n.t("mem.fromChat");
     }
