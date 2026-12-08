@@ -54,6 +54,8 @@ public final class Main extends Application {
     private PermissionsPage permissionsPage;
     private NotificationsPage notificationsPage;
     private Region notificationsNode;
+    private Label editionBadge;
+    private Label statusEdition;
     private Region imagesNode;
     private Region permissionsNode;
     private Region documentsNode;
@@ -111,7 +113,11 @@ public final class Main extends Application {
                     () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
                     err -> Platform.runLater(() -> {
                     status.setText(err);
-                    com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                    // "No model is active" is the normal state before anything is installed, not a failure worth a
+                    // notification; only a real start-up failure is recorded.
+                    if (err != null && !err.toLowerCase().contains("no model is active")) {
+                        com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                    }
                 }));
         });
         root.setLeft(sidebar());
@@ -142,7 +148,11 @@ public final class Main extends Application {
                 () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
                 err -> Platform.runLater(() -> {
                     status.setText(err);
-                    com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                    // "No model is active" is the normal state before anything is installed, not a failure worth a
+                    // notification; only a real start-up failure is recorded.
+                    if (err != null && !err.toLowerCase().contains("no model is active")) {
+                        com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                    }
                 }));
     }
 
@@ -153,7 +163,8 @@ public final class Main extends Application {
 
         Label brand = new Label("RYXO AI");
         brand.getStyleClass().add("brand");
-        Label edition = new Label(App.editions.active().name + " edition");
+        editionBadge = new Label(App.editions.active().name + " edition");
+        Label edition = editionBadge;
         edition.getStyleClass().add("dim");
 
         Button fresh = new Button("+ New conversation");
@@ -310,7 +321,8 @@ public final class Main extends Application {
     private Region statusBar() {
         status = new Label("Starting");
         status.getStyleClass().add("dim");
-        Label edition = new Label(App.editions.active().name + "  |  offline");
+        statusEdition = new Label(App.editions.active().name + "  |  offline");
+        Label edition = statusEdition;
         edition.getStyleClass().add("dim");
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
@@ -402,6 +414,8 @@ public final class Main extends Application {
         if (models && modelsPage != null) modelsPage.refresh();
         if (mem && memoryPage != null) memoryPage.refresh();
         App.settings.setQuiet("ui.page", page);
+        if (editionBadge != null) editionBadge.setText(App.editions.active().name + " edition");
+        if (statusEdition != null) statusEdition.setText(App.editions.active().name + "  |  offline");
     }
 
     private void refreshList() {

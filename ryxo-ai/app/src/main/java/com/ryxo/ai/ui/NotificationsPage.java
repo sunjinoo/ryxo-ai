@@ -58,7 +58,7 @@ public final class NotificationsPage {
             Label head = new Label((e.read ? "" : "* ") + e.title + "  (" + e.kind + ")");
             head.getStyleClass().add("label");
             head.setWrapText(true);
-            Label when = new Label(e.ts + (e.body.isEmpty() ? "" : "  " + e.body));
+            Label when = new Label(when(e.ts) + (e.body.isEmpty() ? "" : "  " + e.body));
             when.getStyleClass().add("dim");
             when.setWrapText(true);
             box.getChildren().addAll(head, when);
@@ -66,6 +66,19 @@ public final class NotificationsPage {
         }
         status.setText(entries.size() + (entries.size() == 1 ? " entry, " : " entries, ") + Notifications.unread()
                 + " unread.");
+    }
+
+    /** Stored as UTC ISO; shown in the user's own time, to the second. */
+    private static String when(String ts) {
+        if (ts == null || ts.isEmpty()) return "";
+        try {
+            java.time.Instant instant = java.time.Instant.parse(ts);
+            return java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                    .withZone(java.time.ZoneId.systemDefault()).format(instant);
+        } catch (RuntimeException e) {
+            String trimmed = ts.length() > 19 ? ts.substring(0, 19) : ts;
+            return trimmed.replace('T', ' ');
+        }
     }
 
     private Label dim(String text) {
