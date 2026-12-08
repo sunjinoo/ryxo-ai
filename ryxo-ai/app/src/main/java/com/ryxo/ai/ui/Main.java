@@ -13,6 +13,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
@@ -265,9 +266,12 @@ public final class Main extends Application {
                 HBox.setHgrow(name, Priority.ALWAYS);
                 // The glyph is a label, and the row itself answers the click. A button here took the click and then
                 // never ran its action, so the button was there to look at and did nothing when it was pressed.
-                Label more = new Label("\u22EF");
+                // A menu button, so JavaFX opens the menu itself on the press, the same way it opens the right-click
+                // menu. Calling show() from a handler put the menu up and took it down again in the same moment.
+                MenuButton more = new MenuButton("\u22EF");
                 more.getStyleClass().add("convmenu");
                 more.setMinWidth(Region.USE_PREF_SIZE);
+                more.getItems().setAll(rowMenu(c));
                 // The folder tag is its own label so it keeps its place: the name gives up width first, the tag
                 // never does, and the menu button stays where it can be clicked.
                 String folder = rowFolder(c);
@@ -287,16 +291,6 @@ public final class Main extends Application {
                 row.setMinWidth(0);
                 row.maxWidthProperty().bind(widthProperty().subtract(20));
                 // A click on the menu glyph at the end of the row opens the same menu a right click does.
-                // Opened on the press, the same moment the row's own right-click menu opens. Opened any later the menu
-                // was put up and taken down again before it could be used.
-                setOnMousePressed(e -> {
-                    if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY
-                            && e.getX() >= getWidth() - more.getWidth() - 12) {
-                        e.consume();
-                        ContextMenu menu = new ContextMenu(rowMenu(c).toArray(new MenuItem[0]));
-                        menu.show(more, Side.RIGHT, 0, 0);
-                    }
-                });
                 setText(null);
                 setGraphic(row);
                 setContextMenu(new ContextMenu(rowMenu(c).toArray(new MenuItem[0])));
