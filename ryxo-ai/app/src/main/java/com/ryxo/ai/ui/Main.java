@@ -105,7 +105,8 @@ public final class Main extends Application {
         App.engines.prepareAsync(
                 () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
                 err -> Platform.runLater(() -> {
-                    status.setText(err);
+                    status.setText(err != null && err.toLowerCase().contains("no model is active")
+                            ? I18n.t("engine.noModel") : err);
                     // "No model is active" is the normal state before anything is installed, not a failure worth a
                     // notification; only a real start-up failure is recorded.
                     if (err != null && !err.toLowerCase().contains("no model is active")) {
@@ -148,7 +149,8 @@ public final class Main extends Application {
             App.engines.prepareAsync(
                     () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
                     err -> Platform.runLater(() -> {
-                    status.setText(err);
+                    status.setText(err != null && err.toLowerCase().contains("no model is active")
+                            ? I18n.t("engine.noModel") : err);
                     // "No model is active" is the normal state before anything is installed, not a failure worth a
                     // notification; only a real start-up failure is recorded.
                     if (err != null && !err.toLowerCase().contains("no model is active")) {
@@ -339,7 +341,7 @@ public final class Main extends Application {
                 input.appendText("\n\n" + f.getName() + ":\n" + text);
             } catch (Exception ex) {
                 input.appendText("\n\n[" + f.getAbsolutePath() + "]");
-                status.setText("Not a text file; PDF and Office files open from the Documents page.");
+                status.setText(I18n.t("chat.notTextFile"));
             }
         });
 
@@ -414,7 +416,7 @@ public final class Main extends Application {
                     }
                 }
                 done = true;
-                status.setText("Added the dropped file to the message");
+                status.setText(I18n.t("chat.droppedFile"));
             }
             ev.setDropCompleted(done);
             ev.consume();
@@ -484,7 +486,7 @@ public final class Main extends Application {
         box.setMaxWidth(760);
         box.setMinWidth(0);
 
-        Label who = Bidi.apply(new Label(user ? "You" : "Lisa"), m.text);
+        Label who = Bidi.apply(new Label(user ? I18n.t("chat.you") : I18n.t("chat.lisa")), m.text);
         who.getStyleClass().add("dim");
         Button copyAll = new Button(I18n.t("Copy"));
         copyAll.getStyleClass().add("button");
@@ -526,7 +528,7 @@ public final class Main extends Application {
         ClipboardContent content = new ClipboardContent();
         content.putString(text == null ? "" : text);
         Clipboard.getSystemClipboard().setContent(content);
-        status.setText("Copied " + (text == null ? 0 : text.length()) + " characters");
+        status.setText(I18n.t("chat.copied", "n", String.valueOf(text == null ? 0 : text.length())));
     }
 
     private void sendMessage(String text) {
@@ -536,7 +538,7 @@ public final class Main extends Application {
         pending.getStyleClass().add("label");
         pending.setWrapText(true);
         transcript.getChildren().add(pending);
-        status.setText("Lisa is thinking");
+        status.setText(I18n.t("chat.thinking"));
         App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
                 Platform.runLater(() -> pending.setText(pending.getText() + piece));
@@ -546,7 +548,7 @@ public final class Main extends Application {
                 Platform.runLater(() -> {
                     transcript.getChildren().remove(pending);
                     transcript.getChildren().add(bubble(assistant));
-                    status.setText("Ready");
+                    status.setText(I18n.t("chat.ready"));
                     refreshList();
                 });
             }

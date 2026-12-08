@@ -273,3 +273,41 @@ wizard.readyNote	Everything stays on this machine. You can install or remove com
 wizard.startChatting	Start chatting
 wizard.next	Next
 wizard.stoppedPrefix	Stopped:
+editions.infinity.tagline	The complete assistant.
+editions.infinity.limit	11.24 GB: the 6.05 GB core (engine, runtime and speech recognition) plus the 5.18 GB Egyptian voice component. The 1.80 GB image component is optional on top. Each component is downloaded during installation, only after its size and licence are shown.
+editions.max.tagline	The assistant, without the workshop.
+editions.max.limit	About 7.27 GB: the full 7B engine and its runtime (5.47 GB) plus the 1.80 GB image component. No voice, and no speech recognition either, so the recognition files are not downloaded at all.
+editions.lite.tagline	A local assistant for everyday work.
+editions.lite.limit	About 0.55 GB: the small engine, the llama.cpp runtime and the application. No voice, no image generation, no extra tools. Chat length is not capped by the application.
+plan.gb	{size} GB
+plan.summaryOptional	{size} plus {optional} optional
+plan.sttModel	Speech recognition model
+plan.imageModel	Image model (SD 1.5, Q8_0)
+plan.pythonRuntime	Portable Python runtime for the voice
+plan.voiceModel	Egyptian voice: {name}
+models.state.NOT_INSTALLED	Not installed
+models.state.DOWNLOADING	Downloading
+models.state.PAUSED	Paused
+models.state.VERIFYING	Verifying
+models.state.INSTALLED	Installed
+models.state.ERROR	Error
+chat.you	You
+chat.lisa	Lisa
+chat.notTextFile	Not a text file; PDF and Office files open from the Documents page.
+chat.droppedFile	Added the dropped file to the message
+chat.copied	Copied {n} characters
+chat.thinking	Lisa is thinking
+chat.ready	Ready
+engine.noModel	No model is active
+image.msgNoRuntime	Image generation needs the stable-diffusion.cpp runtime, which is not installed. Install it from Models, image generation.
+image.msgNoModel	Image generation needs a licensed image model, which is not installed. Install it from Models, image generation.
+image.msgModelWord	image model
+image.msgReady	Ready: {model} through stable-diffusion.cpp{licence}.
+voice.profile.soft.desc	Quiet and unhurried, for late sessions.
+voice.profile.natural.desc	The default: an ordinary pace and a middle pitch.
+voice.profile.energetic.desc	Quicker and brighter, for short answers.
+voice.profile.deep.desc	Low and deliberate, close to a narration voice.
+voice.profile.clear.desc	Even and unhurried, for numbers and technical readings.
+voice.profile.friendly.desc	Warmer and a little slower, for conversation.
+models.imageWhat	A text engine cannot make pictures. This is a separate runtime and a licensed image model, downloaded only if you ask for it.
+models.imageLicence	Licence: CreativeML Open RAIL-M. This is not MIT or Apache: commercial use is allowed under its use restrictions, and the terms are shown before download.

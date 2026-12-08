@@ -1,5 +1,6 @@
 package com.ryxo.ai.image;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Log;
 import com.ryxo.ai.core.Util;
 import com.ryxo.ai.engine.RuntimeCatalog;
@@ -68,17 +69,15 @@ public final class ImageService {
     public String message() {
         switch (state()) {
             case NO_RUNTIME:
-                return "Image generation needs the stable-diffusion.cpp runtime, which is not installed. "
-                        + "Install it from Models, image generation.";
+                return I18n.t("image.msgNoRuntime");
             case NO_MODEL:
-                return "Image generation needs a licensed image model, which is not installed. "
-                        + "Install it from Models, image generation.";
+                return I18n.t("image.msgNoModel");
             case ERROR:
                 return lastError;
             default:
                 RuntimeComponent m = model();
-                return "Ready: " + (m == null ? "image model" : m.id) + " through stable-diffusion.cpp"
-                        + (m == null ? "" : " (" + m.license + ")") + ".";
+                return I18n.t("image.msgReady", "model", m == null ? I18n.t("image.msgModelWord") : m.id,
+                        "licence", m == null ? "" : " (" + m.license + ")");
         }
     }
 

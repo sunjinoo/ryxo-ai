@@ -59,7 +59,9 @@ public final class VoicePage {
         for (VoiceProfile p : VoiceProfile.ALL) if (p.id.equals(saved)) pick.setValue(p);
         pick.setConverter(new javafx.util.StringConverter<VoiceProfile>() {
             @Override public String toString(VoiceProfile p) {
-                return p == null ? "" : p.name + "  (" + p.nameAr + ")  -  " + p.description;
+                if (p == null) return "";
+                String label = I18n.isRtl() ? p.nameAr + "  (" + p.name + ")" : p.name + "  (" + p.nameAr + ")";
+                return label + "  -  " + I18n.or("voice.profile." + p.id + ".desc", p.description);
             }
 
             @Override public VoiceProfile fromString(String s) { return null; }

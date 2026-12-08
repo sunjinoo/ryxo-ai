@@ -64,6 +64,13 @@ public final class I18n {
         return v != null ? v : key;
     }
 
+    /** Catalogue text when the catalogue has the key, otherwise the caller's own value (data, not interface text). */
+    public static String or(String key, String fallback) {
+        String v = strings.get(key);
+        if (v == null) v = fallback;
+        return v;
+    }
+
     public static String t(String key, Object... args) {
         String v = t(key);
         for (int i = 0; i + 1 < args.length; i += 2) v = v.replace("{" + args[i] + "}", String.valueOf(args[i + 1]));

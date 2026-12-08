@@ -69,7 +69,7 @@ public final class ModelsPage {
         Label hash = new Label("sha256 " + (spec.files.isEmpty() ? "" : Util.ellipsis(spec.files.get(0).sha256, 24)));
         hash.getStyleClass().add("dim");
 
-        Label state = new Label(st.state + (st.active ? "  " + I18n.t("models.active") : "")
+        Label state = new Label(I18n.or("models.state." + st.state.name(), st.state.name()) + (st.active ? "  " + I18n.t("models.active") : "")
                 + (st.totalBytes > 0 ? "  " + st.percentLabel() : "")
                 + (st.error == null || st.error.isEmpty() ? "" : "  " + st.error));
         state.getStyleClass().add("label");
@@ -129,12 +129,10 @@ public final class ModelsPage {
         box.getStyleClass().add("card");
         Label name = new Label(I18n.t("Image generation  (optional)"));
         name.getStyleClass().add("label");
-        Label what = new Label("A text engine cannot make pictures. This is a separate runtime and a licensed image "
-                + "model, downloaded only if you ask for it.");
+        Label what = new Label(I18n.t("models.imageWhat"));
         what.getStyleClass().add("dim");
         what.setWrapText(true);
-        Label licence = new Label("Licence: CreativeML Open RAIL-M. This is not MIT or Apache: commercial use is "
-                + "allowed under its use restrictions, and the terms are shown before download.");
+        Label licence = new Label(I18n.t("models.imageLicence"));
         licence.getStyleClass().add("dim");
         licence.setWrapText(true);
         Label size = new Label(I18n.t("This component is 1.76 GB. It is not part of the 6.1 GB core install."));
@@ -148,7 +146,8 @@ public final class ModelsPage {
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 App.images.install((f, done, total, speed) -> Platform.runLater(() ->
-                        state.setText("Downloading " + f + "  " + Util.humanBytes(done) + " of " + Util.humanBytes(total))));
+                        state.setText(I18n.t("models.downloading", "file", f, "done", Util.humanBytes(done),
+                                "total", Util.humanBytes(total)))));
                 Platform.runLater(() -> state.setText(App.images.message()));
             }, "image-install");
             t.setDaemon(true);

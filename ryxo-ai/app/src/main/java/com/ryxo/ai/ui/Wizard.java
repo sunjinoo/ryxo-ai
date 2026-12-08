@@ -136,7 +136,7 @@ public final class Wizard {
             name.getStyleClass().add("label");
             Label size = new Label(p.summary());
             size.getStyleClass().add("label");
-            Label detail = new Label(e.limit);
+            Label detail = new Label(I18n.or("editions." + e.id + ".limit", e.limit));
             detail.getStyleClass().add("dim");
             detail.setWrapText(true);
             Button pick = new Button(e.id.equals(editionId) ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));

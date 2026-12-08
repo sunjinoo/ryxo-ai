@@ -1,5 +1,6 @@
 package com.ryxo.ai.install;
 
+import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.engine.RuntimeCatalog;
 import com.ryxo.ai.engine.RuntimeComponent;
@@ -119,7 +120,7 @@ public final class InstallPlan {
                 if (stt != null) steps.add(runtimeStep(stt, COMPONENT_CORE, "recognition-runtime"));
                 RuntimeComponent sttModel = runtimes.byId(DEFAULT_STT_MODEL);
                 if (sttModel != null) {
-                    steps.add(new Step("stt-model:" + sttModel.id, COMPONENT_CORE, "Speech recognition model",
+                    steps.add(new Step("stt-model:" + sttModel.id, COMPONENT_CORE, I18n.t("plan.sttModel"),
                             "recognition-model", sttModel.bytes, sttModel.sha256, sttModel.url, sttModel.license,
                             "runtimes/stt-models/" + sttModel.id, !sttModel.sha256.isEmpty(), ""));
                 }
@@ -132,14 +133,14 @@ public final class InstallPlan {
             if (sd != null) steps.add(runtimeStep(sd, COMPONENT_IMAGES, "image-runtime", optional));
             RuntimeComponent sdModel = runtimes.byId("sd15-gguf-q8");
             if (sdModel != null) {
-                steps.add(new Step("image-model:" + sdModel.id, COMPONENT_IMAGES, "Image model (SD 1.5, Q8_0)",
+                steps.add(new Step("image-model:" + sdModel.id, COMPONENT_IMAGES, I18n.t("plan.imageModel"),
                         "image-model", sdModel.bytes, sdModel.sha256, sdModel.url, sdModel.license,
                         "runtimes/image-models/" + sdModel.id, !sdModel.sha256.isEmpty(), optional, ""));
             }
         }
 
         if (edition.components.contains(COMPONENT_VOICE)) {
-            steps.add(new Step("voice:python", COMPONENT_VOICE, "Portable Python runtime for the voice",
+            steps.add(new Step("voice:python", COMPONENT_VOICE, I18n.t("plan.pythonRuntime"),
                     "voice-runtime", PORTABLE_PYTHON_BYTES, "", "", "Python (PSF) and pinned wheels (BSD/MIT/Apache-2.0)",
                     "voice/python", false,
                     "Built and measured on the build machine. The distributable archive is not produced yet, so this "
@@ -147,7 +148,7 @@ public final class InstallPlan {
             TtsModelManifest voice = TtsModelManifest.namaa();
             for (TtsComponent c : voice.components) {
                 if (!c.required || c.bytes <= 0) continue;
-                steps.add(new Step("voice:" + c.name, COMPONENT_VOICE, "Egyptian voice: " + c.name, "voice-model",
+                steps.add(new Step("voice:" + c.name, COMPONENT_VOICE, I18n.t("plan.voiceModel", "name", c.name), "voice-model",
                         c.bytes, c.sha256, c.url(), voice.license, "voice/model/" + c.name, !c.sha256.isEmpty(), ""));
             }
         }
@@ -208,17 +209,14 @@ public final class InstallPlan {
 
     /** Gigabytes as the product quotes them: decimal, two places. */
     public String totalGb() {
-        return String.format("%.2f GB", totalBytes() / 1_000_000_000.0);
+        return I18n.t("plan.gb", "size", String.format("%.2f", totalBytes() / 1_000_000_000.0));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */
     public String summary() {
-        StringBuilder b = new StringBuilder(totalGb());
-        if (optionalBytes() > 0) {
-            b.append(" plus ").append(String.format("%.2f GB", optionalBytes() / 1_000_000_000.0))
-                    .append(" optional");
-        }
-        return b.toString();
+        if (optionalBytes() <= 0) return totalGb();
+        return I18n.t("plan.summaryOptional", "size", totalGb(), "optional",
+                I18n.t("plan.gb", "size", String.format("%.2f", optionalBytes() / 1_000_000_000.0)));
     }
 
     public String table() {

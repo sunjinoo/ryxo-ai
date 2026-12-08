@@ -273,3 +273,41 @@ wizard.readyNote	كل شيء يبقى على هذا الجهاز. يمكنك ت�
 wizard.startChatting	ابدأ المحادثة
 wizard.next	التالي
 wizard.stoppedPrefix	توقف:
+editions.infinity.tagline	المساعد الكامل.
+editions.infinity.limit	11.24 غيغابايت: النواة 6.05 غيغابايت (المحرّك وبيئة التشغيل والتعرّف على الكلام) زائد مكوّن الصوت المصري 5.18 غيغابايت. ومكوّن الصور 1.80 غيغابايت اختياري فوق ذلك. يُنزَّل كل مكوّن أثناء التنصيب، وبعد عرض حجمه ورخصته فقط.
+editions.max.tagline	المساعد، بلا ورشة العمل.
+editions.max.limit	نحو 7.27 غيغابايت: محرّك 7B الكامل وبيئة تشغيله (5.47 غيغابايت) زائد مكوّن الصور 1.80 غيغابايت. لا صوت ولا تعرّف على الكلام، فلا تُنزَّل ملفات التعرّف إطلاقاً.
+editions.lite.tagline	مساعد محلي للعمل اليومي.
+editions.lite.limit	نحو 0.55 غيغابايت: المحرّك الصغير وبيئة llama.cpp والتطبيق. لا صوت ولا توليد صور ولا أدوات إضافية. وطول المحادثة غير محدود في التطبيق.
+plan.gb	{size} غيغابايت
+plan.summaryOptional	{size} زائد {optional} اختيارية
+plan.sttModel	نموذج التعرّف على الكلام
+plan.imageModel	نموذج الصور (SD 1.5, Q8_0)
+plan.pythonRuntime	بيئة Python محمولة للصوت
+plan.voiceModel	الصوت المصري: {name}
+models.state.NOT_INSTALLED	غير منصّب
+models.state.DOWNLOADING	جارٍ التنزيل
+models.state.PAUSED	متوقف مؤقتاً
+models.state.VERIFYING	جارٍ التحقق
+models.state.INSTALLED	منصّب
+models.state.ERROR	خطأ
+chat.you	أنت
+chat.lisa	ليزا
+chat.notTextFile	الملف ده مش ملف نصي؛ ملفات PDF وOffice بتتفتح من صفحة المستندات.
+chat.droppedFile	الملف اللي وقعته اتضاف للرسالة
+chat.copied	اتنقل {n} حرف
+chat.thinking	ليزا بتفكر
+chat.ready	جاهز
+engine.noModel	مفيش موديل شغال
+image.msgNoRuntime	توليد الصور محتاج بيئة stable-diffusion.cpp، وهي مش متسطبة. سطّبها من الموديلات، توليد الصور.
+image.msgNoModel	توليد الصور محتاج موديل صور مرخّص، وهو مش متسطب. سطّبه من الموديلات، توليد الصور.
+image.msgModelWord	موديل الصور
+image.msgReady	جاهز: {model} من خلال stable-diffusion.cpp{licence}.
+voice.profile.soft.desc	هادئ ومتأني، للجلسات المتأخرة.
+voice.profile.natural.desc	الافتراضي: سرعة عادية ونبرة متوسطة.
+voice.profile.energetic.desc	أسرع وأنشط، للردود القصيرة.
+voice.profile.deep.desc	صوت عميق ومتأني، قريب من صوت الراوي.
+voice.profile.clear.desc	ثابت ومتأني، للأرقام والقراءة التقنية.
+voice.profile.friendly.desc	أدفأ وأبطأ شوية، للكلام العادي.
+models.imageWhat	محرك النصوص مش بيعمل صور. ده برنامج منفصل وموديل صور مرخّص، وبيتنزل بس لو إنت طلبته.
+models.imageLicence	الترخيص: CreativeML Open RAIL-M. ده مش MIT ولا Apache: الاستخدام التجاري مسموح بشرط الالتزام بقيود الاستخدام، والشروط بتظهر قبل التنزيل.
