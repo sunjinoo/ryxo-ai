@@ -99,12 +99,10 @@ public final class VoicePage {
             t.setDaemon(true);
             t.start();
         });
-        Label speechLimit = new Label(I18n.t("voice.limit",
+        Region speechLimit = Paragraph.of(I18n.t("voice.limit",
                 "files", Util.humanBytes(models.manifest().totalBytes()),
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
-                "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)));
-        speechLimit.getStyleClass().add("dim");
-        speechLimit.setWrapText(true);
+                "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
         speech.getChildren().addAll(speechState, install, speechLimit);
 
         VBox wake = card(I18n.t("Wake word"));

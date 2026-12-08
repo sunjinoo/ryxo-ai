@@ -144,14 +144,10 @@ public final class SetupPage {
         HBox.setHgrow(box, Priority.ALWAYS);
         Label name = new Label(e.name + (active ? "  " + I18n.t("setup.chosen") : ""));
         name.getStyleClass().add("label");
-        Label tagline = new Label(I18n.or("editions." + e.id + ".tagline", e.tagline));
-        tagline.getStyleClass().add("dim");
-        tagline.setWrapText(true);
+        Region tagline = Paragraph.of(I18n.or("editions." + e.id + ".tagline", e.tagline), "dim");
         Label size = new Label(p.summary());
         size.getStyleClass().add("label");
-        Label detail = new Label(I18n.or("editions." + e.id + ".limit", e.limit));
-        detail.getStyleClass().add("dim");
-        detail.setWrapText(true);
+        Region detail = Paragraph.of(I18n.or("editions." + e.id + ".limit", e.limit), "dim");
         Button choose = new Button(active ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
         choose.setDisable(active || busy);
         choose.setOnAction(ev -> {
