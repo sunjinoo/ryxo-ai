@@ -61,7 +61,7 @@ public final class CommandSpeechEngine implements SpeechEngine {
     @Override
     public void speak(String text, VoiceProfile profile, String languageCode) throws Exception {
         if (!available()) throw new IOException(reason());
-        String clean = ArabicTextNormalizer.clean(text);
+        String clean = ArabicTextNormalizer.normalize(text);
         List<String> cmd = new ArrayList<String>();
         if (command.endsWith("powershell")) {
             cmd.add(command);

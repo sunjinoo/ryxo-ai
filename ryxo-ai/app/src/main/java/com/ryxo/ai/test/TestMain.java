@@ -59,6 +59,7 @@ public final class TestMain {
         testSpeechQueue();
         testEngineStrings();
         testVadAndWakeWord();
+        testArabicNumbers();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -508,6 +509,20 @@ public final class TestMain {
         release.countDown();
         Thread.sleep(200);
         check("a stop throws away what is waiting", q.pendingCount() == 0, "pending=" + q.pendingCount());
+    }
+
+    /** Numbers, times and percentages reach the voice as words, which is what it can actually read. */
+    private static void testArabicNumbers() {
+        check("the number 5 is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("5").equals("خمسة"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("5"));
+        check("the number 21 is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("21").equals("واحد و عشرين"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("21"));
+        check("the number 100 is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("100").equals("مية"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("100"));
+        check("the number 1500 is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("1500").equals("ألف و خمسمية"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.words("1500"));
+        check("a percentage is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("50%").contains("خمسين في المية"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("50%"));
+        check("a time is spoken", com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("12:30").contains("اتناشر و نص"), com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("12:30"));
+        String spoken = com.ryxo.ai.voice.tts.ArabicTextNormalizer.normalize("عندك 3 ملفات 😀");
+        check("a digit becomes a word and an emoji is dropped", spoken.contains("تلاتة") && spoken.indexOf(0x1F600) < 0, spoken);
+        java.util.List<String> parts = com.ryxo.ai.voice.tts.ArabicTextNormalizer.chunks("الأول جملة طويلة شوية هنا. التاني جملة طويلة شوية هنا. التالت جملة طويلة شوية هنا.", 60);
+        check("a long answer is split into speakable pieces", parts.size() >= 2 && parts.size() <= 4, String.valueOf(parts));
     }
 
     /** Where speech starts and stops, and which words woke the assistant. */
