@@ -1,0 +1,173 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.core.Util;
+import com.ryxo.ai.image.ImageService;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Image generation: the component's size and licence before it downloads, then a prompt and a real local run. */
+public final class ImagesPage {
+
+    private final VBox list = new VBox(10);
+    private final Label status = new Label();
+    private final ProgressBar bar = new ProgressBar(0);
+    private final TextField prompt = new TextField();
+    private final TextField size = new TextField("512x512");
+    private final TextField steps = new TextField("20");
+    private final VBox output = new VBox(6);
+    private boolean busy;
+
+    public Region build() {
+        list.setPadding(new Insets(16));
+        status.getStyleClass().add("dim");
+        status.setWrapText(true);
+        prompt.setPromptText("Describe the image");
+        prompt.setPrefWidth(420);
+        size.setPrefWidth(90);
+        steps.setPrefWidth(60);
+        bar.setMaxWidth(Double.MAX_VALUE);
+        bar.setVisible(false);
+        ScrollPane scroll = new ScrollPane(list);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        refresh();
+        return scroll;
+    }
+
+    public void refresh() {
+        list.getChildren().clear();
+        Label title = new Label("Images");
+        title.getStyleClass().add("brand");
+        Label sub = new Label("Images are made on this machine by a separate local model. It is not part of any edition "
+                + "by default: it is 1.76 GB and carries the CreativeML Open RAIL-M licence, so it downloads only when "
+                + "you ask for it.");
+        sub.getStyleClass().add("dim");
+        sub.setWrapText(true);
+        list.getChildren().addAll(title, sub, status);
+
+        ImageService images = App.images;
+        if (images.runtime() == null) {
+            list.getChildren().add(dim("No image runtime is recorded for this platform."));
+            return;
+        }
+        boolean installed = images.state() == ImageService.State.READY;
+        Label stateLabel = new Label(stateWord(images.state()) + ". " + images.message());
+        stateLabel.getStyleClass().add("dim");
+        stateLabel.setWrapText(true);
+        list.getChildren().add(stateLabel);
+
+        if (!installed) {
+            Button install = new Button("Install the image component (1.76 GB)");
+            install.setDisable(busy);
+            install.setOnAction(e -> installNow());
+            list.getChildren().addAll(install, bar);
+            return;
+        }
+        Button make = new Button("Make the image");
+        make.setDisable(busy);
+        make.setOnAction(e -> generate());
+        HBox row = new HBox(8, prompt, new Label("size"), size, new Label("steps"), steps, make);
+        row.setAlignment(Pos.CENTER_LEFT);
+        list.getChildren().addAll(row, bar, output);
+    }
+
+    private void installNow() {
+        busy = true;
+        bar.setVisible(true);
+        status.setText("Downloading the image model. Its licence is CreativeML Open RAIL-M.");
+        Thread t = new Thread(() -> {
+            boolean ok = App.images.install((file, done, total, speed) -> Platform.runLater(() -> {
+                bar.setProgress(total <= 0 ? 0 : (double) done / total);
+                status.setText(file + "  " + Util.humanBytes(done) + " of " + Util.humanBytes(total));
+            }));
+            Platform.runLater(() -> {
+                busy = false;
+                status.setText(ok ? "The image component is installed." : "The image component could not be installed.");
+                refresh();
+            });
+        }, "ryxo-image-install");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void generate() {
+        String p = prompt.getText().trim();
+        if (p.isEmpty()) {
+            status.setText("Write what the image should show first.");
+            return;
+        }
+        int w = 512;
+        int h = 512;
+        try {
+            String[] wh = size.getText().toLowerCase().split("x");
+            w = Integer.parseInt(wh[0].trim());
+            h = Integer.parseInt(wh[1].trim());
+        } catch (RuntimeException ignored) {
+            status.setText("Size should look like 512x512.");
+            return;
+        }
+        int stepCount;
+        try {
+            stepCount = Integer.parseInt(steps.getText().trim());
+        } catch (RuntimeException e) {
+            stepCount = 20;
+        }
+        final int fw = w;
+        final int fh = h;
+        final int fs = stepCount;
+        busy = true;
+        bar.setVisible(true);
+        bar.setProgress(-1);
+        status.setText("Making the image on this machine. This takes a while on a processor.");
+        Thread t = new Thread(() -> {
+            try {
+                Path out = App.images.generate(p, fs, fw, fh, System.nanoTime() & 0xFFFFFF);
+                Platform.runLater(() -> {
+                    busy = false;
+                    bar.setVisible(false);
+                    status.setText("Made " + out.getFileName() + "  " + Util.humanBytes(out.toFile().length()));
+                    Label file = new Label(out.toString());
+                    file.getStyleClass().add("dim");
+                    file.setWrapText(true);
+                    output.getChildren().add(0, file);
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    busy = false;
+                    bar.setVisible(false);
+                    status.setText("Could not make the image: " + e.getMessage());
+                });
+            }
+        }, "ryxo-image-generate");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static String stateWord(ImageService.State state) {
+        switch (state) {
+            case READY: return "Ready";
+            case NO_RUNTIME: return "The image runtime is not installed";
+            case NO_MODEL: return "The image model is not installed";
+            default: return "Something went wrong";
+        }
+    }
+
+    private Label dim(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("dim");
+        l.setWrapText(true);
+        return l;
+    }
+}

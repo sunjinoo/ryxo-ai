@@ -50,6 +50,10 @@ public final class Main extends Application {
     private KnowledgePage knowledgePage;
     private WorkflowsPage workflowsPage;
     private ExtensionsPage extensionsPage;
+    private ImagesPage imagesPage;
+    private PermissionsPage permissionsPage;
+    private Region imagesNode;
+    private Region permissionsNode;
     private Region documentsNode;
     private Region knowledgeNode;
     private Region workflowsNode;
@@ -90,6 +94,10 @@ public final class Main extends Application {
         workflowsNode = workflowsPage.build();
         extensionsPage = new ExtensionsPage();
         extensionsNode = extensionsPage.build();
+        imagesPage = new ImagesPage();
+        imagesNode = imagesPage.build();
+        permissionsPage = new PermissionsPage();
+        permissionsNode = permissionsPage.build();
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
             // working chat rather than a window that says no model is active.
@@ -197,6 +205,14 @@ public final class Main extends Application {
         navExt.getStyleClass().add("nav");
         navExt.setMaxWidth(Double.MAX_VALUE);
         navExt.setOnAction(e -> show("extensions"));
+        Button navImages = new Button("Images");
+        navImages.getStyleClass().add("nav");
+        navImages.setMaxWidth(Double.MAX_VALUE);
+        navImages.setOnAction(e -> show("images"));
+        Button navPerms = new Button("Permissions");
+        navPerms.getStyleClass().add("nav");
+        navPerms.setMaxWidth(Double.MAX_VALUE);
+        navPerms.setOnAction(e -> show("permissions"));
         Button navModels = new Button("Models");
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -208,7 +224,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navImages, navPerms, navModels, fresh, conversationList, mic);
         sidebarNode = side;
         return side;
     }
@@ -354,8 +370,13 @@ public final class Main extends Application {
         boolean kb = "knowledge".equals(page);
         boolean flows = "workflows".equals(page);
         boolean ext = "extensions".equals(page);
+        boolean imgs = "images".equals(page);
+        boolean perms = "permissions".equals(page);
         root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : flows ? workflowsNode
-                : ext ? extensionsNode : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode
+                : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        if (imgs && imagesPage != null) imagesPage.refresh();
+        if (perms && permissionsPage != null) permissionsPage.refresh();
         if (docs && documentsPage != null) documentsPage.refresh();
         if (kb && knowledgePage != null) knowledgePage.refresh();
         if (flows && workflowsPage != null) workflowsPage.refresh();
