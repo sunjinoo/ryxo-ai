@@ -369,13 +369,34 @@ public final class Main extends Application {
             }
         });
 
+        javafx.scene.control.ToggleButton speakMode = new javafx.scene.control.ToggleButton(I18n.t("chat.speakMode"));
+        speakMode.setSelected(App.settings.getBool("voice.speakReplies", false));
+        speakMode.setDisable(!App.voice.canSpeak());
+        if (!App.voice.canSpeak()) speakMode.setTooltip(new javafx.scene.control.Tooltip(App.voice.speechReason()));
+        speakMode.setOnAction(e -> App.settings.set("voice.speakReplies", speakMode.isSelected()));
+
+        Button stopSay = new Button(I18n.t("chat.stopSpeaking"));
+        stopSay.setDisable(true);
+        stopSay.setOnAction(e -> App.voice.speechQueue().stop());
+        javafx.animation.Timeline watching = new javafx.animation.Timeline(new javafx.animation.KeyFrame(
+                javafx.util.Duration.millis(400), e -> stopSay.setDisable(
+                        !App.voice.speechQueue().isSpeaking() && App.voice.speechQueue().pendingCount() == 0)));
+        watching.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        watching.play();
+
+        speakMode.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        stopSay.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        HBox speechRow = new HBox(8, speakMode, stopSay);
+        speechRow.setPadding(new Insets(10, 10, 0, 10));
+        speechRow.setAlignment(Pos.CENTER_LEFT);
+
         HBox row = new HBox(8, input, mic, image, attach, send);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(input, Priority.ALWAYS);
 
         BorderPane area = new BorderPane(scroll);
-        area.setBottom(row);
+        area.setBottom(new VBox(speechRow, row));
         return area;
     }
 
@@ -527,7 +548,16 @@ public final class Main extends Application {
         copyAll.setOnAction(e -> copy(m.text));
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox head = new HBox(8, who, gap, copyAll);
+        HBox head = new HBox(8, who, gap);
+        if (!user) {
+            Button say = new Button(I18n.t("chat.speak"));
+            say.getStyleClass().add("button");
+            say.setDisable(!App.voice.canSpeak());
+            if (!App.voice.canSpeak()) say.setTooltip(new javafx.scene.control.Tooltip(App.voice.speechReason()));
+            say.setOnAction(e -> App.voice.speechQueue().say(m.text));
+            head.getChildren().add(say);
+        }
+        head.getChildren().add(copyAll);
         head.setAlignment(Pos.CENTER_LEFT);
         box.getChildren().add(head);
 
@@ -558,6 +588,25 @@ public final class Main extends Application {
         return holder;
     }
 
+    /**
+     * Queues each finished sentence of an answer as it streams in, so a long reply is heard while it is still being
+     * written rather than after it ends. A comma does not end a sentence; a full stop, a question mark and a line
+     * break do.
+     */
+    private static void speakFinishedSentences(String full, int[] spoken, boolean enabled) {
+        if (!enabled || full == null) return;
+        int from = Math.min(spoken[0], full.length());
+        for (int i = from; i < full.length(); i++) {
+            char c = full.charAt(i);
+            if (c == '.' || c == '!' || c == '?' || c == '\n' || c == '\u061F' || c == '\u3002') {
+                String piece = full.substring(from, i + 1).trim();
+                if (piece.length() > 1) App.voice.speechQueue().say(piece);
+                from = i + 1;
+            }
+        }
+        spoken[0] = from;
+    }
+
     private void copy(String text) {
         ClipboardContent content = new ClipboardContent();
         content.putString(text == null ? "" : text);
@@ -573,13 +622,23 @@ public final class Main extends Application {
         pending.setWrapText(true);
         transcript.getChildren().add(pending);
         status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
+        final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && App.voice.canSpeak();
+        final int[] spoken = {0};
         App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
-                Platform.runLater(() -> pending.setText(pending.getText() + piece));
+                Platform.runLater(() -> {
+                    pending.setText(pending.getText() + piece);
+                    speakFinishedSentences(pending.getText(), spoken, speakOn);
+                });
             }
 
             @Override public void onDone(Message assistant, com.ryxo.ai.chat.ContextBuilder.Context context) {
                 Platform.runLater(() -> {
+                    if (speakOn) {
+                        String rest = assistant.text.length() > spoken[0]
+                                ? assistant.text.substring(Math.min(spoken[0], assistant.text.length())).trim() : "";
+                        if (!rest.isEmpty()) App.voice.speechQueue().say(rest);
+                    }
                     transcript.getChildren().remove(pending);
                     transcript.getChildren().add(bubble(assistant));
                     status.setText(I18n.t("chat.ready"));

@@ -358,3 +358,8 @@ persona.male.prompt	Write to Alex, or record a voice note
 persona.male.profiles	Alex's voices
 persona.male.byline	Saved by Alex
 persona.male.greeting	Hello, I'm Alex.
+chat.speak	Speak
+chat.speakMode	Speak replies
+chat.stopSpeaking	Stop reading
+persona.female.greetingAr	ازيك، أنا ليزا.
+persona.male.greetingAr	ازيك، أنا أليكس.

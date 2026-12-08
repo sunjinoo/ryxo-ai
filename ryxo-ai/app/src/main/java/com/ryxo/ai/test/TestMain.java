@@ -55,6 +55,8 @@ public final class TestMain {
         testInstallPlan();
         testInstaller();
         testSpokenText();
+        testPersona();
+        testSpeechQueue();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -489,6 +491,45 @@ public final class TestMain {
         Util.deleteTree(dir);
     }
 
+
+
+    /** The name the assistant carries comes from the voice, and both names exist in both languages. */
+    private static void testPersona() {
+        String was = com.ryxo.ai.chat.Persona.id();
+        com.ryxo.ai.chat.Persona.useVoiceProfile("natural");
+        String female = com.ryxo.ai.chat.Persona.id();
+        com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.MALE);
+        String male = com.ryxo.ai.chat.Persona.id();
+        check("the persona follows the selected voice", "female".equals(female) && "male".equals(male),
+                female + " / " + male);
+        boolean named = true;
+        for (String lang : new String[]{"i18n/ar.tsv", "i18n/en.tsv"}) {
+            String body = resourceText(lang);
+            named = named && body != null && body.contains("persona.female.name\t") && body.contains("persona.male.name\t");
+        }
+        check("both names exist in both languages", named, "");
+        com.ryxo.ai.chat.Persona.set(was);
+    }
+
+    /** One mouth: two answers queue instead of talking over each other, and a stop clears what is waiting. */
+    private static void testSpeechQueue() throws Exception {
+        java.util.List<String> said = java.util.Collections.synchronizedList(new java.util.ArrayList<String>());
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        com.ryxo.ai.voice.SpeechQueue q = new com.ryxo.ai.voice.SpeechQueue(text -> {
+            said.add(text);
+            release.await(2, java.util.concurrent.TimeUnit.SECONDS);
+        }, () -> { });
+        q.say("one");
+        q.say("one");
+        q.say("two");
+        Thread.sleep(300);
+        check("the queue speaks one utterance at a time", q.isSpeaking() && said.size() == 1 && q.pendingCount() == 1,
+                "said=" + said + " pending=" + q.pendingCount());
+        q.stop();
+        release.countDown();
+        Thread.sleep(200);
+        check("a stop throws away what is waiting", q.pendingCount() == 0, "pending=" + q.pendingCount());
+    }
 
     /** True when every key in the spoken-source list has Arabic text, so generation can never silently skip one. */
     static boolean spokenSourcesExist() {

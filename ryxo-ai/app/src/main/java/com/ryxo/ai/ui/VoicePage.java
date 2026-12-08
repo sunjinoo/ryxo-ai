@@ -92,7 +92,7 @@ public final class VoicePage {
             if (p != null) {
                 App.settings.set("voice.profile", p.id);
                 com.ryxo.ai.chat.Persona.useVoiceProfile(p.id);
-                preview(com.ryxo.ai.chat.Persona.t("greeting"));
+                preview(com.ryxo.ai.chat.Persona.t("greetingAr"));
             }
         });
         Label voicesNote = new Label(I18n.t("voice.note"));

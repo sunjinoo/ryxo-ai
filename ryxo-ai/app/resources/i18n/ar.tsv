@@ -358,3 +358,8 @@ persona.male.prompt	اكتب لأليكس، أو سجّل ملاحظة صوتي�
 persona.male.profiles	أصوات أليكس
 persona.male.byline	حفظها أليكس
 persona.male.greeting	ازيك، أنا أليكس.
+chat.speak	اسمع
+chat.speakMode	نطق الردود
+chat.stopSpeaking	إيقاف القراءة
+persona.female.greetingAr	ازيك، أنا ليزا.
+persona.male.greetingAr	ازيك، أنا أليكس.

@@ -25,6 +25,7 @@ public final class VoiceService {
     private final RecognitionEngine recognition;
     private final SpeechEngine speech;
     private final NamaaModelManager speechModels;
+    private final SpeechQueue queue;
     private volatile State state = State.IDLE;
     private volatile Thread wakeThread;
     private volatile boolean wakeRunning;
@@ -34,6 +35,7 @@ public final class VoiceService {
         this.recognition = RecognitionEngine.detect(runtimesDir, modelsDir);
         this.speechModels = new NamaaModelManager(com.ryxo.ai.voice.tts.TtsModelManifest.namaa(), modelsDir);
         this.speech = TtsEngines.detect(modelsDir);
+        this.queue = new SpeechQueue(this::speakBlocking, this::stopSpeaking);
     }
 
     public State state() { return state; }
@@ -43,6 +45,25 @@ public final class VoiceService {
     public SpeechEngine speech() { return speech; }
 
     public NamaaModelManager speechModels() { return speechModels; }
+
+    /** Everything the application says out loud goes through one queue, so two answers cannot talk over each other. */
+    public SpeechQueue speechQueue() { return queue; }
+
+    public boolean canSpeak() { return speech.available(); }
+
+    /** Why the speaker cannot be used, in words a person can act on; empty when it can. */
+    public String speechReason() { return speech.available() ? "" : speech.reason(); }
+
+    /** Speaks one utterance and waits for it. Called by the queue, never by the interface. */
+    public void speakBlocking(String text) throws Exception {
+        setState(State.SPEAKING);
+        try {
+            speech.speak(text, com.ryxo.ai.voice.VoiceProfile.byId(settings.getString("voice.profile",
+                    com.ryxo.ai.voice.VoiceProfile.defaultId())), settings.getString("language.tts", "ar"));
+        } finally {
+            setState(State.IDLE);
+        }
+    }
 
     public boolean canListen() { return recognition.available() && Microphone.devices().size() > 0; }
 
@@ -98,15 +119,7 @@ public final class VoiceService {
             Log.info("voice", "speech unavailable: " + speech.reason());
             return;
         }
-        try {
-            setState(State.SPEAKING);
-            speech.speak(text, com.ryxo.ai.voice.VoiceProfile.byId(settings.getString("voice.profile",
-                    com.ryxo.ai.voice.VoiceProfile.defaultId())), settings.getString("language.tts", "ar"));
-        } catch (Exception e) {
-            Log.warn("voice", "speak failed: " + e.getMessage());
-        } finally {
-            setState(State.IDLE);
-        }
+        queue.say(text);
     }
 
     public void stopSpeaking() {
