@@ -164,7 +164,7 @@ public final class SetupPage implements Page {
         choose.setOnAction(ev -> {
             editionId = e.id;
             App.editions.setActive(e.id);
-            App.settings.setQuiet("edition.active", e.id);
+            App.settings.set("edition.active", e.id);
             App.settings.save();
             declined.clear();
             refresh();

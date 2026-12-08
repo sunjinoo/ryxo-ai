@@ -102,6 +102,7 @@ public final class Main extends Application {
         I18n.load(App.settings.getString("language.ui", "ar"));
 
         buildUi();
+        App.settings.addListener(() -> javafx.application.Platform.runLater(this::refreshEditionChrome));
 
         scene = new Scene(root, 1180, 760);
         Theme.apply(scene, isDark(), accent());
@@ -529,7 +530,14 @@ public final class Main extends Application {
     private static String editionLabel() {
         com.ryxo.ai.core.ProductIdentity id = App.identity;
         if (id == null) return App.editions.active().name;
-        return I18n.t("shell.edition", "name", id.editionName);
+        // A signed record describes the build and decides which edition the whole application runs as. Without one the
+        // owner's choice decides it, so the badge follows a choice made in Setup instead of naming, until the next
+        // restart, the edition the application happened to boot with.
+        if (id.source == com.ryxo.ai.core.ProductIdentity.Source.RECORD) {
+            return I18n.t("shell.edition", "name", id.editionName);
+        }
+        String chosen = App.editions.nameOf(App.editions.activeId());
+        return I18n.t("shell.edition", "name", chosen == null || chosen.isEmpty() ? id.editionName : chosen);
     }
 
     /** Where the edition answer came from, so a fallback is never presented as the build's own word. */
@@ -641,9 +649,20 @@ public final class Main extends Application {
         if (models) Pages.refresh(modelsPage);
         if (mem) Pages.refresh(memoryPage);
         App.settings.setQuiet("ui.page", page);
-        if (editionBadge != null) editionBadge.setText(editionLabel());
+        refreshEditionChrome();
+    }
+
+    /**
+     * The badge, the status bar and the window title all name the edition on screen. Choosing an edition in Setup
+     * changes that name, so the three of them are refreshed together instead of waiting for the next page change or
+     * a restart, which left the window calling itself Infinity while Lite was installed and running.
+     */
+    private void refreshEditionChrome() {
+        String label = editionLabel();
+        if (stage != null && !installMode) stage.setTitle("RYXO AI - " + label);
+        if (editionBadge != null) editionBadge.setText(label);
         if (statusEdition != null) {
-            statusEdition.setText(editionLabel() + "  |  " + I18n.t("shell.offline"));
+            statusEdition.setText(label + "  |  " + I18n.t("shell.offline"));
             statusEdition.setTooltip(new javafx.scene.control.Tooltip(identityNote()));
         }
     }
