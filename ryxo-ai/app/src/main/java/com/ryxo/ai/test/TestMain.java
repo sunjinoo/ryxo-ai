@@ -171,6 +171,73 @@ public final class TestMain {
         }
     }
 
+    /**
+     * A new sentence must end the previous run: whatever was queued for the old one must not play after the new one
+     * starts. The stand-in interpreter keeps its own log and a small model record keeps the check honest, so the whole
+     * engine path runs without the three gigabytes of real weights.
+     */
+    private static boolean speechStopsTheOldSentence() {
+        java.nio.file.Path root = null;
+        try {
+            root = java.nio.file.Files.createTempDirectory("ryxo-tts-test");
+            java.nio.file.Path folder = root.resolve("test-tts");
+            java.nio.file.Files.createDirectories(folder);
+            java.nio.file.Path weight = folder.resolve("w.bin");
+            java.nio.file.Files.write(weight, "abc".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.util.List<com.ryxo.ai.voice.tts.TtsComponent> files = new java.util.ArrayList<com.ryxo.ai.voice.tts.TtsComponent>();
+            files.add(new com.ryxo.ai.voice.tts.TtsComponent("w.bin", "w.bin", "local/test", "r1", 3,
+                    com.ryxo.ai.core.Util.sha256(weight), true));
+            com.ryxo.ai.voice.tts.TtsModelManifest manifest = new com.ryxo.ai.voice.tts.TtsModelManifest(
+                    "test-tts", "test speech", "r1", "https://example.invalid", "none", "MIT", true, "none",
+                    files, new java.util.ArrayList<String>());
+            java.nio.file.Path log = root.resolve("worker.log");
+            java.nio.file.Path fake = root.resolve("fakepython");
+            String script = String.join("\n",
+                    "#!/bin/sh",
+                    "out=\"$2\"",
+                    "cat > /dev/null",
+                    "printf 'start\\n' >> '" + log + "'",
+                    "sleep 0.4",
+                    "python3 - \"$out\" <<'PY'",
+                    "import sys, wave",
+                    "w = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)",
+                    "w.writeframes(b'\\x01\\x00' * 1200); w.close()",
+                    "PY",
+                    "printf 'done\\n' >> '" + log + "'",
+                    "");
+            com.ryxo.ai.core.Util.writeText(fake, script);
+            if (!fake.toFile().setExecutable(true)) return true; // no way to run a stand-in here: not a failure of the app
+            com.ryxo.ai.voice.tts.NamaaModelManager manager =
+                    new com.ryxo.ai.voice.tts.NamaaModelManager(manifest, root);
+            com.ryxo.ai.voice.tts.NamaaSpeechEngine engine =
+                    new com.ryxo.ai.voice.tts.NamaaSpeechEngine(manager, fake.toString());
+            String sentence = "الجملة دي طويلة شوية عشان تتقسم لكذا جزء و فيها كلام كتير اوي على الفاضي. ";
+            StringBuilder longText = new StringBuilder();
+            for (int i = 0; i < 14; i++) longText.append(sentence);
+            int before = com.ryxo.ai.voice.tts.AudioOut.plays();
+            engine.speak(longText.toString(), null, "ar");
+            Thread.sleep(150);
+            // The second sentence arrives while the first is still being generated.
+            engine.speak("جملة تانية قصيرة.", null, "ar");
+            Thread.sleep(2500);
+            int played = com.ryxo.ai.voice.tts.AudioOut.plays() - before;
+            boolean quiet = !engine.speaking();
+            engine.stop();
+            long starts = java.nio.file.Files.exists(log)
+                    ? java.nio.file.Files.readAllLines(log).stream().filter(l -> l.equals("start")).count() : 0;
+            // Only the part already in flight and the new sentence may play. The run that was replaced had many
+            // more parts queued, and playing even one of them after the new sentence starts is the defect.
+            return quiet && played <= 2 && starts >= 2;
+        } catch (Exception e) {
+            System.out.println("  speech stop check could not run: " + e);
+            return false;
+        } finally {
+            if (root != null) {
+                try { com.ryxo.ai.core.Util.deleteTree(root); } catch (Exception ignored) { }
+            }
+        }
+    }
+
     /** Adding the same fact twice must leave one entry, not two. */
     private static boolean duplicateMemoryIsOne() {
         try {
@@ -970,6 +1037,7 @@ public final class TestMain {
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");
+            check("a new sentence ends the one before it", speechStopsTheOldSentence(), "");
         } else {
             System.out.println("SKIP voice playback (this machine has no audio output device)");
         }

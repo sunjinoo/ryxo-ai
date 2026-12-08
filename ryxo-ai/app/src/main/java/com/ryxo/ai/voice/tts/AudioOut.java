@@ -80,7 +80,13 @@ public final class AudioOut {
     }
 
     /** Plays the whole file, stopping early when keepGoing turns false. Returns the frames written. */
+    /** How many times audio has been handed to the device since the process started. Used by the tests. */
+    private static final java.util.concurrent.atomic.AtomicInteger PLAYS = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static int plays() { return PLAYS.get(); }
+
     public static long play(Path wav, BooleanSupplier keepGoing) throws Exception {
+        PLAYS.incrementAndGet();
         AudioInputStream source = AudioSystem.getAudioInputStream(wav.toFile());
         try {
             AudioFormat base = source.getFormat();
