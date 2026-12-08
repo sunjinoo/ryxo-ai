@@ -15,6 +15,27 @@ public final class Theme {
 
     private Theme() { }
 
+    private static String uiFont;
+
+    /**
+     * The first of the fonts the RYXO look asks for that this machine actually has.
+     *
+     * JavaFX takes the first family in a CSS list and silently falls back when it is missing, and the fallback on
+     * Linux has no Arabic glyphs: the letters come from another font while the line height comes from the first one,
+     * so wrapped Arabic lines overlap. One family that exists, chosen once, keeps the line height and the letters
+     * from the same place.
+     */
+    public static synchronized String uiFont() {
+        if (uiFont != null) return uiFont;
+        java.util.List<String> have = javafx.scene.text.Font.getFamilies();
+        for (String want : new String[]{"Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", "Noto Kufi Arabic",
+                "Tahoma", "Arial", "DejaVu Sans"}) {
+            for (String f : have) if (f.equalsIgnoreCase(want)) { uiFont = f; return uiFont; }
+        }
+        uiFont = javafx.scene.text.Font.getDefault().getFamily();
+        return uiFont;
+    }
+
     /** Accepts a hex colour or one of the names an older settings file may hold, and never returns anything else. */
     public static String accentHex(String value) {
         if (value == null || value.isEmpty()) return ACCENT_BLUE;
@@ -37,7 +58,7 @@ public final class Theme {
         String second = dark ? "#35e0d0" : "#0d8f86";
         String codeBg = dark ? "#060a12" : "#f0f3fa";
         String acc = accentHex(accent);
-        return ".root{-fx-font-family:'Segoe UI','Noto Sans Arabic',sans-serif;-fx-font-size:13px;"
+        return ".root{-fx-font-family:'" + uiFont() + "';-fx-font-size:13px;"
                 + "-fx-background-color:" + bg + ";}"
                 + ".sidebar{-fx-background-color:" + panel + ";-fx-padding:10;}"
                 + ".panel{-fx-background-color:" + panel + ";-fx-padding:14;}"
