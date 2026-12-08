@@ -35,9 +35,7 @@ public final class MemoryPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("Memory"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("mem.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("mem.sub"), "dim");
         list.getChildren().addAll(title, sub, addRow());
 
         java.util.List<MemoryStore.Item> items = App.memory.all();

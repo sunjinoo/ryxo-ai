@@ -49,9 +49,7 @@ public final class WorkflowsPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("wf.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("wf.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("wf.sub"), "dim");
         Button create = new Button(I18n.t("wf.create"));
         create.setOnAction(e -> create());
         HBox maker = new HBox(8, name, steps, create);

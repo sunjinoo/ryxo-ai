@@ -33,9 +33,7 @@ public final class NotificationsPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("notifications.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("notifications.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("notifications.sub"), "dim");
         Button read = new Button(I18n.t("notifications.markAllRead"));
         read.setOnAction(e -> {
             Notifications.markAllRead();

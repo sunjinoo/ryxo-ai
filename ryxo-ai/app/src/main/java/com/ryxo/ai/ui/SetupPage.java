@@ -88,9 +88,7 @@ public final class SetupPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("Set up RYXO AI"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("setup.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("setup.sub"), "dim");
         list.getChildren().addAll(title, sub);
 
         HBox editions = new HBox(10);
@@ -142,7 +140,7 @@ public final class SetupPage {
         box.getStyleClass().add("card");
         box.setPrefWidth(320);
         HBox.setHgrow(box, Priority.ALWAYS);
-        Label name = new Label(e.name + (active ? "  " + I18n.t("setup.chosen") : ""));
+        Label name = new Label(e.name);
         name.getStyleClass().add("label");
         Region tagline = Paragraph.of(I18n.or("editions." + e.id + ".tagline", e.tagline), "dim");
         Label size = new Label(p.summary());

@@ -106,11 +106,8 @@ public final class Wizard {
         return l;
     }
 
-    private Label line(String text) {
-        Label l = new Label(text);
-        l.getStyleClass().add("dim");
-        l.setWrapText(true);
-        return l;
+    private Region line(String text) {
+        return Paragraph.of(text, "dim");
     }
 
     private void welcome() {
@@ -182,7 +179,7 @@ public final class Wizard {
             Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component))
                     + (optional ? "  " + I18n.t("setup.optional") : ""));
             name.getStyleClass().add("label");
-            Label files = line(detail.toString().replaceAll("\\s+$", ""));
+            Region files = line(detail.toString().replaceAll("\\s+$", ""));
             box.getChildren().addAll(name, files);
             if (installed == count && count > 0) box.getChildren().add(line(I18n.t("wizard.alreadyInstalled")));
             if (optional) {

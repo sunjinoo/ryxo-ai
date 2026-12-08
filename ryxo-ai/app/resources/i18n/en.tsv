@@ -317,3 +317,14 @@ voice.problem.size	{name} is {size} bytes, the published file is {published}
 voice.problem.checksum	{name} does not match its published checksum
 voice.problem.unreadable	{name} cannot be read: {error}
 voice.engineReview	The voice engine is not settled yet. These files are MIT and their\nchecksums match, but the runtime they need and the rights to the\nvoice itself are still under review. This is not the engine that\nwill ship, and nothing here promises it will.
+voice.stateLabel	State: {state}
+voice.filesLabel	Voice files: {size}
+voice.totalLabel	Total with the portable runtime: {size}
+voice.licenceLabel	Licence: {licence}
+voice.downloading2	Downloading {done}
+voice.stateWord	State
+voice.filesWord	Voice files
+voice.totalWord	Total with the portable runtime
+voice.licenceWord	Licence
+voice.stateInstalled	installed, every file matches its published checksum
+voice.stateMissing	not installed

@@ -22,6 +22,24 @@ public final class VoicePage {
     private final VBox list = new VBox(10);
     private final Label heard = new Label("");
 
+    /** One fact per line: an Arabic label and its value, each in its own direction, never glued with separators. */
+    private static Region pair(String label, String value) {
+        HBox row = new HBox(8, fact(label), fact(value));
+        row.setAlignment(Pos.CENTER_RIGHT);
+        row.setMaxWidth(Region.USE_PREF_SIZE);
+        return row;
+    }
+
+    /** One fact on one line, in the direction its own words run, so nothing has to be guessed from separators. */
+    private static Label fact(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("dim");
+        l.setWrapText(false);
+        l.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        Bidi.apply(l, text);
+        return l;
+    }
+
     public Region build() {
         list.setPadding(new Insets(16));
         ScrollPane scroll = new ScrollPane(list);
@@ -60,8 +78,8 @@ public final class VoicePage {
         pick.setConverter(new javafx.util.StringConverter<VoiceProfile>() {
             @Override public String toString(VoiceProfile p) {
                 if (p == null) return "";
-                String label = I18n.isRtl() ? p.nameAr + "  (" + p.name + ")" : p.name + "  (" + p.nameAr + ")";
-                return label + "  -  " + I18n.or("voice.profile." + p.id + ".desc", p.description);
+                String desc = I18n.or("voice.profile." + p.id + ".desc", p.description);
+                return I18n.isRtl() ? p.nameAr + "  -  " + desc : p.name + "  (" + p.nameAr + ")  -  " + desc;
             }
 
             @Override public VoiceProfile fromString(String s) { return null; }
@@ -81,19 +99,22 @@ public final class VoicePage {
         voices.getChildren().addAll(pick, voicesNote);
 
         VBox speech = card(I18n.t("voice.speech"));
+        speech.setAlignment(Pos.TOP_RIGHT);
         var models = App.voice.speechModels();
-        Label speechState = new Label(I18n.t("voice.state", "state", models.state(),
-                "files", Util.humanBytes(models.manifest().totalBytes()),
-                "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
-                "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
-                "licence", models.manifest().license));
-        speechState.getStyleClass().add("dim");
-        speechState.setWrapText(false);
+        Label speechState = fact(models.installed() ? I18n.t("voice.stateInstalled") : I18n.t("voice.stateMissing"));
+        HBox stateRow = new HBox(8, fact(I18n.t("voice.stateWord")), speechState);
+        stateRow.setAlignment(Pos.CENTER_RIGHT);
+        stateRow.setMaxWidth(Region.USE_PREF_SIZE);
+        Region problems = Paragraph.of(String.join("\n", models.verify()), "dim");
+        Region filesRow = pair(I18n.t("voice.filesWord"), Util.humanBytes(models.manifest().totalBytes()));
+        Region totalRow = pair(I18n.t("voice.totalWord"), Util.humanBytes(models.manifest().totalBytes()
+                + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES));
+        Region licenceRow = pair(I18n.t("voice.licenceWord"), models.manifest().license);
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 models.download((f, done, total, speed) -> Platform.runLater(() ->
-                        speechState.setText(I18n.t("voice.downloading", "file", f, "done", Util.humanBytes(done)))));
+                        speechState.setText(I18n.t("voice.downloading2", "done", Util.humanBytes(done)))));
                 Platform.runLater(this::refresh);
             }, "voice-download");
             t.setDaemon(true);
@@ -104,7 +125,7 @@ public final class VoicePage {
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
         Region review = Paragraph.of(I18n.t("voice.engineReview"), "dim");
-        speech.getChildren().addAll(review, speechState, install, speechLimit);
+        speech.getChildren().addAll(review, stateRow, problems, filesRow, totalRow, licenceRow, install, speechLimit);
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");

@@ -44,9 +44,7 @@ public final class KnowledgePage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("kb.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("kb.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("kb.sub"), "dim");
         Button add = new Button(I18n.t("kb.add"));
         add.setOnAction(e -> chooseFolder());
         Button reindex = new Button(I18n.t("kb.reindex"));

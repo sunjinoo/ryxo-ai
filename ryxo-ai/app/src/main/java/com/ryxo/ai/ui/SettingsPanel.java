@@ -114,9 +114,7 @@ public final class SettingsPanel {
             App.settings.set("link.desktopPath", "");
             refresh();
         });
-        Label note = new Label(I18n.t("settings.note"));
-        note.getStyleClass().add("dim");
-        note.setWrapText(true);
+        Region note = Paragraph.of(I18n.t("settings.note"), "dim");
         v.getChildren().addAll(state, choose, forget, note);
         return v;
     }
@@ -127,9 +125,7 @@ public final class SettingsPanel {
         Label edition = new Label(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
         Label maker = new Label(I18n.t("Mohamed.A.F"));
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
-        Label licence = new Label(I18n.t("settings.licence"));
-        licence.getStyleClass().add("dim");
-        licence.setWrapText(true);
+        Region licence = Paragraph.of(I18n.t("settings.licence"), "dim");
         v.getChildren().addAll(version, edition, maker, licence);
         return v;
     }

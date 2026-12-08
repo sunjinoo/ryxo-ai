@@ -132,9 +132,7 @@ public final class ModelsPage {
         Label what = new Label(I18n.t("models.imageWhat"));
         what.getStyleClass().add("dim");
         what.setWrapText(true);
-        Label licence = new Label(I18n.t("models.imageLicence"));
-        licence.getStyleClass().add("dim");
-        licence.setWrapText(true);
+        Region licence = Paragraph.of(I18n.t("models.imageLicence"), "dim");
         Label size = new Label(I18n.t("This component is 1.76 GB. It is not part of the 6.1 GB core install."));
         size.getStyleClass().add("dim");
         size.setWrapText(true);

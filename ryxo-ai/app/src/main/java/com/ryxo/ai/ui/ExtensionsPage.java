@@ -31,9 +31,7 @@ public final class ExtensionsPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("extensions.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("extensions.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("extensions.sub"), "dim");
         Button rescan = new Button(I18n.t("extensions.rescan"));
         rescan.setOnAction(e -> {
             App.extensions.scan();

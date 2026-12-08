@@ -45,9 +45,7 @@ public final class DocumentsPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("docs.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("docs.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("docs.sub"), "dim");
         Button add = new Button(I18n.t("docs.add"));
         add.setOnAction(e -> choose());
         Button remove = new Button(I18n.t("docs.removeSelected"));

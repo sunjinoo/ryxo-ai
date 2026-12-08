@@ -37,9 +37,7 @@ public final class PermissionsPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("permissions.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("permissions.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("permissions.sub"), "dim");
         list.getChildren().addAll(title, sub, status);
 
         List<ToolRegistry.Tool> tools = App.tools.available(App.editions);

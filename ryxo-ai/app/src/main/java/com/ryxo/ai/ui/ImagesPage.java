@@ -51,9 +51,7 @@ public final class ImagesPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("img.title"));
         title.getStyleClass().add("brand");
-        Label sub = new Label(I18n.t("img.sub"));
-        sub.getStyleClass().add("dim");
-        sub.setWrapText(true);
+        Region sub = Paragraph.of(I18n.t("img.sub"), "dim");
         list.getChildren().addAll(title, sub, status);
 
         ImageService images = App.images;
