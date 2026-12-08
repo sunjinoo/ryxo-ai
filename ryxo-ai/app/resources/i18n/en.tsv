@@ -219,7 +219,7 @@ voice.ready	Ready: {status}
 voice.noMic	Not available: no microphone was found on this machine.
 voice.heard	Heard: {text}
 voice.profiles	Voice profiles
-voice.note	Egyptian Arabic is spoken the way people speak it. The highest quality available voice is used by default.
+voice.note	The engine is the Egyptian checkpoint. The builtin voice is male. An Egyptian female voice is not in this copy yet: it needs a reference clip, and this page will say so when one is in and heard.
 voice.speech	Speech output
 voice.state	{state}  |  voice files {files} to download  |  total {total} to download  |  {licence}
 voice.verify	Verify files
