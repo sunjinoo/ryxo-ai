@@ -440,3 +440,4 @@ code.starting	بشغّل الموديل. الإجابة هتبدأ أول ما �
 code.stop	وقف
 voice.notInEdition	الصوت ليس جزءًا من هذه النسخة.
 command.noVoiceInEdition	هذه النسخة لا تحتوي على الصوت، لذلك لم يُنطق شيء.
+shell.promptNoVoice	اكتب إلى ليزا

@@ -349,7 +349,10 @@ public final class Main extends Application {
 
         input = new TextArea();
         input.setMinWidth(120);
-        input.setPromptText(com.ryxo.ai.chat.Persona.t("prompt"));
+        // The box asks for what this edition can do: no voice means no invitation to record one.
+        input.setPromptText(canListen()
+                ? com.ryxo.ai.chat.Persona.t("prompt")
+                : I18n.t("shell.promptNoVoice"));
         input.setPrefRowCount(2);
         input.setWrapText(true);
 
@@ -425,6 +428,9 @@ public final class Main extends Application {
         speakMode.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         stopSay.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         HBox speechRow = new HBox(8, speakMode, stopSay);
+        // The row itself goes, not only its two controls: an empty row leaves a grey band above the box.
+        speechRow.setVisible(canSpeak());
+        speechRow.setManaged(canSpeak());
         speechRow.setPadding(new Insets(10, 10, 0, 10));
         speechRow.setAlignment(Pos.CENTER_LEFT);
 

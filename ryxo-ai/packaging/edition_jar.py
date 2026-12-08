@@ -25,6 +25,7 @@ def main():
         print(f"no edition {edition_id} in editions.json", file=sys.stderr)
         return 2
     removed = edition.get("removes", [])
+    all_caps = list(editions.get("capabilities", {}).keys())
     prefixes = [p for cap in removed for p in classes_map.get(cap, [])]
     kept, dropped = [], []
     for path in sorted(classes_dir.rglob("*")):
@@ -68,6 +69,20 @@ def main():
     stamp += [f"removed_by_code={cap}" for cap in cut]
     stamp += [f"switched_off_by_data={cap}" for cap in data_only]
     (out_dir / "edition.txt").write_text("\n".join(stamp) + "\n", encoding="utf-8")
+    # The same statement, in a form a page can read: every capability this edition names, with how it is absent.
+    manifest = {
+        "edition": edition_id,
+        "name": edition.get("name", edition_id),
+        "note": ("removed_by_code: the classes that serve the capability are not in this package. "
+                 "switched_off_by_data: the classes are in the package and editions.json turns the capability off."),
+        "capabilities": {
+            "in_this_build": sorted(set(all_caps) - set(removed)),
+            "removed_by_code": cut,
+            "switched_off_by_data": data_only,
+        },
+    }
+    (out_dir / "edition.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                          encoding="utf-8")
     print(f"  classes kept {len(kept)}, left out {len(dropped)}")
     print(f"  removed by code: {', '.join(cut) if cut else 'none'}")
     print(f"  switched off by data only: {len(data_only)} capabilities")

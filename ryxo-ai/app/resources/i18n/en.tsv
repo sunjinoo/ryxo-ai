@@ -440,3 +440,4 @@ code.starting	Starting the model. The answer begins as soon as it is loaded.
 code.stop	Stop
 voice.notInEdition	The voice is not part of this edition.
 command.noVoiceInEdition	This edition does not carry the voice, so nothing was spoken.
+shell.promptNoVoice	Write to Lisa
