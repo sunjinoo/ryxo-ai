@@ -171,6 +171,45 @@ public final class TestMain {
         }
     }
 
+    /** The controls around playback: the gap between sentences, holding the queue, and stop clearing what waits. */
+    private static boolean speechQueueControls() {
+        try {
+            final java.util.List<Long> starts = new java.util.concurrent.CopyOnWriteArrayList<Long>();
+            final java.util.List<String> said = new java.util.concurrent.CopyOnWriteArrayList<String>();
+            com.ryxo.ai.voice.SpeechQueue q = new com.ryxo.ai.voice.SpeechQueue(text -> {
+                starts.add(System.currentTimeMillis());
+                said.add(text);
+                Thread.sleep(30);
+            }, () -> { });
+            q.setSentenceGap(150);
+            q.say("one");
+            q.say("two");
+            q.say("three");
+            Thread.sleep(900);
+            boolean all = said.size() == 3;
+            boolean spaced = starts.size() == 3 && starts.get(1) - starts.get(0) >= 140
+                    && starts.get(2) - starts.get(1) >= 140;
+            // Held while nothing is being said: a new sentence must not start until it is let go.
+            q.pause();
+            int before = said.size();
+            q.say("four");
+            Thread.sleep(400);
+            boolean held = said.size() == before;
+            q.resume();
+            Thread.sleep(400);
+            boolean carriedOn = said.size() == before + 1 && "four".equals(said.get(said.size() - 1));
+            // Stop throws away what is waiting.
+            q.say("five");
+            q.say("six");
+            q.stop();
+            boolean cleared = q.pendingCount() == 0;
+            return all && spaced && held && carriedOn && cleared;
+        } catch (Exception e) {
+            System.out.println("  queue check could not run: " + e);
+            return false;
+        }
+    }
+
     /** Choosing a device by name has to reach that device, not fall back to the default silently. */
     private static boolean chosenDeviceOpens() {
         java.util.List<String> devices = com.ryxo.ai.voice.tts.AudioOut.devices();
@@ -1107,6 +1146,7 @@ public final class TestMain {
             check("a new sentence ends the one before it", speechStopsTheOldSentence(), "");
             check("the chosen output device is the one that opens", chosenDeviceOpens(), "");
             check("a quicker profile plays the same clip shorter", paceChangesLength(), "");
+            check("holding speech starts nothing new, and the gap is kept", speechQueueControls(), "");
         } else {
             System.out.println("SKIP voice playback (this machine has no audio output device)");
         }

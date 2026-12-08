@@ -482,3 +482,10 @@ voice.device.playing	Playing a short tone...
 voice.device.played	The tone reached the device ({frames} frames written).
 voice.device.failed	The tone did not play: {error}
 voice.device.note	Speech goes to this device. The tone is generated here, not downloaded, so the button proves the route and not the voice.
+voice.playback	While it plays
+voice.playback.pause	Hold
+voice.playback.resume	Carry on
+voice.playback.skip	Skip this sentence
+voice.playback.gap	Silence between sentences
+voice.playback.nogap	None
+voice.playback.note	Sentences waiting: {count}. Holding finishes the sentence being spoken and starts nothing new.

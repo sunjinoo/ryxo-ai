@@ -482,3 +482,10 @@ voice.device.playing	بيتشغل نغمة قصيرة...
 voice.device.played	النغمة وصلت للجهاز (اتكتب {frames} فريم).
 voice.device.failed	النغمة ما اشتغلتش: {error}
 voice.device.note	الكلام بيروح للجهاز ده. النغمة بتتولد هنا مش بتتحمل، فالزرار بيثبت المسار مش الصوت.
+voice.playback	وقت ما بيتكلم
+voice.playback.pause	وقّف مؤقت
+voice.playback.resume	كمّل
+voice.playback.skip	عدّي الجملة دي
+voice.playback.gap	السكوت بين الجمل
+voice.playback.nogap	بدون
+voice.playback.note	جمل مستنية: {count}. الوقف المؤقت بيخلّص الجملة اللي بتتقال ومش بيبدأ حاجة جديدة.

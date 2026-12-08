@@ -160,6 +160,51 @@ public final class VoicePage implements Page {
         outNote.setWrapText(true);
         out.getChildren().addAll(pickDevice, tryOut, outState, outNote);
 
+        // Controls for speech while it plays: hold it, skip a sentence, stop it, and the silence between sentences.
+        VBox playing = card(I18n.t("voice.playback"));
+        Button hold = new Button(I18n.t(svc().speechPaused() ? "voice.playback.resume" : "voice.playback.pause"));
+        hold.setDisable(!svc().isSpeaking() && !svc().speechPaused());
+        hold.setOnAction(e -> {
+            if (svc().speechPaused()) svc().resumeSpeaking(); else svc().pauseSpeaking();
+            refresh();
+        });
+        Button skip = new Button(I18n.t("voice.playback.skip"));
+        skip.setDisable(!svc().isSpeaking());
+        skip.setOnAction(e -> svc().skipSentence());
+        Button halt = new Button(I18n.t("voice.stop"));
+        halt.setDisable(!svc().isSpeaking() && svc().pendingCount() == 0);
+        halt.setOnAction(e -> {
+            ((com.ryxo.ai.voice.VoiceService) App.voice).stopSpeaking();
+            refresh();
+        });
+        HBox controls = new HBox(8, hold, skip, halt);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        ComboBox<Integer> gap = new ComboBox<Integer>();
+        gap.getItems().addAll(0, 120, 180, 300, 500);
+        gap.setValue(svc().sentenceGap());
+        gap.setConverter(new javafx.util.StringConverter<Integer>() {
+            @Override public String toString(Integer ms) {
+                return ms == null ? "" : (ms == 0 ? I18n.t("voice.playback.nogap") : ms + " ms");
+            }
+
+            @Override public Integer fromString(String s) { return null; }
+        });
+        gap.setOnAction(e -> {
+            Integer ms = gap.getValue();
+            if (ms != null) {
+                App.settings.set("voice.sentenceGap", String.valueOf(ms));
+                svc().setSentenceGap(ms);
+            }
+        });
+        Label gapLabel = new Label(I18n.t("voice.playback.gap"));
+        gapLabel.getStyleClass().add("dim");
+        HBox gapRow = new HBox(8, gapLabel, gap);
+        gapRow.setAlignment(Pos.CENTER_LEFT);
+        Label playingNote = new Label(I18n.t("voice.playback.note", "count", String.valueOf(svc().pendingCount())));
+        playingNote.getStyleClass().add("dim");
+        playingNote.setWrapText(true);
+        playing.getChildren().addAll(controls, gapRow, playingNote);
+
         VBox voices = card(com.ryxo.ai.chat.Persona.t("profiles"));
         ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
         pick.getItems().addAll(VoiceProfile.ALL);
@@ -254,7 +299,7 @@ public final class VoicePage implements Page {
         HBox.setHgrow(word, Priority.ALWAYS);
         wake.getChildren().addAll(wakeRow, wakeNote);
 
-        list.getChildren().addAll(mic, who, out, voices, speech, wake);
+        list.getChildren().addAll(mic, who, out, playing, voices, speech, wake);
     }
 
     /**

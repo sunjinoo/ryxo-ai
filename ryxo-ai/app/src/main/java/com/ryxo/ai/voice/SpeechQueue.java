@@ -27,6 +27,8 @@ public final class SpeechQueue {
     private Thread worker;
     private volatile boolean stopped;
     private volatile boolean speaking;
+    private volatile boolean paused;
+    private volatile int gapMs = 180;
     private int spoken;
 
     /** @param stopper stops the engine where it is, so an interrupted sentence does not finish itself. */
@@ -46,6 +48,36 @@ public final class SpeechQueue {
             worker = new Thread(this::run, "ryxo-speech-queue");
             worker.setDaemon(true);
             worker.start();
+        }
+    }
+
+    /**
+     * The silence between two sentences of the same answer. A synthesiser stops at the end of its clip, which leaves
+     * the sentences running together; this is the pause a listener needs to hear where one ends.
+     */
+    public void setSentenceGap(int millis) {
+        gapMs = Math.max(0, Math.min(2000, millis));
+    }
+
+    public int sentenceGap() { return gapMs; }
+
+    /** Holds the queue where it is. The sentence already being spoken finishes; nothing new starts. */
+    public void pause() { paused = true; }
+
+    /** Lets the queue carry on from where it stopped. */
+    public void resume() {
+        paused = false;
+        synchronized (this) { notifyAll(); }
+    }
+
+    public boolean isPaused() { return paused; }
+
+    /** Ends the sentence being spoken and moves straight to the next one. */
+    public void skip() {
+        try {
+            stopper.run();
+        } catch (RuntimeException e) {
+            Log.warn("voice", "skip failed: " + e.getMessage());
         }
     }
 
@@ -83,6 +115,8 @@ public final class SpeechQueue {
                 next = pending.pollFirst();
             }
             if (next == null || stopped) return;
+            awaitUnpaused();
+            if (stopped) return;
             speaking = true;
             try {
                 speaker.speak(next);
@@ -96,6 +130,33 @@ public final class SpeechQueue {
                 speaking = false;
             }
             if (stopped) return;
+            if (gapMs > 0) {
+                boolean more;
+                synchronized (this) { more = !pending.isEmpty(); }
+                if (more) {
+                    try {
+                        Thread.sleep(gapMs);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    /** Waits while the queue is paused, without spinning and without holding the lock a caller needs. */
+    private void awaitUnpaused() {
+        while (paused && !stopped) {
+            synchronized (this) {
+                if (!paused || stopped) return;
+                try {
+                    wait(200);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
         }
     }
 }

@@ -36,6 +36,10 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
         this.speechModels = new NamaaModelManager(com.ryxo.ai.voice.tts.TtsModelManifest.namaa(), modelsDir);
         this.speech = TtsEngines.detect(modelsDir);
         this.queue = new SpeechQueue(this::speakBlocking, this::stopSpeaking);
+        try {
+            this.queue.setSentenceGap(Integer.parseInt(settings.getString("voice.sentenceGap", "180").trim()));
+        } catch (RuntimeException ignored) {
+        }
     }
 
     public State state() { return state; }
@@ -56,6 +60,20 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     public void say(String text) { queue.say(text); }
 
     public boolean isSpeaking() { return queue.isSpeaking(); }
+
+    /** Holds the queue: the sentence being spoken finishes and nothing new starts. */
+    public void pauseSpeaking() { queue.pause(); }
+
+    public void resumeSpeaking() { queue.resume(); }
+
+    public boolean speechPaused() { return queue.isPaused(); }
+
+    /** Ends the current sentence and moves to the next. */
+    public void skipSentence() { queue.skip(); }
+
+    public void setSentenceGap(int millis) { queue.setSentenceGap(millis); }
+
+    public int sentenceGap() { return queue.sentenceGap(); }
 
     public int pendingCount() { return queue.pendingCount(); }
 
