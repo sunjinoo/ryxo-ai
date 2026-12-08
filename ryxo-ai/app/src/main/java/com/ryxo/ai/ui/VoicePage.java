@@ -17,7 +17,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /** Voice in and voice out: the microphone, the six profiles, the Egyptian Arabic model, and the wake word. */
-public final class VoicePage {
+public final class VoicePage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label heard = new Label("");

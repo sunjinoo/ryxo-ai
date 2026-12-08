@@ -31,7 +31,7 @@ import java.util.List;
  * words, because a coding surface that quietly ran what a model wrote would be a hole in the machine rather than a
  * feature.
  */
-public final class CodingPage {
+public final class CodingPage implements Page {
 
     /** The languages the highlighted viewer covers; anything else opens unhighlighted, which the page states. */
     public static final String[] LANGUAGES = {"Java", "Python", "JavaScript", "TypeScript", "C#", "SQL", "Other"};

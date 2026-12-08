@@ -31,7 +31,7 @@ import java.util.Set;
  *
  * Every number here comes from the install plan, so the screen cannot quote a size the installer will not use.
  */
-public final class SetupPage {
+public final class SetupPage implements Page {
 
     private final VBox list = new VBox(12);
     private final VBox footer = new VBox(6);

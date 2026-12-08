@@ -12,7 +12,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /** Installed extensions with the permissions each one asks for, and whether it is running. */
-public final class ExtensionsPage {
+public final class ExtensionsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

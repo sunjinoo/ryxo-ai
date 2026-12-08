@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Local knowledge: folders the user approved, what was indexed from them, and search with citations. */
-public final class KnowledgePage {
+public final class KnowledgePage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

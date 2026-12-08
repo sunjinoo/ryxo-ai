@@ -1,0 +1,20 @@
+{
+  "_note": "Which classes serve which capability, for packaging/build-edition.sh. Only the page classes are separable: the services behind them (image/ImageService, kb/KnowledgeBase, workflow/WorkflowEngine, ext/ExtensionManager) are constructed by App and referenced by Main and ModelsPage, so they stay in every package and their capability is switched off by editions.json data instead. The build fails if a kept class names a removed one.",
+  "classes": {
+    "image-generation": [
+      "com/ryxo/ai/ui/ImagesPage"
+    ],
+    "coding-workspace": [
+      "com/ryxo/ai/ui/CodingPage"
+    ],
+    "knowledge-base": [
+      "com/ryxo/ai/ui/KnowledgePage"
+    ],
+    "workflows": [
+      "com/ryxo/ai/ui/WorkflowsPage"
+    ],
+    "extensions": [
+      "com/ryxo/ai/ui/ExtensionsPage"
+    ]
+  }
+}

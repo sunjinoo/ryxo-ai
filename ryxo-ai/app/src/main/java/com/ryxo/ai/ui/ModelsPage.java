@@ -20,7 +20,7 @@ import javafx.scene.layout.VBox;
  * The model library. Every engine shows its size, its licence and its verified hash before anything is downloaded,
  * and nothing is ever bundled with the installer.
  */
-public final class ModelsPage {
+public final class ModelsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label footnote = new Label();

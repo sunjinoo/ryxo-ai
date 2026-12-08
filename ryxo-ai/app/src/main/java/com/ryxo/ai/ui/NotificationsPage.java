@@ -13,7 +13,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /** The notification and status centre: what happened, when, and nothing that did not happen. */
-public final class NotificationsPage {
+public final class NotificationsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

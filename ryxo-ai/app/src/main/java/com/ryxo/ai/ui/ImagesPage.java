@@ -19,7 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Image generation: the component's size and licence before it downloads, then a prompt and a real local run. */
-public final class ImagesPage {
+public final class ImagesPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

@@ -18,7 +18,7 @@ import javafx.scene.layout.VBox;
  * What Lisa remembers. One store for the whole app, so it travels between conversations, and every entry can be
  * read, edited or deleted here. Conversation transcripts stay separate and are not kept in this list.
  */
-public final class MemoryPage {
+public final class MemoryPage implements Page {
 
     private final VBox list = new VBox(8);
 

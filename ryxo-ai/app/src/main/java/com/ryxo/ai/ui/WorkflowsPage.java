@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Local workflows: a named list of tool steps the user can run on an input, with each step's result shown. */
-public final class WorkflowsPage {
+public final class WorkflowsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

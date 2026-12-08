@@ -19,7 +19,7 @@ import java.io.File;
 import java.util.List;
 
 /** Documents the user added: what is in them, what they cost on disk, and search inside one of them. */
-public final class DocumentsPage {
+public final class DocumentsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();

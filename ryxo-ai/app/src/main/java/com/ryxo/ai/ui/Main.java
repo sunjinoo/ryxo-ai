@@ -40,22 +40,22 @@ public final class Main extends Application {
     private BorderPane root;
     private Region chatNode;
     private Region modelsNode;
-    private ModelsPage modelsPage;
-    private MemoryPage memoryPage;
-    private VoicePage voicePage;
-    private SetupPage setupPage;
+    private Page modelsPage;
+    private Page memoryPage;
+    private Page voicePage;
+    private Page setupPage;
     private Region setupNode;
     private Region wizardNode;
-    private DocumentsPage documentsPage;
-    private KnowledgePage knowledgePage;
-    private WorkflowsPage workflowsPage;
-    private ExtensionsPage extensionsPage;
-    private ImagesPage imagesPage;
-    private PermissionsPage permissionsPage;
-    private NotificationsPage notificationsPage;
+    private Page documentsPage;
+    private Page knowledgePage;
+    private Page workflowsPage;
+    private Page extensionsPage;
+    private Page imagesPage;
+    private Page permissionsPage;
+    private Page notificationsPage;
     private Region notificationsNode;
     private Label editionBadge;
-    private CodingPage codingPage;
+    private Page codingPage;
     private Region codingNode;
     private boolean installMode;
     private Label statusEdition;
@@ -133,30 +133,30 @@ public final class Main extends Application {
     private void buildUi() {
         if (root == null) root = new BorderPane();
         chatNode = chatArea();
-        modelsPage = new ModelsPage();
-        modelsNode = modelsPage.build();
-        memoryPage = new MemoryPage();
-        memoryNode = memoryPage.build();
-        voicePage = new VoicePage();
-        voiceNode = voicePage.build();
-        setupPage = new SetupPage();
-        setupNode = setupPage.build();
-        documentsPage = new DocumentsPage();
-        documentsNode = documentsPage.build();
-        knowledgePage = new KnowledgePage();
-        knowledgeNode = knowledgePage.build();
-        codingPage = new CodingPage();
-        codingNode = codingPage.build();
-        workflowsPage = new WorkflowsPage();
-        workflowsNode = workflowsPage.build();
-        extensionsPage = new ExtensionsPage();
-        extensionsNode = extensionsPage.build();
-        imagesPage = new ImagesPage();
-        imagesNode = imagesPage.build();
-        permissionsPage = new PermissionsPage();
-        permissionsNode = permissionsPage.build();
-        notificationsPage = new NotificationsPage();
-        notificationsNode = notificationsPage.build();
+        modelsPage = Pages.create("com.ryxo.ai.ui.ModelsPage");
+        modelsNode = Pages.node(modelsPage);
+        memoryPage = Pages.create("com.ryxo.ai.ui.MemoryPage");
+        memoryNode = Pages.node(memoryPage);
+        voicePage = Pages.create("com.ryxo.ai.ui.VoicePage");
+        voiceNode = Pages.node(voicePage);
+        setupPage = Pages.create("com.ryxo.ai.ui.SetupPage");
+        setupNode = Pages.node(setupPage);
+        documentsPage = Pages.create("com.ryxo.ai.ui.DocumentsPage");
+        documentsNode = Pages.node(documentsPage);
+        knowledgePage = Pages.create("com.ryxo.ai.ui.KnowledgePage");
+        knowledgeNode = Pages.node(knowledgePage);
+        codingPage = Pages.create("com.ryxo.ai.ui.CodingPage");
+        codingNode = Pages.node(codingPage);
+        workflowsPage = Pages.create("com.ryxo.ai.ui.WorkflowsPage");
+        workflowsNode = Pages.node(workflowsPage);
+        extensionsPage = Pages.create("com.ryxo.ai.ui.ExtensionsPage");
+        extensionsNode = Pages.node(extensionsPage);
+        imagesPage = Pages.create("com.ryxo.ai.ui.ImagesPage");
+        imagesNode = Pages.node(imagesPage);
+        permissionsPage = Pages.create("com.ryxo.ai.ui.PermissionsPage");
+        permissionsNode = Pages.node(permissionsPage);
+        notificationsPage = Pages.create("com.ryxo.ai.ui.NotificationsPage");
+        notificationsNode = Pages.node(notificationsPage);
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
             // working chat rather than a window that says no model is active.
@@ -308,7 +308,21 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navCode, navFlows, navExt, navImages, navPerms, navNotes, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat);
+        // A nav button exists only when the page behind it is in this build, so an edition that leaves a page out of
+        // its package shows no button that would open nothing.
+        addIfPresent(side, navVoice, voiceNode);
+        addIfPresent(side, navMemory, memoryNode);
+        addIfPresent(side, navSetup, setupNode);
+        addIfPresent(side, navDocs, documentsNode);
+        addIfPresent(side, navKb, knowledgeNode);
+        addIfPresent(side, navCode, codingNode);
+        addIfPresent(side, navFlows, workflowsNode);
+        addIfPresent(side, navExt, extensionsNode);
+        addIfPresent(side, navImages, imagesNode);
+        addIfPresent(side, navPerms, permissionsNode);
+        addIfPresent(side, navNotes, notificationsNode);
+        side.getChildren().addAll(navModels, fresh, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
         // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
@@ -498,6 +512,11 @@ public final class Main extends Application {
     }
 
     /** Switches the middle of the window. The page you were on is remembered between runs. */
+    /** Adds a nav button only when the page behind it is in this build. */
+    private void addIfPresent(VBox side, Button button, Region node) {
+        if (node != null) side.getChildren().add(button);
+    }
+
     private void show(String page) {
         boolean models = "models".equals(page);
         boolean mem = "memory".equals(page);
@@ -511,21 +530,27 @@ public final class Main extends Application {
         boolean imgs = "images".equals(page);
         boolean perms = "permissions".equals(page);
         boolean notes = "notifications".equals(page);
-        root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
+        Region target = setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
                 : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
-                : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
-        if (imgs && imagesPage != null) imagesPage.refresh();
-        if (perms && permissionsPage != null) permissionsPage.refresh();
-        if (notes && notificationsPage != null) notificationsPage.refresh();
-        if (docs && documentsPage != null) documentsPage.refresh();
-        if (kb && knowledgePage != null) knowledgePage.refresh();
-        if (code && codingPage != null) codingPage.refresh();
-        if (flows && workflowsPage != null) workflowsPage.refresh();
-        if (ext && extensionsPage != null) extensionsPage.refresh();
-        if (setup && setupPage != null) setupPage.refresh();
-        if (voi && voicePage != null) voicePage.refresh();
-        if (models && modelsPage != null) modelsPage.refresh();
-        if (mem && memoryPage != null) memoryPage.refresh();
+                : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode;
+        if (target == null) {
+            // This edition does not carry that page: show chat rather than an empty window.
+            page = "chat";
+            target = chatNode;
+        }
+        root.setCenter(target);
+        if (imgs) Pages.refresh(imagesPage);
+        if (perms) Pages.refresh(permissionsPage);
+        if (notes) Pages.refresh(notificationsPage);
+        if (docs) Pages.refresh(documentsPage);
+        if (kb) Pages.refresh(knowledgePage);
+        if (code) Pages.refresh(codingPage);
+        if (flows) Pages.refresh(workflowsPage);
+        if (ext) Pages.refresh(extensionsPage);
+        if (setup) Pages.refresh(setupPage);
+        if (voi) Pages.refresh(voicePage);
+        if (models) Pages.refresh(modelsPage);
+        if (mem) Pages.refresh(memoryPage);
         App.settings.setQuiet("ui.page", page);
         if (editionBadge != null) editionBadge.setText(editionLabel());
         if (statusEdition != null) {

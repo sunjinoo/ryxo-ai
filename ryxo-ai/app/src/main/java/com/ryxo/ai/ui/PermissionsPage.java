@@ -17,7 +17,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /** What Lisa may do on this machine, tool by tool, and the record of what she has actually done. */
-public final class PermissionsPage {
+public final class PermissionsPage implements Page {
 
     private final VBox list = new VBox(10);
     private final Label status = new Label();
