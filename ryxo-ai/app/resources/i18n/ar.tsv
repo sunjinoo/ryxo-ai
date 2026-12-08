@@ -20,6 +20,7 @@ shell.micReady	الميكروفون: جاهز
 shell.micUnavailable	الميكروفون: غير متاح
 shell.starting	جارٍ البدء
 shell.offline	دون اتصال
+shell.noEdition	لم تُختر نسخة بعد
 shell.edition	نسخة {name}
 shell.send	إرسال
 shell.voiceNote	ملاحظة صوتية

@@ -206,7 +206,7 @@ public final class Main extends Application {
 
         Label brand = new Label("RYXO AI");
         brand.getStyleClass().add("brand");
-        editionBadge = new Label(I18n.t("shell.edition", "name", App.editions.active().name));
+        editionBadge = new Label(editionLabel());
         Label edition = editionBadge;
         edition.getStyleClass().add("dim");
 
@@ -377,7 +377,7 @@ public final class Main extends Application {
     private Region statusBar() {
         status = new Label(I18n.t("shell.starting"));
         status.getStyleClass().add("dim");
-        statusEdition = new Label(App.editions.active().name + "  |  " + I18n.t("shell.offline"));
+        statusEdition = new Label(editionLabel() + "  |  " + I18n.t("shell.offline"));
         Label edition = statusEdition;
         edition.getStyleClass().add("dim");
         Region gap = new Region();
@@ -391,6 +391,16 @@ public final class Main extends Application {
         String mode = App.settings.getString("appearance.mode", "");
         if (!mode.isEmpty()) return "dark".equalsIgnoreCase(mode);
         return App.settings.getBool("appearance.dark", true);
+    }
+
+    /**
+     * The edition on screen, and nothing more than that. Until the setup wizard has recorded a choice the app has no
+     * edition, so the badge says so instead of naming the master build, which is not what a Lite download is.
+     */
+    private static String editionLabel() {
+        String chosen = App.settings.getString("firstRun.edition", "");
+        if (chosen == null || chosen.isEmpty()) return I18n.t("shell.noEdition");
+        return I18n.t("shell.edition", "name", App.editions.active().name);
     }
 
     private String accent() { return Theme.accentHex(App.settings.getString("appearance.accent", Theme.ACCENT_BLUE)); }
@@ -470,7 +480,7 @@ public final class Main extends Application {
         if (models && modelsPage != null) modelsPage.refresh();
         if (mem && memoryPage != null) memoryPage.refresh();
         App.settings.setQuiet("ui.page", page);
-        if (editionBadge != null) editionBadge.setText(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
+        if (editionBadge != null) editionBadge.setText(editionLabel());
         if (statusEdition != null) statusEdition.setText(App.editions.active().name + "  |  " + I18n.t("shell.offline"));
     }
 
