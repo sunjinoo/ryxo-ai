@@ -22,6 +22,16 @@ import java.util.concurrent.TimeUnit;
  */
 public final class NamaaSpeechEngine implements SpeechEngine {
 
+    /**
+     * The spoken-text layer: what the engine is given, as opposed to what the application wrote. Set once at start-up;
+     * null means the text is spoken exactly as written.
+     */
+    private static volatile com.ryxo.ai.voice.SpokenText spoken;
+
+    public static void useSpokenText(com.ryxo.ai.voice.SpokenText s) {
+        spoken = s;
+    }
+
     private final NamaaModelManager manager;
     private final String pythonOverride;
     private volatile Process worker;
@@ -88,6 +98,12 @@ public final class NamaaSpeechEngine implements SpeechEngine {
     @Override
     public void speak(String text, VoiceProfile profile, String languageCode) throws Exception {
         if (!available()) throw new IOException(reason());
+        com.ryxo.ai.voice.SpokenText layer = spoken;
+        if (layer != null) {
+            // Ask for a rewrite of anything not seen before, then speak whatever is known now. Nothing waits.
+            layer.request(text);
+            text = layer.speakable(text);
+        }
         List<String> parts = ArabicTextNormalizer.chunks(text, 220);
         if (parts.isEmpty()) return;
         lastError = "";

@@ -54,6 +54,7 @@ public final class TestMain {
         testCrypto();
         testInstallPlan();
         testInstaller();
+        testSpokenText();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
@@ -256,6 +257,52 @@ public final class TestMain {
 
 
     /** The install plan is the single source of the sizes the installer shows, and it must match what ships. */
+    /** The spoken-text layer: reuse a rewrite, and never speak one that changed the sentence. */
+    private static void testSpokenText() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-spoken-");
+        Path file = dir.resolve("spoken.tsv");
+        com.ryxo.ai.voice.SpokenText st = new com.ryxo.ai.voice.SpokenText(file);
+        String src = "AZIK YA";
+        check("with no rewrite the text is spoken as written", st.speakable(src).equals(src), st.speakable(src));
+        st.setRewriter(t -> "EZZAYAK YA");
+        st.request(src);
+        boolean cached = false;
+        for (int i = 0; i < 200 && !cached; i++) { Thread.sleep(10); cached = st.known(src); }
+        check("a rewrite is kept and reused", cached && st.speakable(src).equals("EZZAYAK YA"),
+                st.speakable(src));
+        com.ryxo.ai.voice.SpokenText again = new com.ryxo.ai.voice.SpokenText(file);
+        check("a rewrite survives a restart", again.speakable(src).equals("EZZAYAK YA"), again.speakable(src));
+
+        com.ryxo.ai.voice.SpokenText longOne = new com.ryxo.ai.voice.SpokenText(null);
+        longOne.setRewriter(t -> t + t + t + t);
+        longOne.request(src);
+        for (int i = 0; i < 200 && longOne.rejected() == 0; i++) Thread.sleep(10);
+        check("a rewrite that changes the length is refused",
+                longOne.rejected() == 1 && longOne.speakable(src).equals(src), "rejected=" + longOne.rejected());
+
+        com.ryxo.ai.voice.SpokenText broken = new com.ryxo.ai.voice.SpokenText(null);
+        broken.setRewriter(t -> { throw new java.io.IOException("no engine"); });
+        broken.request(src);
+        for (int i = 0; i < 200 && broken.rejected() == 0; i++) Thread.sleep(10);
+        check("a failed rewrite leaves the original in place",
+                broken.rejected() == 1 && broken.speakable(src).equals(src), "rejected=" + broken.rejected());
+
+        check("a rewrite that says nothing is not plausible",
+                !com.ryxo.ai.voice.SpokenText.plausible("abc", "   ")
+                        && !com.ryxo.ai.voice.SpokenText.plausible("abc", "abc")
+                        && !com.ryxo.ai.voice.SpokenText.plausible("abcdefghij", "ab")
+                        && com.ryxo.ai.voice.SpokenText.plausible("abcdefghij", "abcdefgh")
+                        && !com.ryxo.ai.voice.SpokenText.plausible("AZIK YA MOHAMED ANA LIZA",
+                        "AZIK YA HAYMANA LIZA"), "");
+        // A respelling is what the layer is for; a word swapped for another word is what it must refuse.
+        check("a respelled word passes the guard",
+                com.ryxo.ai.voice.SpokenText.plausible("ازيك يا محمد",
+                        "إزيّك يا محمد"), "");
+        check("a word replaced by another word is refused",
+                !com.ryxo.ai.voice.SpokenText.plausible("ازيك يا محمد انا ليزا",
+                        "أحمد، يا محمد، انا ليزا"), "");
+    }
+
     private static void testInstallPlan() throws Exception {
         InstallPlan lite = InstallPlan.forEdition("lite", "linux-x64", false);
         InstallPlan max = InstallPlan.forEdition("max", "linux-x64", false);

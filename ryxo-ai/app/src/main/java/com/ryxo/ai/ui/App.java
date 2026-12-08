@@ -36,6 +36,8 @@ public final class App {
     public static ChatService chat;
     public static ImageService images;
     public static VoiceService voice;
+    /** The spoken-text layer: what the voice is given, as opposed to what the application wrote. */
+    public static com.ryxo.ai.voice.SpokenText spoken;
     public static DocumentService documents;
     public static KnowledgeBase knowledge;
     public static com.ryxo.ai.tools.ToolRegistry tools;
@@ -96,6 +98,14 @@ public final class App {
         audit = new com.ryxo.ai.assistant.AuditLog(AppPaths.root().resolve("audit"));
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
         voice = new VoiceService(settings, AppPaths.runtimes(), AppPaths.models());
+        // The voice is given the sentence as it is said, not as it is typed. The rewrite is asked of the local
+        // model once per distinct sentence, kept on disk, and it never holds up a playback.
+        spoken = new com.ryxo.ai.voice.SpokenText(AppPaths.root().resolve("voice/spoken-text.tsv"));
+        // Only the large engine rewrites. Measured on the small one, the rewrite mangled a sentence that was merely
+        // misspelled ("ya mohamed" came back as a different word), and a bad rewrite is worse than the original.
+        if (!"lite".equals(editions.activeId())) spoken.setRewriter(new com.ryxo.ai.voice.SpokenRewriter(engines));
+        else Log.info("voice", "spoken-text rewrite is off on this edition: the small engine does not rewrite well");
+        com.ryxo.ai.voice.tts.NamaaSpeechEngine.useSpokenText(spoken);
         writeLinkFile();
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
     }
