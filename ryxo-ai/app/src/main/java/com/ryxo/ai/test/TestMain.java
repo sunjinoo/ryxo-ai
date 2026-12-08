@@ -125,6 +125,52 @@ public final class TestMain {
         }
     }
 
+    /**
+     * A WAV of the shape the speech model writes (24 kHz mono 16-bit) must reach the output device in a format the
+     * device accepts. This is the playback path that left the voice files on disk with no sound: the model's own
+     * format is not one every mixer offers. Skipped only on a machine with no output device at all.
+     */
+    private static boolean speechAudioReachesDevice() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-audio-test");
+            java.nio.file.Path wav = dir.resolve("tone.wav");
+            int rate = 24000;
+            int seconds = 1;
+            javax.sound.sampled.AudioFormat fmt = new javax.sound.sampled.AudioFormat(rate, 16, 1, true, false);
+            byte[] pcm = new byte[rate * 2 * seconds];
+            for (int i = 0; i < rate * seconds; i++) {
+                short v = (short) (Math.sin(2 * Math.PI * 440 * i / (double) rate) * 8000);
+                pcm[i * 2] = (byte) (v & 0xff);
+                pcm[i * 2 + 1] = (byte) ((v >> 8) & 0xff);
+            }
+            try (java.io.ByteArrayInputStream bytes = new java.io.ByteArrayInputStream(pcm);
+                 javax.sound.sampled.AudioInputStream ais = new javax.sound.sampled.AudioInputStream(bytes, fmt,
+                         rate * seconds)) {
+                javax.sound.sampled.AudioSystem.write(ais, javax.sound.sampled.AudioFileFormat.Type.WAVE, wav.toFile());
+            }
+            // The fallback that a mixer which refuses the model's own rate needs: converting the same audio to a
+            // format it does accept has to produce the audio, not silence.
+            long converted = 0;
+            javax.sound.sampled.AudioFormat wanted = new javax.sound.sampled.AudioFormat(48000f, 16, 2, true, false);
+            try (javax.sound.sampled.AudioInputStream src = javax.sound.sampled.AudioSystem.getAudioInputStream(wav.toFile());
+                 javax.sound.sampled.AudioInputStream up = javax.sound.sampled.AudioSystem.getAudioInputStream(wanted, src)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = up.read(buf, 0, buf.length)) > 0) converted += n / wanted.getFrameSize();
+            }
+            javax.sound.sampled.AudioFormat target = com.ryxo.ai.voice.tts.AudioOut.openFormat(fmt);
+            long started = System.currentTimeMillis();
+            long frames = com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true);
+            long took = System.currentTimeMillis() - started;
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            // Every frame of the tone has to reach the device. Wall-clock time is not the test: a null sink on a
+            // headless machine swallows a second of audio in half a second, while a real card plays it in real time.
+            return target != null && frames >= rate * seconds * 0.99 && converted >= rate * seconds * 0.99;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Adding the same fact twice must leave one entry, not two. */
     private static boolean duplicateMemoryIsOne() {
         try {
@@ -917,6 +963,11 @@ public final class TestMain {
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
         check("a conversation gets a readable name", conversationName(), "");
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
+        if (com.ryxo.ai.voice.tts.AudioOut.available()) {
+            check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");
+        } else {
+            System.out.println("SKIP voice playback (this machine has no audio output device)");
+        }
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")

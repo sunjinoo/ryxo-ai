@@ -122,27 +122,45 @@ public final class NamaaSpeechEngine implements SpeechEngine {
             speaking = false;
             return;
         }
-        for (String part : parts) {
-            if (!speaking) break;
-            Path wav;
-            try {
-                wav = synthesize(script, part);
-            } catch (Exception e) {
-                lastError = "the speech model could not generate audio: " + e.getMessage();
-                speaking = false;
-                return;
+        java.util.concurrent.ExecutorService prep = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "ryxo-speech-prep");
+            t.setDaemon(true);
+            return t;
+        });
+        java.util.concurrent.Future<Path> next = null;
+        try {
+            for (int i = 0; i < parts.size(); i++) {
+                if (!speaking) break;
+                Path wav;
+                try {
+                    wav = next != null ? next.get() : synthesize(script, parts.get(i));
+                } catch (Exception e) {
+                    lastError = "the speech model could not generate audio: " + e.getMessage();
+                    return;
+                }
+                next = null;
+                // The next sentence is generated while this one is playing, so the pause between sentences is the
+                // output device's own buffer instead of a whole model run.
+                if (i + 1 < parts.size()) {
+                    final String following = parts.get(i + 1);
+                    next = prep.submit(() -> synthesize(script, following));
+                }
+                try {
+                    play(wav);
+                } catch (Exception e) {
+                    lastError = "the generated audio could not be played: " + e.getMessage();
+                    return;
+                } finally {
+                    try { Files.deleteIfExists(wav); } catch (IOException ignored) { }
+                }
             }
-            try {
-                play(wav);
-            } catch (Exception e) {
-                lastError = "the generated audio could not be played: " + e.getMessage();
-                speaking = false;
-                return;
-            } finally {
-                try { Files.deleteIfExists(wav); } catch (IOException ignored) { }
+        } finally {
+            prep.shutdownNow();
+            if (next != null && next.isDone() && !next.isCancelled()) {
+                try { Files.deleteIfExists(next.get()); } catch (Exception ignored) { }
             }
+            speaking = false;
         }
-        speaking = false;
     }
 
     private Path synthesize(Path script, String text) throws Exception {
@@ -169,19 +187,17 @@ public final class NamaaSpeechEngine implements SpeechEngine {
     }
 
     private void play(Path wav) throws Exception {
-        try (javax.sound.sampled.AudioInputStream ais = javax.sound.sampled.AudioSystem.getAudioInputStream(wav.toFile())) {
-            javax.sound.sampled.Clip clip = javax.sound.sampled.AudioSystem.getClip();
-            clip.open(ais);
-            clip.start();
-            while (clip.isActive() && speaking) Thread.sleep(50);
-            clip.stop();
-            clip.close();
-        }
+        // The device is asked what it accepts and the stream is converted to that: the model's 24 kHz WAV is not a
+        // format every sound card offers, and opening it as it came out of the model was the reason nothing played.
+        AudioOut.play(wav, () -> speaking);
     }
 
     @Override
     public void stop() {
         speaking = false;
+        // Closing the open line is what stops the sound now; the flag alone left the sentence already handed to the
+        // device playing to its end.
+        AudioOut.stop();
         Process p = worker;
         if (p != null && p.isAlive()) p.destroy();
     }
