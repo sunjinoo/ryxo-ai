@@ -96,8 +96,10 @@ public final class App {
         com.ryxo.ai.chat.Persona.useVoiceProfile(settings.getString("voice.profile",
                 com.ryxo.ai.voice.VoiceProfile.defaultId()));
         // Who the assistant is: the user's choice when they made one, otherwise the voice the engine actually has.
-        String engineVoice = voice instanceof com.ryxo.ai.voice.VoiceService
-                ? ((com.ryxo.ai.voice.VoiceService) voice).speechPersona() : com.ryxo.ai.chat.Persona.FEMALE;
+        // Asked by name so the editions without the voice still build: they carry no VoiceService at all.
+        Object spokenPersona = com.ryxo.ai.core.Ports.call(voice, "speechPersona");
+        String engineVoice = spokenPersona instanceof String
+                ? (String) spokenPersona : com.ryxo.ai.chat.Persona.FEMALE;
         com.ryxo.ai.chat.Persona.set(settings.getString("voice.persona", engineVoice));
         // Speech goes to the device the user chose, or to the system default when they have not chosen one.
         com.ryxo.ai.voice.tts.AudioOut.useDevice(settings.getString("voice.device", ""));
