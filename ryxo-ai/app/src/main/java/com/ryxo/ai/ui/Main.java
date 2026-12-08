@@ -42,6 +42,8 @@ public final class Main extends Application {
     private Region modelsNode;
     private ModelsPage modelsPage;
     private MemoryPage memoryPage;
+    private VoicePage voicePage;
+    private Region voiceNode;
     private Region memoryNode;
     private Scene scene;
     private TextArea input;
@@ -65,6 +67,8 @@ public final class Main extends Application {
         modelsNode = modelsPage.build();
         memoryPage = new MemoryPage();
         memoryNode = memoryPage.build();
+        voicePage = new VoicePage();
+        voiceNode = voicePage.build();
         root.setLeft(sidebar());
         root.setCenter(chatNode);
         root.setBottom(statusBar());
@@ -125,6 +129,10 @@ public final class Main extends Application {
         navChat.getStyleClass().add("nav");
         navChat.setMaxWidth(Double.MAX_VALUE);
         navChat.setOnAction(e -> show("chat"));
+        Button navVoice = new Button("Voice");
+        navVoice.getStyleClass().add("nav");
+        navVoice.setMaxWidth(Double.MAX_VALUE);
+        navVoice.setOnAction(e -> show("voice"));
         Button navMemory = new Button("Memory");
         navMemory.getStyleClass().add("nav");
         navMemory.setMaxWidth(Double.MAX_VALUE);
@@ -140,7 +148,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navMemory, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navModels, fresh, conversationList, mic);
         sidebarNode = side;
         return side;
     }
@@ -280,7 +288,9 @@ public final class Main extends Application {
     private void show(String page) {
         boolean models = "models".equals(page);
         boolean mem = "memory".equals(page);
-        root.setCenter(models ? modelsNode : mem ? memoryNode : chatNode);
+        boolean voi = "voice".equals(page);
+        root.setCenter(models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
+        if (voi && voicePage != null) voicePage.refresh();
         if (models && modelsPage != null) modelsPage.refresh();
         if (mem && memoryPage != null) memoryPage.refresh();
         App.settings.setQuiet("ui.page", page);

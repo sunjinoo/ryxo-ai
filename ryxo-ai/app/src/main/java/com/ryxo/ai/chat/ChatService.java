@@ -148,13 +148,43 @@ public final class ChatService {
     }
 
     /** Explicit memory commands only: Lisa never decides on her own to remember something. */
+    /**
+     * Turns what the user said into the fact itself: the first sentence, with any instruction to the assistant
+     * ("then say hello", "and answer in one line", "قولي إيه رأيك") removed, because that is a request, not a fact.
+     */
+    public static String extractFact(String raw) {
+        String text = raw == null ? "" : raw.trim();
+        if (text.isEmpty()) return "";
+        String[] sentences = text.split("(?<=[.!?؟])\\s+|\\n+");
+        StringBuilder fact = new StringBuilder();
+        for (String sentence : sentences) {
+            String s = sentence.trim();
+            if (s.isEmpty()) continue;
+            String lower = s.toLowerCase();
+            boolean instruction = lower.startsWith("then ") || lower.startsWith("and then ") || lower.startsWith("now ")
+                    || lower.startsWith("say ") || lower.startsWith("reply ") || lower.startsWith("answer ")
+                    || lower.startsWith("tell me ") || lower.startsWith("write ") || lower.startsWith("give me ")
+                    || s.startsWith("قولي") || s.startsWith("رد ") || s.startsWith("جاوب")
+                    || s.startsWith("وبعدين") || s.startsWith("بعدين") || s.startsWith("اعمل");
+            if (instruction) continue;
+            fact.append(fact.length() == 0 ? "" : " ").append(s);
+        }
+        String out = fact.toString().trim();
+        if (out.isEmpty()) return "";
+        if (out.endsWith(".") || out.endsWith("!") || out.endsWith("؟") || out.endsWith("?")) {
+            out = out.substring(0, out.length() - 1).trim();
+        }
+        return out;
+    }
+
     private void rememberIfAsked(Conversation c, String text) {
         String lower = text.toLowerCase();
-        String[] markers = {"remember that ", "remember: ", "note that ", "افتكر إن ", "افتكر ان ", "افتكر ", "خلي بالك إن ", "خلي بالك ان "};
+        String[] markers = {"remember that ", "remember: ", "note that ", "keep in mind that ",
+                "افتكر إن ", "افتكر ان ", "افتكر ", "خلي بالك إن ", "خلي بالك ان ", "خلي بالك ", "فاكر إن ", "فاكر ان "};
         for (String marker : markers) {
             int idx = lower.indexOf(marker);
             if (idx >= 0) {
-                String fact = firstSentence(text.substring(idx + marker.length()).trim());
+                String fact = extractFact(text.substring(idx + marker.length()).trim());
                 if (!fact.isEmpty()) {
                     String category = (lower.contains("باحب") || lower.contains("أحب") || lower.contains("احب")
                             || lower.contains("prefer") || lower.contains("عايز")) ? MemoryStore.PREFERENCE : MemoryStore.FACT;

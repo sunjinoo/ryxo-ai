@@ -92,10 +92,37 @@ public final class MemoryStore {
     }
 
     public synchronized Item add(String text, String category, String source) {
-        Item item = new Item(Util.shortId(), text.trim(), category, Util.nowIso(), source, true);
+        String clean = text == null ? "" : text.trim();
+        if (clean.isEmpty()) return null;
+        for (Item existing : items) {
+            if (sameFact(existing.text, clean)) {
+                existing.category = category;
+                save();
+                return existing;
+            }
+        }
+        Item item = new Item(Util.shortId(), clean, category, Util.nowIso(), source, true);
         items.add(item);
         save();
         return item;
+    }
+
+    /** Two entries that say the same thing are one entry: the same words, or one fully inside the other. */
+    public static boolean sameFact(String a, String b) {
+        String na = normalize(a);
+        String nb = normalize(b);
+        if (na.isEmpty() || nb.isEmpty()) return false;
+        if (na.equals(nb)) return true;
+        return na.contains(nb) || nb.contains(na);
+    }
+
+    /** Lower case, no punctuation, no Arabic diacritics, single spaces: what the meaning looks like as text. */
+    public static String normalize(String text) {
+        if (text == null) return "";
+        String s = text.toLowerCase();
+        s = s.replaceAll("[\\u064B-\\u065F\\u0670]", "");
+        s = s.replaceAll("[^\\p{L}\\p{N} ]", " ");
+        return s.replaceAll("\\s+", " ").trim();
     }
 
     public synchronized void update(String id, String text, String category) {

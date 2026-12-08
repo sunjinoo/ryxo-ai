@@ -1,0 +1,142 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.core.Util;
+import com.ryxo.ai.voice.VoiceProfile;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+/** Voice in and voice out: the microphone, the six profiles, the Egyptian Arabic model, and the wake word. */
+public final class VoicePage {
+
+    private final VBox list = new VBox(10);
+    private final Label heard = new Label("");
+
+    public Region build() {
+        list.setPadding(new Insets(16));
+        ScrollPane scroll = new ScrollPane(list);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        refresh();
+        return scroll;
+    }
+
+    public void refresh() {
+        list.getChildren().clear();
+        Label title = new Label("Voice");
+        title.getStyleClass().add("brand");
+        list.getChildren().add(title);
+
+        VBox mic = card("Microphone");
+        Label micState = new Label(App.voice.canListen()
+                ? "Ready: " + App.voice.listenStatus()
+                : "Not available: no microphone was found on this machine.");
+        micState.getStyleClass().add("dim");
+        micState.setWrapText(true);
+        Button tryMic = new Button("Record a voice note");
+        tryMic.setDisable(!App.voice.canListen());
+        tryMic.setOnAction(e -> App.voice.listenOnce(
+                text -> Platform.runLater(() -> heard.setText("Heard: " + text)),
+                err -> Platform.runLater(() -> heard.setText(err))));
+        heard.getStyleClass().add("dim");
+        heard.setWrapText(true);
+        mic.getChildren().addAll(micState, tryMic, heard);
+
+        VBox voices = card("Voice profiles");
+        ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
+        pick.getItems().addAll(VoiceProfile.ALL);
+        String saved = App.settings.getString("voice.profile", VoiceProfile.defaultId());
+        for (VoiceProfile p : VoiceProfile.ALL) if (p.id.equals(saved)) pick.setValue(p);
+        pick.setConverter(new javafx.util.StringConverter<VoiceProfile>() {
+            @Override public String toString(VoiceProfile p) {
+                return p == null ? "" : p.name + "  (" + p.nameAr + ")  -  " + p.description;
+            }
+
+            @Override public VoiceProfile fromString(String s) { return null; }
+        });
+        pick.setMaxWidth(Double.MAX_VALUE);
+        pick.setOnAction(e -> {
+            VoiceProfile p = pick.getValue();
+            if (p != null) {
+                App.settings.set("voice.profile", p.id);
+                App.voice.speak("RYXO AI, " + p.name);
+            }
+        });
+        Label voicesNote = new Label("Egyptian Arabic is spoken the way people speak it. The highest quality "
+                + "available voice is used by default.");
+        voicesNote.getStyleClass().add("dim");
+        voicesNote.setWrapText(true);
+        voices.getChildren().addAll(pick, voicesNote);
+
+        VBox speech = card("Speech output");
+        var models = App.voice.speechModels();
+        Label speechState = new Label(models.state() + "  |  " + Util.humanBytes(models.manifest().totalBytes())
+                + "  |  licence " + models.manifest().license);
+        speechState.getStyleClass().add("dim");
+        speechState.setWrapText(true);
+        Button install = new Button(models.installed() ? "Verify files" : "Download the voice");
+        install.setOnAction(e -> {
+            Thread t = new Thread(() -> {
+                models.download((f, done, total, speed) -> Platform.runLater(() ->
+                        speechState.setText("Downloading " + f + "  " + Util.humanBytes(done))));
+                Platform.runLater(this::refresh);
+            }, "voice-download");
+            t.setDaemon(true);
+            t.start();
+        });
+        Label speechLimit = new Label("The Chatterbox pipeline this voice runs on needs Python with its package; "
+                + "RYXO AI starts it but does not bundle Python.");
+        speechLimit.getStyleClass().add("dim");
+        speechLimit.setWrapText(true);
+        speech.getChildren().addAll(speechState, install, speechLimit);
+
+        VBox wake = card("Wake word");
+        boolean canChoose = App.editions.active().has("wake-word-custom");
+        TextField word = new TextField(App.settings.getString("voice.wakeWord", "يا ليزا"));
+        word.setPromptText("Wake word");
+        word.setPrefWidth(180);
+        word.setDisable(!canChoose);
+        Button toggle = new Button(App.voice.wakeWordRunning() ? "Stop listening" : "Start listening");
+        toggle.setDisable(!canChoose);
+        toggle.setOnAction(e -> {
+            if (App.voice.wakeWordRunning()) {
+                App.voice.stopWakeWord();
+            } else {
+                App.settings.set("voice.wakeWord", word.getText());
+                App.voice.startWakeWord(word.getText(), t -> Platform.runLater(() -> heard.setText("Wake word heard")));
+            }
+            refresh();
+        });
+        Label wakeNote = new Label(canChoose
+                ? "Listening is off until you turn it on. The microphone state stays visible while it listens."
+                : "This edition uses the default wake word. Choosing your own is part of Infinity.");
+        wakeNote.getStyleClass().add("dim");
+        wakeNote.setWrapText(true);
+        Label wordLabel = new Label("Wake word:");
+        wordLabel.getStyleClass().add("dim");
+        HBox wakeRow = new HBox(8, wordLabel, word, toggle);
+        wakeRow.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(word, Priority.ALWAYS);
+        wake.getChildren().addAll(wakeRow, wakeNote);
+
+        list.getChildren().addAll(mic, voices, speech, wake);
+    }
+
+    private VBox card(String heading) {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("card");
+        Label h = new Label(heading);
+        h.getStyleClass().add("label");
+        box.getChildren().add(h);
+        return box;
+    }
+}

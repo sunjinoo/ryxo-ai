@@ -87,6 +87,13 @@ public final class MemoryPage {
         return row;
     }
 
+    /** Says where an entry came from in words; internal ids stay out of the interface. */
+    private static String sourceLabel(String source) {
+        if (source == null || source.isEmpty()) return "saved by Lisa";
+        if (source.startsWith("added by hand")) return "added by hand";
+        return "from a conversation";
+    }
+
     /** Shows a date the way a person reads it, not the raw stored timestamp. */
     private static String prettyDate(String iso) {
         if (iso == null || iso.isEmpty()) return "";
@@ -113,8 +120,7 @@ public final class MemoryPage {
             App.memory.delete(item.id);
             refresh();
         });
-        Label meta = new Label(prettyDate(item.created)
-                + (item.source == null || item.source.isEmpty() ? "" : "  |  " + item.source));
+        Label meta = new Label(prettyDate(item.created) + "  |  " + sourceLabel(item.source));
         meta.getStyleClass().add("dim");
         VBox box = new VBox(6, new HBox(8, text, category, save, delete), meta);
         box.getStyleClass().add("card");

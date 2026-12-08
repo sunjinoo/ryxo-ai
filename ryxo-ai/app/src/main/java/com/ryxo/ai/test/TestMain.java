@@ -56,6 +56,46 @@ public final class TestMain {
         if (!failures.isEmpty()) System.exit(1);
     }
 
+    /** The link file must appear for a complete engine and disappear when the engine is not there. */
+    private static boolean linkFileWorks() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-link-test");
+            java.nio.file.Path model = dir.resolve("m.gguf");
+            java.nio.file.Files.write(model, new byte[]{1, 2, 3});
+            java.nio.file.Path server = dir.resolve("llama-server");
+            java.nio.file.Files.write(server, new byte[]{1});
+            com.ryxo.ai.models.ModelCatalog cat = com.ryxo.ai.models.ModelCatalog.load();
+            com.ryxo.ai.models.ModelSpec spec = cat.all().get(0);
+            boolean written = com.ryxo.ai.bridge.AiLinkFile.write(dir, spec,
+                    java.util.Arrays.asList(model), server);
+            boolean complete = com.ryxo.ai.bridge.AiLinkFile.isComplete(dir);
+            java.nio.file.Files.delete(model);
+            boolean staleDetected = !com.ryxo.ai.bridge.AiLinkFile.isComplete(dir);
+            com.ryxo.ai.bridge.AiLinkFile.write(dir, spec, java.util.Arrays.asList(model), server);
+            boolean removed = !java.nio.file.Files.exists(com.ryxo.ai.bridge.AiLinkFile.fileIn(dir));
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return written && complete && staleDetected && removed;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Adding the same fact twice must leave one entry, not two. */
+    private static boolean duplicateMemoryIsOne() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-mem-test");
+            com.ryxo.ai.memory.MemoryStore store = new com.ryxo.ai.memory.MemoryStore(dir);
+            store.add("my name is Mohamed", com.ryxo.ai.memory.MemoryStore.FACT, "test");
+            store.add("My name is Mohamed.", com.ryxo.ai.memory.MemoryStore.FACT, "test");
+            store.add("my name is Mohamed. Then say hello", com.ryxo.ai.memory.MemoryStore.FACT, "test");
+            boolean ok = store.all().size() == 1;
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** The recalled passage must actually appear in the instructions sent to the model, with its source named. */
     private static boolean recallReachesContext() {
         try {
@@ -160,6 +200,13 @@ public final class TestMain {
                 .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
         check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
                 .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
+        check("a memory is the fact, not the whole message",
+                "my name is Mohamed".equals(com.ryxo.ai.chat.ChatService.extractFact(
+                        "my name is Mohamed. Then say hello in one short sentence.")),
+                String.valueOf(com.ryxo.ai.chat.ChatService.extractFact(
+                        "my name is Mohamed. Then say hello in one short sentence.")));
+        check("the same fact is stored once", duplicateMemoryIsOne(), "");
+        check("the link file is written and then removed", linkFileWorks(), "");
         check("history index finds the right conversation", historyIndexWorks(), "");
         check("recalled conversations reach the model instructions", recallReachesContext(), "");
         check("custom wake word is Infinity only", master.has("wake-word-custom") && !max.has("wake-word-custom")
