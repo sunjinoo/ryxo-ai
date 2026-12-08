@@ -60,7 +60,10 @@ public final class WorkflowsPage implements Page {
         // The tool count is its own line. Appending it to the empty-state sentence welded two sentences into one,
         // and the full stop that ended the first one landed in the middle of the second.
         Region tools = Paragraph.of(toolCount(), "dim");
-        list.getChildren().addAll(title, sub, tools, maker, status, output);
+        // The input box is where a workflow's text goes. It was created and read by run() but never added to the
+        // window, so a workflow could only ever run on an empty string and every step failed with nothing to work on.
+        input.setPrefWidth(560);
+        list.getChildren().addAll(title, sub, tools, maker, input, status, output);
 
         List<Workflow> all = App.workflows.all();
         if (all.isEmpty()) {
