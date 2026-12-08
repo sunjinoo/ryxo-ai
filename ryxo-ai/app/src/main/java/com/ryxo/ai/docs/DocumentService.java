@@ -197,8 +197,8 @@ public final class DocumentService {
         StringBuilder context = new StringBuilder();
         for (String p : passages) context.append(p).append("\n\n");
         List<ChatMessage> messages = new ArrayList<ChatMessage>();
-        messages.add(ChatMessage.system("Answer only from the passages below. Quote the chunk numbers you used. "
-                + "If the passages do not answer it, say that plainly."));
+        messages.add(ChatMessage.system("Answer only from the passages below. Reply in one or two short "
+                + "sentences taken from them. If the passages do not answer the question, say that plainly."));
         messages.add(ChatMessage.user("Document: " + d.name + "\n\n" + context + "\nQuestion: " + question));
         return generateBlocking(engines, messages);
     }
