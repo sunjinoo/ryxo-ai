@@ -26,6 +26,7 @@ shell.voiceNote	ملاحظة صوتية
 shell.image	صورة
 shell.attach	إرفاق
 shell.prompt	اكتب لليزا، أو سجّل ملاحظة صوتية
+status.readyShort	ليزا جاهزة.
 status.ready	ليزا جاهزة: {engine}
 chat.hello	ليزا موجودة. كل شيء يبقى على هذا الجهاز.
 chat.conversationTitle	محادثة {date}

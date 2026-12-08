@@ -103,7 +103,12 @@ public final class Main extends Application {
         open(all.isEmpty() ? App.chat.newConversation() : all.get(0));
         refreshList();
         App.engines.prepareAsync(
-                () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
+                () -> Platform.runLater(() -> {
+                    // The bar says the state in a few words. The engine's own description carries a path and a
+                    // version and used to run off the end of the bar, so it goes to the log where it can be read.
+                    status.setText(I18n.t("status.readyShort"));
+                    com.ryxo.ai.core.Log.info("engine", App.engines.describe());
+                }),
                 err -> Platform.runLater(() -> {
                     status.setText(err != null && err.toLowerCase().contains("no model is active")
                             ? I18n.t("engine.noModel") : err);
@@ -147,7 +152,12 @@ public final class Main extends Application {
             App.modelManager.autoSelectIfNone("lite".equals(App.editions.activeId()) ? "compact" : "large");
             show("chat");
             App.engines.prepareAsync(
-                    () -> Platform.runLater(() -> status.setText(I18n.t("status.ready", "engine", App.engines.describe()))),
+                    () -> Platform.runLater(() -> {
+                    // The bar says the state in a few words. The engine's own description carries a path and a
+                    // version and used to run off the end of the bar, so it goes to the log where it can be read.
+                    status.setText(I18n.t("status.readyShort"));
+                    com.ryxo.ai.core.Log.info("engine", App.engines.describe());
+                }),
                     err -> Platform.runLater(() -> {
                     status.setText(err != null && err.toLowerCase().contains("no model is active")
                             ? I18n.t("engine.noModel") : err);

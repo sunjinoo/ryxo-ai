@@ -26,6 +26,7 @@ shell.voiceNote	Voice note
 shell.image	Image
 shell.attach	Attach
 shell.prompt	Write to Lisa, or record a voice note
+status.readyShort	Lisa is ready.
 status.ready	Lisa is ready: {engine}
 chat.hello	Lisa is here. Everything stays on this machine.
 chat.conversationTitle	Conversation {date}
