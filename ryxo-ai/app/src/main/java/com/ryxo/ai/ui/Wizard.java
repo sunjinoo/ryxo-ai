@@ -264,6 +264,8 @@ public final class Wizard {
                 busy = false;
                 installSummary = (result.ok ? "" : "Stopped: ") + result.summary() + "."
                         + (result.error == null ? "" : "  " + result.error);
+                com.ryxo.ai.core.Notifications.record(result.ok ? "install" : "install-failed",
+                        result.ok ? plan.edition() + " installed" : "Install stopped", installSummary);
                 go(4);
             });
         }, "ryxo-wizard-install");

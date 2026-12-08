@@ -52,6 +52,8 @@ public final class Main extends Application {
     private ExtensionsPage extensionsPage;
     private ImagesPage imagesPage;
     private PermissionsPage permissionsPage;
+    private NotificationsPage notificationsPage;
+    private Region notificationsNode;
     private Region imagesNode;
     private Region permissionsNode;
     private Region documentsNode;
@@ -98,6 +100,8 @@ public final class Main extends Application {
         imagesNode = imagesPage.build();
         permissionsPage = new PermissionsPage();
         permissionsNode = permissionsPage.build();
+        notificationsPage = new NotificationsPage();
+        notificationsNode = notificationsPage.build();
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
             // working chat rather than a window that says no model is active.
@@ -105,7 +109,10 @@ public final class Main extends Application {
             show("chat");
             App.engines.prepareAsync(
                     () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
-                    err -> Platform.runLater(() -> status.setText(err)));
+                    err -> Platform.runLater(() -> {
+                    status.setText(err);
+                    com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                }));
         });
         root.setLeft(sidebar());
         root.setCenter(chatNode);
@@ -133,7 +140,10 @@ public final class Main extends Application {
         refreshList();
         App.engines.prepareAsync(
                 () -> Platform.runLater(() -> status.setText("Lisa is ready: " + App.engines.describe())),
-                err -> Platform.runLater(() -> status.setText(err)));
+                err -> Platform.runLater(() -> {
+                    status.setText(err);
+                    com.ryxo.ai.core.Notifications.record("engine", "The engine could not start", err);
+                }));
     }
 
     private Region sidebar() {
@@ -213,6 +223,10 @@ public final class Main extends Application {
         navPerms.getStyleClass().add("nav");
         navPerms.setMaxWidth(Double.MAX_VALUE);
         navPerms.setOnAction(e -> show("permissions"));
+        Button navNotes = new Button("Notifications");
+        navNotes.getStyleClass().add("nav");
+        navNotes.setMaxWidth(Double.MAX_VALUE);
+        navNotes.setOnAction(e -> show("notifications"));
         Button navModels = new Button("Models");
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -224,7 +238,7 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navImages, navPerms, navModels, fresh, conversationList, mic);
+        side.getChildren().addAll(brand, edition, tools, navChat, navVoice, navMemory, navSetup, navDocs, navKb, navFlows, navExt, navImages, navPerms, navNotes, navModels, fresh, conversationList, mic);
         sidebarNode = side;
         return side;
     }
@@ -372,11 +386,13 @@ public final class Main extends Application {
         boolean ext = "extensions".equals(page);
         boolean imgs = "images".equals(page);
         boolean perms = "permissions".equals(page);
+        boolean notes = "notifications".equals(page);
         root.setCenter(setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : flows ? workflowsNode
-                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode
+                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
                 : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode);
         if (imgs && imagesPage != null) imagesPage.refresh();
         if (perms && permissionsPage != null) permissionsPage.refresh();
+        if (notes && notificationsPage != null) notificationsPage.refresh();
         if (docs && documentsPage != null) documentsPage.refresh();
         if (kb && knowledgePage != null) knowledgePage.refresh();
         if (flows && workflowsPage != null) workflowsPage.refresh();
