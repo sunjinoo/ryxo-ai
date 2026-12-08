@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 JH=$(ls -d "$HOME"/jdk/jdk-2* "$HOME"/jdk/jdk-17* 2>/dev/null | head -1 || true)
-CP="build/classes:$(cat build/classpath.txt)"
+CP="build/classes:build/test-classes:$(cat build/classpath.txt)"
 JOPTS="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
 "$JH/bin/java" $JOPTS -cp "$CP" com.ryxo.ai.test.TestMain "$@"
 

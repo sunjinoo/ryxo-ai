@@ -231,7 +231,7 @@ voice.start	بدء الاستماع
 voice.wakeHeard	سُمعت كلمة التنبيه
 voice.wakeNoteOn	الاستماع متوقف حتى تشغّله. وحالة الميكروفون تبقى ظاهرة أثناء الاستماع.
 voice.wakeNoteOff	هذه النسخة تستخدم كلمة التنبيه الافتراضية. واختيار كلمتك الخاصة من مزايا Infinity.
-setup.sub	اختر نسخة، ثم انظر ما تنصّبه.\nالرقم الأول حجم التنزيل، والثاني ما تشغله على القرص.
+setup.sub	اختر نسخة، ثم انظر ما تنصّبه.\nالرقم الأول حجم التنزيل، والثاني ما تشغله على القرص.\nالتطبيق نفسه {size} ميجا على القرص في كل نسخة.
 setup.whatInstalls	ما تنصّبه {edition}
 setup.total	الإجمالي: {summary}
 setup.sizeOnly	{size} غيغابايت للتنزيل
@@ -287,8 +287,8 @@ editions.lite.tagline	مساعد محلي للعمل اليومي.
 editions.lite.limit	المحرّك الصغير وبيئة تشغيله.\nلا صوت ولا صور ولا أدوات.\nوالمحادثة غير محدودة.
 plan.gb	{size} غيغابايت
 plan.download	{size} للتنزيل
-plan.onDisk	nحو {size} على القرص،\nمنها {app} للتطبيق نفسه
-plan.pending	الرِنتايم بتاع الصوت {size}\nمش متاح للتحميل لسه
+plan.onDisk	nحو {size} على القرص
+plan.pending	الرِنتايم بتاع الصوت في {edition} {size}، ومش متاح للتحميل لسه.
 plan.summaryOptional	{size}، زائد {optional} اختيارية
 plan.sttModel	نموذج التعرّف على الكلام
 plan.imageModel	نموذج الصور (SD 1.5, Q8_0)

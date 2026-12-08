@@ -88,12 +88,18 @@ public final class SetupPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("Set up RYXO AI"));
         title.getStyleClass().add("brand");
-        Region sub = Paragraph.of(I18n.t("setup.sub"), "dim");
+        Region sub = Paragraph.of(I18n.t("setup.sub", "size", String.valueOf(Math.round(InstallPlan.APP_BYTES / 1_000_000.0))), "dim");
         list.getChildren().addAll(title, sub);
 
         HBox editions = new HBox(10);
         for (EditionRegistry.Edition e : App.editions.all()) editions.getChildren().add(editionCard(e));
         list.getChildren().add(editions);
+        for (EditionRegistry.Edition e : App.editions.all()) {
+            InstallPlan ep = InstallPlan.forEdition(e.id, RuntimeCatalog.platformId(), false);
+            String pending = ep.pendingGb(e.name);
+            if (pending.isEmpty()) continue;
+            list.getChildren().add(Paragraph.of(pending, "dim"));
+        }
 
         InstallPlan plan = plan();
         Installer installer = new Installer(plan, AppPaths.root());
@@ -138,7 +144,7 @@ public final class SetupPage {
         boolean active = e.id.equals(editionId);
         // No tagline on the card: the two size lines and the limit text carry the card, and the tagline was the
         // line that pushed the button past the bottom of the window.
-        VBox box = new VBox(3);
+        VBox box = new VBox(2);
         box.getStyleClass().add("card");
         box.setPrefWidth(320);
         HBox.setHgrow(box, Priority.ALWAYS);
@@ -164,11 +170,6 @@ public final class SetupPage {
             refresh();
         });
         box.getChildren().addAll(name, size, disk);
-        String pending = p.pendingGb();
-        if (!pending.isEmpty()) {
-            Region note = Paragraph.of(pending, "dim");
-            box.getChildren().add(note);
-        }
         box.getChildren().addAll(detail, choose);
         return box;
     }

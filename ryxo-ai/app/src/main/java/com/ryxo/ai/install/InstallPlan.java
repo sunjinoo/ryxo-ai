@@ -267,8 +267,8 @@ public final class InstallPlan {
     }
 
     /** The part that has no distributable yet, on a line of its own. Empty when every required step can be fetched. */
-    public String pendingGb() {
-        return pendingBytes() <= 0 ? "" : I18n.t("plan.pending", "size", gb(pendingBytes()));
+    public String pendingGb(String edition) {
+        return pendingBytes() <= 0 ? "" : I18n.t("plan.pending", "size", gb(pendingBytes()), "edition", edition);
     }
 
     /**
@@ -287,7 +287,7 @@ public final class InstallPlan {
      * copy the engine needs while it runs is not counted, because it is deleted at exit.
      */
     public String diskGb() {
-        return I18n.t("plan.onDisk", "size", gb(installedBytes() + APP_BYTES), "app", gb(APP_BYTES));
+        return I18n.t("plan.onDisk", "size", gb(installedBytes() + APP_BYTES));
     }
 
     /** One line for the installer header: what is required, and what is optional on top. */

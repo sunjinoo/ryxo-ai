@@ -125,7 +125,7 @@ public final class Wizard {
         HBox cards = new HBox(10);
         for (EditionRegistry.Edition e : App.editions.all()) {
             InstallPlan p = InstallPlan.forEdition(e.id, RuntimeCatalog.platformId(), false);
-            VBox box = new VBox(5);
+            VBox box = new VBox(3);
             box.getStyleClass().add("card");
             box.setPrefWidth(320);
             HBox.setHgrow(box, Priority.ALWAYS);
@@ -155,11 +155,6 @@ public final class Wizard {
                 editions();
             });
             box.getChildren().addAll(name, size, disk);
-            String pending = p.pendingGb();
-            if (!pending.isEmpty()) {
-                javafx.scene.layout.Region note = Paragraph.of(pending, "dim");
-                box.getChildren().add(note);
-            }
             box.getChildren().addAll(detail, pick);
             cards.getChildren().add(box);
         }

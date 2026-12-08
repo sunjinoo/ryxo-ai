@@ -17,5 +17,9 @@ find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
 printf '%s' "$CP" > build/classpath.txt
+# The self-test is a development tool, not part of the product: it leaves the jar so the shipped application carries
+# no test code, and the jar stops pulling in what only the tests need (an http server, for one).
+rm -rf build/test-classes && mkdir -p build/test-classes/com/ryxo/ai
+if [ -d build/classes/com/ryxo/ai/test ]; then mv build/classes/com/ryxo/ai/test build/test-classes/com/ryxo/ai/; fi
 "$JH/bin/jar" --create --file build/ryxo-ai.jar --main-class com.ryxo.ai.ui.Launcher -C build/classes .
 echo "built build/ryxo-ai.jar with $(wc -l < build/sources.txt) source files"

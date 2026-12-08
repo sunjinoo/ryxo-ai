@@ -231,7 +231,7 @@ voice.start	Start listening
 voice.wakeHeard	Wake word heard
 voice.wakeNoteOn	Listening is off until you turn it on. The microphone state stays visible while it listens.
 voice.wakeNoteOff	This edition uses the default wake word. Choosing your own is part of Infinity.
-setup.sub	Choose an edition, then look at what it installs.\nThe first figure is what it downloads, the second is what it occupies on disk.
+setup.sub	Choose an edition, then look at what it installs.\nThe first figure is what it downloads, the second is what it occupies on disk.\nThe app itself is {size} MB on disk in every edition.
 setup.whatInstalls	What {edition} installs
 setup.total	Total: {summary}
 setup.sizeOnly	{size} GB to download
@@ -280,15 +280,15 @@ wizard.startChatting	Start chatting
 wizard.next	Next
 wizard.stoppedPrefix	Stopped:
 editions.infinity.tagline	The complete assistant.
-editions.infinity.limit	The core (engine, runtime and speech recognition) plus the Egyptian voice component. The image component is optional on top.
+editions.infinity.limit	Core engine and recognition.\nPlus the Egyptian voice.\nImages are optional.
 editions.max.tagline	The assistant, without the workshop.
-editions.max.limit	The full 7B engine with its runtime and the image component. No voice and no speech recognition, so the recognition files are never downloaded.
+editions.max.limit	Full 7B engine and runtime.\nPlus image generation.\nNo voice, no recognition.
 editions.lite.tagline	A local assistant for everyday work.
-editions.lite.limit	The small engine and its runtime. No voice, no image generation, no extra tools. Chat length is not capped by the application.
+editions.lite.limit	Small engine and its runtime.\nNo voice, images or tools.\nChat length is not capped.
 plan.gb	{size} GB
 plan.download	{size} to download
-plan.onDisk	about {size} on disk,\nof which the app itself is {app}
-plan.pending	The voice runtime is {size}\nand is not downloadable yet
+plan.onDisk	about {size} on disk
+plan.pending	The {edition} voice runtime is {size} and is not downloadable yet.
 plan.summaryOptional	{size}, plus {optional} optional
 plan.sttModel	Speech recognition model
 plan.imageModel	Image model (SD 1.5, Q8_0)
