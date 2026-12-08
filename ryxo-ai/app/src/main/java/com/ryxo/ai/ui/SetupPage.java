@@ -88,8 +88,7 @@ public final class SetupPage {
         list.getChildren().clear();
         Label title = new Label(I18n.t("Set up RYXO AI"));
         title.getStyleClass().add("brand");
-        Label sub = new Label("Choose an edition, then look at what it installs. Every component shows its real size "
-                + "and its licence before anything is downloaded, and optional components can be left out.");
+        Label sub = new Label(I18n.t("setup.sub"));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub);
@@ -100,14 +99,14 @@ public final class SetupPage {
 
         InstallPlan plan = plan();
         Installer installer = new Installer(plan, AppPaths.root());
-        Label componentsTitle = new Label("What " + plan.edition() + " installs");
+        Label componentsTitle = new Label(I18n.t("setup.whatInstalls", "edition", plan.edition()));
         componentsTitle.getStyleClass().add("label");
         list.getChildren().add(componentsTitle);
         for (String component : plan.componentTotals().keySet()) {
             list.getChildren().add(componentCard(plan, installer, component));
         }
 
-        totalLabel.setText("Total: " + summaryFor(plan));
+        totalLabel.setText(I18n.t("setup.total", "summary", summaryFor(plan)));
         bar.setVisible(busy);
         if (installButton != null) installButton.setDisable(busy);
         if (verifyButton != null) verifyButton.setDisable(busy);
@@ -115,7 +114,7 @@ public final class SetupPage {
     }
 
     private void installStateLabel() {
-        if (progressLabel.getText() == null || progressLabel.getText().isEmpty()) progressLabel.setText("Working...");
+        if (progressLabel.getText() == null || progressLabel.getText().isEmpty()) progressLabel.setText(I18n.t("setup.working"));
     }
 
     /** The total the user is agreeing to, with the optional part shown separately instead of folded in silently. */
@@ -125,13 +124,15 @@ public final class SetupPage {
         for (InstallPlan.Step s : plan.steps()) if (s.optional && declined.contains(s.component)) declinedOptional += s.bytes;
         long required = plan.totalBytes();
         long included = optional - declinedOptional;
-        if (optional == 0) return String.format("%.2f GB", required / 1_000_000_000.0);
-        if (included == 0) {
-            return String.format("%.2f GB, with %.2f GB of optional components left out",
-                    required / 1_000_000_000.0, optional / 1_000_000_000.0);
-        }
-        return String.format("%.2f GB plus %.2f GB optional = %.2f GB", required / 1_000_000_000.0,
-                included / 1_000_000_000.0, (required + included) / 1_000_000_000.0);
+        if (optional == 0) return I18n.t("setup.sizeOnly", "size", gb(required));
+        if (included == 0) return I18n.t("setup.sizeDeclined", "size", gb(required), "optional", gb(optional));
+        return I18n.t("setup.sizePlus", "size", gb(required), "optional", gb(included),
+                "total", gb(required + included));
+    }
+
+    /** Sizes are shown to two places, in the unit the plan itself uses. */
+    private static String gb(long bytes) {
+        return String.format("%.2f", bytes / 1_000_000_000.0);
     }
 
     private Region editionCard(EditionRegistry.Edition e) {
@@ -141,7 +142,7 @@ public final class SetupPage {
         box.getStyleClass().add("card");
         box.setPrefWidth(320);
         HBox.setHgrow(box, Priority.ALWAYS);
-        Label name = new Label(e.name + (active ? "  (chosen)" : ""));
+        Label name = new Label(e.name + (active ? "  " + I18n.t("setup.chosen") : ""));
         name.getStyleClass().add("label");
         Label tagline = new Label(e.tagline);
         tagline.getStyleClass().add("dim");
@@ -151,7 +152,7 @@ public final class SetupPage {
         Label detail = new Label(e.limit);
         detail.getStyleClass().add("dim");
         detail.setWrapText(true);
-        Button choose = new Button(active ? "Chosen" : "Choose " + e.name);
+        Button choose = new Button(active ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
         choose.setDisable(active || busy);
         choose.setOnAction(ev -> {
             editionId = e.id;
@@ -179,25 +180,25 @@ public final class SetupPage {
             available = available && s.available;
             if (installer.isInstalled(s)) installed++;
         }
-        String nice = "core".equals(component) ? "Core" : "image-generation".equals(component)
-                ? "Image generation" : "voice-output".equals(component) ? "Egyptian voice" : component;
+        String nice = "core".equals(component) ? I18n.t("setup.compCore") : "image-generation".equals(component)
+                ? I18n.t("setup.compImages") : "voice-output".equals(component) ? I18n.t("setup.compVoice") : component;
         Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component))
-                + (optional ? "  (optional)" : ""));
+                + (optional ? "  " + I18n.t("setup.optional") : ""));
         name.getStyleClass().add("label");
-        Label state = new Label(installed == steps.size() ? "Installed"
-                : installed == 0 ? "Not installed" : installed + " of " + steps.size() + " files installed");
+        Label state = new Label(installed == steps.size() ? I18n.t("setup.installed")
+                : installed == 0 ? I18n.t("setup.notInstalled")
+                : I18n.t("setup.filesInstalled", "done", installed, "total", steps.size()));
         state.getStyleClass().add("dim");
         box.getChildren().addAll(name, state);
         for (InstallPlan.Step s : steps) {
             Label line = new Label("   " + s.label + "  " + s.sizeLabel() + "  " + s.license
-                    + (s.available ? "" : "  -  not downloadable yet"));
+                    + (s.available ? "" : "  -  " + I18n.t("setup.notDownloadable")));
             line.getStyleClass().add("dim");
             line.setWrapText(true);
             box.getChildren().add(line);
         }
         if (!available) {
-            Label why = new Label("   This component cannot be downloaded yet: the piece that is missing is described "
-                    + "in the plan and in the blockers document.");
+            Label why = new Label("   " + I18n.t("setup.why"));
             why.getStyleClass().add("dim");
             why.setWrapText(true);
             box.getChildren().add(why);
@@ -219,7 +220,7 @@ public final class SetupPage {
         if (busy) return;
         busy = true;
         bar.setProgress(0);
-        progressLabel.setText("Starting...");
+        progressLabel.setText(I18n.t("setup.starting"));
         refresh();
         final Installer installer = new Installer(plan, AppPaths.root());
         final Set<String> declinedNow = new LinkedHashSet<String>(declined);
@@ -227,16 +228,17 @@ public final class SetupPage {
             Installer.Result result = installer.run(declinedNow,
                     (file, done, total, speed) -> Platform.runLater(() -> {
                         bar.setProgress(total <= 0 ? 0 : (double) done / total);
-                        progressLabel.setText(file + "  " + Util.humanBytes(done) + " of " + Util.humanBytes(total));
+                        progressLabel.setText(I18n.t("setup.progress", "file", file, "done", Util.humanBytes(done), "total", Util.humanBytes(total)));
                     }),
                     new Downloader.Control(),
-                    (step, phase, fraction) -> Platform.runLater(() -> progressLabel.setText(step.label + ": " + phase)));
+                    (step, phase, fraction) -> Platform.runLater(() -> progressLabel.setText(I18n.t("setup.phase", "step", step.label, "phase", phase))));
             Platform.runLater(() -> {
                 busy = false;
-                progressLabel.setText((result.ok ? "Finished. " : "Stopped. ") + result.summary()
+                progressLabel.setText(I18n.t(result.ok ? "setup.resultDone" : "setup.resultStopped", "summary", result.summary())
                         + (result.error == null ? "" : "  -  " + result.error));
                 com.ryxo.ai.core.Notifications.record(result.ok ? "install" : "install-failed",
-                        result.ok ? plan.edition() + " installed" : "Install stopped", result.summary());
+                        result.ok ? I18n.t("setup.notifyInstalled", "edition", plan.edition()) : I18n.t("setup.notifyStopped"),
+                        result.summary());
                 refresh();
             });
         }, "ryxo-install");
@@ -247,15 +249,15 @@ public final class SetupPage {
     private void startVerify(InstallPlan plan) {
         if (busy) return;
         busy = true;
-        progressLabel.setText("Checking every installed component against its recorded hash...");
+        progressLabel.setText(I18n.t("setup.verifyRunning"));
         refresh();
         final Installer installer = new Installer(plan, AppPaths.root());
         Thread t = new Thread(() -> {
             final List<String> bad = installer.verifyInstalled();
             Platform.runLater(() -> {
                 busy = false;
-                progressLabel.setText(bad.isEmpty() ? "All installed components match their recorded hash."
-                        : bad.size() + " component(s) no longer match: " + String.join(", ", bad));
+                progressLabel.setText(bad.isEmpty() ? I18n.t("setup.verifyClean")
+                        : I18n.t("setup.verifyBad", "count", bad.size(), "list", String.join(", ", bad)));
                 refresh();
             });
         }, "ryxo-verify");

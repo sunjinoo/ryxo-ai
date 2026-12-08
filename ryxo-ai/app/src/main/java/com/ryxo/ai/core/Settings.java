@@ -47,6 +47,13 @@ public final class Settings {
         }
     }
 
+    /** A fresh install starts in the language of the machine, when the interface has that language. */
+    private static String defaultUiLanguage() {
+        String tag = java.util.Locale.getDefault().getLanguage();
+        for (String code : I18n.AVAILABLE) if (code.equalsIgnoreCase(tag)) return code;
+        return "en";
+    }
+
     public static Map<String, Object> defaults() {
         Map<String, Object> m = new LinkedHashMap<String, Object>();
         m.put("general", Json.map("language", "en", "startup", "dashboard", "minimizeToTray", true,
@@ -61,7 +68,7 @@ public final class Settings {
                 "speed", 1.0, "volume", 0.8, "pitch", 1.0, "vad", true, "autoListen", false, "pauseMs", 600));
         m.put("memory", Json.map("enabled", true, "autoSummaries", true,
                 "categories", new ArrayList<Object>(List.of("preference", "project", "fact")), "retentionDays", 0));
-        m.put("language", Json.map("ui", "en", "chat", "auto", "stt", "ar", "tts", "ar", "autoDetect", true,
+        m.put("language", Json.map("ui", defaultUiLanguage(), "chat", "auto", "stt", "ar", "tts", "ar", "autoDetect", true,
                 "rtl", true, "regional", "EG"));
         m.put("privacy", Json.map("localOnly", true, "micPermission", "ask", "filePermission", "ask",
                 "toolPermission", "ask", "extensionPermission", "ask", "diagnostics", true));

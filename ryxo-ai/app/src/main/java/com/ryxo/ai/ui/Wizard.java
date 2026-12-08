@@ -33,9 +33,11 @@ import java.util.Set;
  */
 public final class Wizard {
 
-    private static final String[] TITLES = {
-        "Welcome to RYXO AI", "Choose an edition", "What it will install", "Installing", "Ready"
-    };
+    /** Read from the catalogue each time, so a language change is picked up. */
+    private static String[] titles() {
+        return new String[]{I18n.t("wizard.title1"), I18n.t("wizard.title2"), I18n.t("wizard.title3"),
+                I18n.t("wizard.title4"), I18n.t("wizard.title5")};
+    }
 
     private final BorderPane page = new BorderPane();
     private final VBox content = new VBox(12);
@@ -82,8 +84,8 @@ public final class Wizard {
 
     private void go(int target) {
         if (busy) return;
-        step = Math.max(0, Math.min(TITLES.length - 1, target));
-        stepLabel.setText("Step " + (step + 1) + " of " + TITLES.length);
+        step = Math.max(0, Math.min(titles().length - 1, target));
+        stepLabel.setText(I18n.t("wizard.step", "step", step + 1, "total", titles().length));
         content.getChildren().clear();
         bar.setVisible(step == 3);
         progressLabel.setText("");
@@ -113,19 +115,16 @@ public final class Wizard {
 
     private void welcome() {
         content.getChildren().addAll(
-                title("Welcome to RYXO AI"),
-                line("Lisa is an assistant that runs on this machine. No account, no server, nothing leaves the computer "
-                        + "unless you send it somewhere yourself."),
-                line("This takes a few minutes: choose an edition, look at exactly what it installs, and it downloads "
-                        + "only what you agree to."),
-                line("Everything you see on the next screens is a real size taken from the publisher of each component."));
-        next.setText("Get started");
+                title(I18n.t("wizard.title1")),
+                line(I18n.t("wizard.welcome1")),
+                line(I18n.t("wizard.welcome2")),
+                line(I18n.t("wizard.welcome3")));
+        next.setText(I18n.t("Get started"));
         next.setDisable(false);
     }
 
     private void editions() {
-        content.getChildren().addAll(title("Choose an edition"),
-                line("The same application with different amounts of capability. You can change this later in Setup."));
+        content.getChildren().addAll(title(I18n.t("wizard.title2")), line(I18n.t("wizard.editionsNote")));
         HBox cards = new HBox(10);
         for (EditionRegistry.Edition e : App.editions.all()) {
             InstallPlan p = InstallPlan.forEdition(e.id, RuntimeCatalog.platformId(), false);
@@ -140,7 +139,7 @@ public final class Wizard {
             Label detail = new Label(e.limit);
             detail.getStyleClass().add("dim");
             detail.setWrapText(true);
-            Button pick = new Button(e.id.equals(editionId) ? "Chosen" : "Choose " + e.name);
+            Button pick = new Button(e.id.equals(editionId) ? I18n.t("setup.chosenButton") : I18n.t("setup.choose", "name", e.name));
             pick.setDisable(e.id.equals(editionId));
             pick.setOnAction(ev -> {
                 editionId = e.id;
@@ -154,16 +153,15 @@ public final class Wizard {
             cards.getChildren().add(box);
         }
         content.getChildren().add(cards);
-        next.setText("Next");
+        next.setText(I18n.t("wizard.next"));
         next.setDisable(false);
     }
 
     private void components() {
         InstallPlan plan = plan();
         Installer installer = new Installer(plan, AppPaths.root());
-        content.getChildren().addAll(title("What " + plan.edition() + " installs"),
-                line("Each component shows its size and its licence before anything is downloaded. Anything marked "
-                        + "optional can be left out."));
+        content.getChildren().addAll(title(I18n.t("setup.whatInstalls", "edition", plan.edition())),
+                line(I18n.t("wizard.componentsNote")));
         for (String component : plan.componentTotals().keySet()) {
             VBox box = new VBox(3);
             box.getStyleClass().add("card");
@@ -177,16 +175,16 @@ public final class Wizard {
                 optional = optional && s.optional;
                 if (installer.isInstalled(s)) installed++;
                 detail.append("     ").append(s.label).append("  ").append(s.sizeLabel()).append("  ")
-                        .append(s.license).append(s.available ? "" : "  -  not downloadable yet").append('\n');
+                        .append(s.license).append(s.available ? "" : "  -  " + I18n.t("setup.notDownloadable")).append('\n');
             }
-            String nice = "core".equals(component) ? "Core" : "image-generation".equals(component)
-                    ? "Image generation" : "voice-output".equals(component) ? "Egyptian voice" : component;
+            String nice = "core".equals(component) ? I18n.t("setup.compCore") : "image-generation".equals(component)
+                    ? I18n.t("setup.compImages") : "voice-output".equals(component) ? I18n.t("setup.compVoice") : component;
             Label name = new Label(nice + "  " + Util.humanBytes(plan.bytesFor(component))
-                    + (optional ? "  (optional)" : ""));
+                    + (optional ? "  " + I18n.t("setup.optional") : ""));
             name.getStyleClass().add("label");
             Label files = line(detail.toString().replaceAll("\\s+$", ""));
             box.getChildren().addAll(name, files);
-            if (installed == count && count > 0) box.getChildren().add(line("Already installed"));
+            if (installed == count && count > 0) box.getChildren().add(line(I18n.t("wizard.alreadyInstalled")));
             if (optional) {
                 CheckBox include = new CheckBox(I18n.t("Include this component"));
                 include.setSelected(!declined.contains(component));
@@ -199,8 +197,8 @@ public final class Wizard {
             }
             content.getChildren().add(box);
         }
-        content.getChildren().add(title("Total: " + totalText(plan)));
-        next.setText("Install");
+        content.getChildren().add(title(I18n.t("setup.total", "summary", totalText(plan))));
+        next.setText(I18n.t("Install"));
         next.setDisable(false);
     }
 
@@ -210,25 +208,25 @@ public final class Wizard {
         for (InstallPlan.Step s : plan.steps()) if (s.optional && declined.contains(s.component)) declinedOptional += s.bytes;
         long required = plan.totalBytes();
         long included = optional - declinedOptional;
-        if (optional == 0) return String.format("%.2f GB", required / 1_000_000_000.0);
-        if (included == 0) return String.format("%.2f GB, with %.2f GB of optional components left out",
-                required / 1_000_000_000.0, optional / 1_000_000_000.0);
-        return String.format("%.2f GB plus %.2f GB optional = %.2f GB", required / 1_000_000_000.0,
-                included / 1_000_000_000.0, (required + included) / 1_000_000_000.0);
+        if (optional == 0) return I18n.t("setup.sizeOnly", "size", gb(required));
+        if (included == 0) return I18n.t("setup.sizeDeclined", "size", gb(required), "optional", gb(optional));
+        return I18n.t("setup.sizePlus", "size", gb(required), "optional", gb(included),
+                "total", gb(required + included));
+    }
+
+    private static String gb(long bytes) {
+        return String.format("%.2f", bytes / 1_000_000_000.0);
     }
 
     private void installing() {
-        content.getChildren().addAll(title("Installing"),
-                line("Each component is checked against the publisher's checksum and encrypted as it lands. If this is "
-                        + "interrupted, run it again: it picks up where it stopped."));
+        content.getChildren().addAll(title(I18n.t("wizard.title4")), line(I18n.t("wizard.installingNote")));
         next.setDisable(true);
     }
 
     private void done() {
-        content.getChildren().addAll(title("RYXO AI is ready"),
-                line(installSummary),
-                line("Everything stays on this machine. You can install or remove components at any time from Setup."));
-        next.setText("Start chatting");
+        content.getChildren().addAll(title(I18n.t("wizard.readyTitle")), line(installSummary),
+                line(I18n.t("wizard.readyNote")));
+        next.setText(I18n.t("wizard.startChatting"));
         next.setDisable(false);
     }
 
@@ -257,16 +255,17 @@ public final class Wizard {
             Installer.Result result = installer.run(declinedNow,
                     (file, doneBytes, totalBytes, speed) -> Platform.runLater(() -> {
                         bar.setProgress(totalBytes <= 0 ? 0 : (double) doneBytes / totalBytes);
-                        progressLabel.setText(file + "  " + Util.humanBytes(doneBytes) + " of " + Util.humanBytes(totalBytes));
+                        progressLabel.setText(I18n.t("setup.progress", "file", file, "done", Util.humanBytes(doneBytes), "total", Util.humanBytes(totalBytes)));
                     }),
                     new Downloader.Control(),
-                    (s, phase, fraction) -> Platform.runLater(() -> progressLabel.setText(s.label + ": " + phase)));
+                    (s, phase, fraction) -> Platform.runLater(() -> progressLabel.setText(I18n.t("setup.phase", "step", s.label, "phase", phase))));
             Platform.runLater(() -> {
                 busy = false;
-                installSummary = (result.ok ? "" : "Stopped: ") + result.summary() + "."
+                installSummary = (result.ok ? "" : I18n.t("wizard.stoppedPrefix") + " ") + result.summary() + "."
                         + (result.error == null ? "" : "  " + result.error);
                 com.ryxo.ai.core.Notifications.record(result.ok ? "install" : "install-failed",
-                        result.ok ? plan.edition() + " installed" : "Install stopped", installSummary);
+                        result.ok ? I18n.t("setup.notifyInstalled", "edition", plan.edition()) : I18n.t("setup.notifyStopped"),
+                        installSummary);
                 go(4);
             });
         }, "ryxo-wizard-install");

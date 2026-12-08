@@ -209,3 +209,67 @@ models.active	(نشط)
 models.reverify	إعادة التحقق
 models.verifying	جارٍ التحقق من {file} {done}
 models.downloading	جارٍ تنزيل {file}  {done} من {total}
+voice.microphone	الميكروفون
+voice.ready	جاهز: {status}
+voice.noMic	غير متاح: لم يُعثر على ميكروفون على هذا الجهاز.
+voice.heard	سمعت: {text}
+voice.profiles	أصوات ليزا
+voice.note	العربية المصرية تُنطق كما يتحدث الناس بها. ويُستخدم افتراضياً أعلى صوت جودة متاح.
+voice.speech	إخراج الصوت
+voice.state	{state}  |  ملفات الصوت {files}  |  بيئة تشغيل محمولة {runtime}  |  إجمالي المكوّن {total}  |  الرخصة {licence}
+voice.verify	تحقّق من الملفات
+voice.download	نزّل الصوت
+voice.downloading	جارٍ تنزيل {file}  {done}
+voice.limit	هذا المكوّن {total}: {files} ملفات صوت و{runtime} بيئة تشغيل محمولة ينزّلها RYXO AI معه، فلا حاجة لتنصيب أي شيء على الجهاز أولاً. وليس جزءاً من التنصيب الأساسي.
+voice.stop	إيقاف الاستماع
+voice.start	بدء الاستماع
+voice.wakeHeard	سُمعت كلمة التنبيه
+voice.wakeNoteOn	الاستماع متوقف حتى تشغّله. وحالة الميكروفون تبقى ظاهرة أثناء الاستماع.
+voice.wakeNoteOff	هذه النسخة تستخدم كلمة التنبيه الافتراضية. واختيار كلمتك الخاصة من مزايا Infinity.
+setup.sub	اختر نسخة، ثم انظر ما تنصّبه. كل مكوّن يعرض حجمه الحقيقي ورخصته قبل تنزيل أي شيء، ويمكن ترك المكوّنات الاختيارية.
+setup.whatInstalls	ما تنصّبه {edition}
+setup.total	الإجمالي: {summary}
+setup.sizeOnly	{size} غيغابايت
+setup.sizeDeclined	{size} غيغابايت، مع ترك {optional} غيغابايت من المكوّنات الاختيارية
+setup.sizePlus	{size} غيغابايت زائد {optional} غيغابايت اختيارية = {total} غيغابايت
+setup.working	جارٍ العمل...
+setup.chosen	(مختارة)
+setup.chosenButton	مختارة
+setup.choose	اختر {name}
+setup.compCore	النواة
+setup.compImages	توليد الصور
+setup.compVoice	الصوت المصري
+setup.optional	(اختياري)
+setup.installed	منصّب
+setup.notInstalled	غير منصّب
+setup.filesInstalled	{done} من {total} ملفات منصّبة
+setup.notDownloadable	غير قابل للتنزيل بعد
+setup.why	هذا المكوّن لا يمكن تنزيله بعد: الجزء الناقص موصوف في الخطة وفي مستند العوائق.
+setup.starting	جارٍ البدء...
+setup.progress	{file}  {done} من {total}
+setup.phase	{step}: {phase}
+setup.resultDone	انتهى. {summary}
+setup.resultStopped	توقف. {summary}
+setup.notifyInstalled	تم تنصيب {edition}
+setup.notifyStopped	توقف التنصيب
+setup.verifyRunning	جارٍ فحص كل مكوّن منصّب مقابل بصمته المسجّلة...
+setup.verifyClean	كل المكوّنات المنصّبة تطابق بصمتها المسجّلة.
+setup.verifyBad	{count} مكوّنات لم تعد تطابق: {list}
+wizard.title1	مرحباً بك في RYXO AI
+wizard.title2	اختر نسخة
+wizard.title3	ما الذي ستنصّبه
+wizard.title4	جارٍ التنصيب
+wizard.title5	جاهز
+wizard.step	الخطوة {step} من {total}
+wizard.welcome1	ليزا مساعدة تعمل على هذا الجهاز. لا حساب ولا خادم، ولا يخرج شيء من الحاسب إلا إذا أرسلته أنت بنفسك.
+wizard.welcome2	هذا يستغرق دقائق: اختر نسخة، وانظر بالضبط ما ستنصّبه، ولن تنزّل إلا ما توافق عليه.
+wizard.welcome3	كل ما تراه في الشاشات التالية حجم حقيقي مأخوذ من ناشر كل مكوّن.
+wizard.editionsNote	التطبيق نفسه بقدرات مختلفة. يمكنك تغيير هذا لاحقاً من التهيئة.
+wizard.componentsNote	كل مكوّن يعرض حجمه ورخصته قبل تنزيل أي شيء. وكل ما هو موسوم اختياري يمكن تركه.
+wizard.alreadyInstalled	منصّب بالفعل
+wizard.installingNote	يُفحص كل مكوّن مقابل بصمة الناشر ويُشفَّر أثناء وصوله. وإن انقطع التنصيب فأعد تشغيله: يكمل من حيث توقف.
+wizard.readyTitle	RYXO AI جاهز
+wizard.readyNote	كل شيء يبقى على هذا الجهاز. يمكنك تنصيب المكوّنات أو إزالتها في أي وقت من التهيئة.
+wizard.startChatting	ابدأ المحادثة
+wizard.next	التالي
+wizard.stoppedPrefix	توقف:

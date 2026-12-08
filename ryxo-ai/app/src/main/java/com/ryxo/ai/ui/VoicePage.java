@@ -37,22 +37,22 @@ public final class VoicePage {
         title.getStyleClass().add("brand");
         list.getChildren().add(title);
 
-        VBox mic = card("Microphone");
+        VBox mic = card(I18n.t("voice.microphone"));
         Label micState = new Label(App.voice.canListen()
-                ? "Ready: " + App.voice.listenStatus()
-                : "Not available: no microphone was found on this machine.");
+                ? I18n.t("voice.ready", "status", App.voice.listenStatus())
+                : I18n.t("voice.noMic"));
         micState.getStyleClass().add("dim");
         micState.setWrapText(true);
         Button tryMic = new Button(I18n.t("Record a voice note"));
         tryMic.setDisable(!App.voice.canListen());
         tryMic.setOnAction(e -> App.voice.listenOnce(
-                text -> Platform.runLater(() -> heard.setText("Heard: " + text)),
+                text -> Platform.runLater(() -> heard.setText(I18n.t("voice.heard", "text", text))),
                 err -> Platform.runLater(() -> heard.setText(err))));
         heard.getStyleClass().add("dim");
         heard.setWrapText(true);
         mic.getChildren().addAll(micState, tryMic, heard);
 
-        VBox voices = card("Voice profiles");
+        VBox voices = card(I18n.t("voice.profiles"));
         ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
         pick.getItems().addAll(VoiceProfile.ALL);
         String saved = App.settings.getString("voice.profile", VoiceProfile.defaultId());
@@ -73,55 +73,56 @@ public final class VoicePage {
                 App.voice.speak("RYXO AI, " + p.name);
             }
         });
-        Label voicesNote = new Label("Egyptian Arabic is spoken the way people speak it. The highest quality "
-                + "available voice is used by default.");
+        Label voicesNote = new Label(I18n.t("voice.note"));
         voicesNote.getStyleClass().add("dim");
         voicesNote.setWrapText(true);
         voices.getChildren().addAll(pick, voicesNote);
 
-        VBox speech = card("Speech output");
+        VBox speech = card(I18n.t("voice.speech"));
         var models = App.voice.speechModels();
-        Label speechState = new Label(models.state() + "  |  voice files " + Util.humanBytes(models.manifest().totalBytes())
-                + "  |  portable runtime 1.80 GB  |  component total 5.01 GB  |  licence " + models.manifest().license);
+        Label speechState = new Label(I18n.t("voice.state", "state", models.state(),
+                "files", Util.humanBytes(models.manifest().totalBytes()),
+                "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
+                "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
+                "licence", models.manifest().license));
         speechState.getStyleClass().add("dim");
         speechState.setWrapText(true);
-        Button install = new Button(models.installed() ? "Verify files" : "Download the voice");
+        Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 models.download((f, done, total, speed) -> Platform.runLater(() ->
-                        speechState.setText("Downloading " + f + "  " + Util.humanBytes(done))));
+                        speechState.setText(I18n.t("voice.downloading", "file", f, "done", Util.humanBytes(done)))));
                 Platform.runLater(this::refresh);
             }, "voice-download");
             t.setDaemon(true);
             t.start();
         });
-        Label speechLimit = new Label("This component is 5.01 GB: 3.21 GB of voice files and a 1.80 GB portable runtime "
-                + "that RYXO AI downloads with it, so nothing has to be installed on the machine first. It is not "
-                + "part of the 6.1 GB core install.");
+        Label speechLimit = new Label(I18n.t("voice.limit",
+                "files", Util.humanBytes(models.manifest().totalBytes()),
+                "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
+                "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)));
         speechLimit.getStyleClass().add("dim");
         speechLimit.setWrapText(true);
         speech.getChildren().addAll(speechState, install, speechLimit);
 
-        VBox wake = card("Wake word");
+        VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");
         TextField word = new TextField(App.settings.getString("voice.wakeWord", "يا ليزا"));
         word.setPromptText(I18n.t("Wake word"));
         word.setPrefWidth(180);
         word.setDisable(!canChoose);
-        Button toggle = new Button(App.voice.wakeWordRunning() ? "Stop listening" : "Start listening");
+        Button toggle = new Button(I18n.t(App.voice.wakeWordRunning() ? "voice.stop" : "voice.start"));
         toggle.setDisable(!canChoose);
         toggle.setOnAction(e -> {
             if (App.voice.wakeWordRunning()) {
                 App.voice.stopWakeWord();
             } else {
                 App.settings.set("voice.wakeWord", word.getText());
-                App.voice.startWakeWord(word.getText(), t -> Platform.runLater(() -> heard.setText("Wake word heard")));
+                App.voice.startWakeWord(word.getText(), t -> Platform.runLater(() -> heard.setText(I18n.t("voice.wakeHeard"))));
             }
             refresh();
         });
-        Label wakeNote = new Label(canChoose
-                ? "Listening is off until you turn it on. The microphone state stays visible while it listens."
-                : "This edition uses the default wake word. Choosing your own is part of Infinity.");
+        Label wakeNote = new Label(I18n.t(canChoose ? "voice.wakeNoteOn" : "voice.wakeNoteOff"));
         wakeNote.getStyleClass().add("dim");
         wakeNote.setWrapText(true);
         Label wordLabel = new Label(I18n.t("Wake word:"));

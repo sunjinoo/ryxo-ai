@@ -209,3 +209,67 @@ models.active	(active)
 models.reverify	Re-verify
 models.verifying	Verifying {file} {done}
 models.downloading	Downloading {file}  {done} of {total}
+voice.microphone	Microphone
+voice.ready	Ready: {status}
+voice.noMic	Not available: no microphone was found on this machine.
+voice.heard	Heard: {text}
+voice.profiles	Voice profiles
+voice.note	Egyptian Arabic is spoken the way people speak it. The highest quality available voice is used by default.
+voice.speech	Speech output
+voice.state	{state}  |  voice files {files}  |  portable runtime {runtime}  |  component total {total}  |  licence {licence}
+voice.verify	Verify files
+voice.download	Download the voice
+voice.downloading	Downloading {file}  {done}
+voice.limit	This component is {total}: {files} of voice files and a {runtime} portable runtime that RYXO AI downloads with it, so nothing has to be installed on the machine first. It is not part of the core install.
+voice.stop	Stop listening
+voice.start	Start listening
+voice.wakeHeard	Wake word heard
+voice.wakeNoteOn	Listening is off until you turn it on. The microphone state stays visible while it listens.
+voice.wakeNoteOff	This edition uses the default wake word. Choosing your own is part of Infinity.
+setup.sub	Choose an edition, then look at what it installs. Every component shows its real size and its licence before anything is downloaded, and optional components can be left out.
+setup.whatInstalls	What {edition} installs
+setup.total	Total: {summary}
+setup.sizeOnly	{size} GB
+setup.sizeDeclined	{size} GB, with {optional} GB of optional components left out
+setup.sizePlus	{size} GB plus {optional} GB optional = {total} GB
+setup.working	Working...
+setup.chosen	(chosen)
+setup.chosenButton	Chosen
+setup.choose	Choose {name}
+setup.compCore	Core
+setup.compImages	Image generation
+setup.compVoice	Egyptian voice
+setup.optional	(optional)
+setup.installed	Installed
+setup.notInstalled	Not installed
+setup.filesInstalled	{done} of {total} files installed
+setup.notDownloadable	not downloadable yet
+setup.why	This component cannot be downloaded yet: the piece that is missing is described in the plan and in the blockers document.
+setup.starting	Starting...
+setup.progress	{file}  {done} of {total}
+setup.phase	{step}: {phase}
+setup.resultDone	Finished. {summary}
+setup.resultStopped	Stopped. {summary}
+setup.notifyInstalled	{edition} installed
+setup.notifyStopped	Install stopped
+setup.verifyRunning	Checking every installed component against its recorded hash...
+setup.verifyClean	All installed components match their recorded hash.
+setup.verifyBad	{count} components no longer match: {list}
+wizard.title1	Welcome to RYXO AI
+wizard.title2	Choose an edition
+wizard.title3	What it will install
+wizard.title4	Installing
+wizard.title5	Ready
+wizard.step	Step {step} of {total}
+wizard.welcome1	Lisa is an assistant that runs on this machine. No account, no server, nothing leaves the computer unless you send it somewhere yourself.
+wizard.welcome2	This takes a few minutes: choose an edition, look at exactly what it installs, and it downloads only what you agree to.
+wizard.welcome3	Everything you see on the next screens is a real size taken from the publisher of each component.
+wizard.editionsNote	The same application with different amounts of capability. You can change this later in Setup.
+wizard.componentsNote	Each component shows its size and its licence before anything is downloaded. Anything marked optional can be left out.
+wizard.alreadyInstalled	Already installed
+wizard.installingNote	Each component is checked against the publisher's checksum and encrypted as it lands. If this is interrupted, run it again: it picks up where it stopped.
+wizard.readyTitle	RYXO AI is ready
+wizard.readyNote	Everything stays on this machine. You can install or remove components at any time from Setup.
+wizard.startChatting	Start chatting
+wizard.next	Next
+wizard.stoppedPrefix	Stopped:
