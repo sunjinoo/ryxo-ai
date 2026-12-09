@@ -1,4 +1,4 @@
-# RYXO on Windows. One run covers both products.
+# RYXO AI on Windows. One workflow file, one job, one product.
 # Self-contained on purpose: the AI job carries its own dependency download and SHA-256 checks, so it does not depend
 # on any file the checkout might not have. If a step fails, the log names the file or the URL that failed.
 name: windows
@@ -92,49 +92,4 @@ jobs:
           path: |
             ${{ steps.locate.outputs.dir }}/build/ryxo-ai.jar
             ${{ steps.locate.outputs.dir }}/selftest-windows.log
-          if-no-files-found: warn
-
-  ryxo-desktop-windows:
-    name: RYXO Desktop on Windows
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      # Builds whatever this repository's own desktop project is, in this order:
-      # Gradle wrapper, Maven wrapper, npm. Adjust these steps to the real project.
-      - name: Build
-        run: |
-          set -e
-          echo "repository root:"; ls -la
-          if [ -f gradlew ]; then
-            chmod +x gradlew && ./gradlew build --no-daemon
-          elif [ -f mvnw ]; then
-            chmod +x mvnw && ./mvnw -B package
-          elif [ -f package.json ]; then
-            npm ci && npm test
-          else
-            echo "no gradlew, mvnw or package.json at the repository root - point this job at the desktop project" >&2
-            exit 1
-          fi
-
-      - name: Upload build output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ryxo-desktop-windows
-          path: |
-            build/
-            dist/
           if-no-files-found: warn

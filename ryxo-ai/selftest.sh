@@ -4,7 +4,14 @@ set -e
 cd "$(dirname "$0")"
 JH=$(ls -d "$HOME"/jdk/jdk-2* "$HOME"/jdk/jdk-17* 2>/dev/null | head -1 || true)
 if [ -z "${JH:-}" ] && [ -n "${JAVA_HOME:-}" ]; then JH="$JAVA_HOME"; fi
-CP="build/classes:build/test-classes:$(cat build/classpath.txt)"
+SEP=$(bash tools/cpsep.sh)
+if [ ! -f build/test-classes/com/ryxo/ai/test/TestMain.class ]; then
+  echo "the self-test classes are not built: run ./build.sh first" >&2
+  exit 1
+fi
+CP="build/classes${SEP}build/test-classes${SEP}$(cat build/classpath.txt)"
+# Named in the log so a classpath problem says which separator and how many entries it had.
+echo "classpath: $(printf '%s' "$CP" | tr "$SEP" '\n' | wc -l | tr -d ' ') entries, separator '$SEP'"
 JOPTS="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
 "$JH/bin/java" $JOPTS -cp "$CP" com.ryxo.ai.test.TestMain "$@"
 

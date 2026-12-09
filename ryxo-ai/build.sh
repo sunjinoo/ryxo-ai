@@ -10,9 +10,16 @@ if [ -z "${JH:-}" ] && [ -n "${JAVA_HOME:-}" ]; then JH="$JAVA_HOME"; fi
 if [ -z "${JH:-}" ]; then echo "No JDK found. Set JH=/path/to/jdk"; exit 1; fi
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-FXCP=$((ls "$JFX"/javafx-*-linux.jar "$JFX"/javafx-*-win.jar 2>/dev/null || true) | tr '\n' ':')
-if [ -z "$FXCP" ]; then echo "JavaFX jars not found in $JFX (run tools/fetch-deps.sh)"; exit 1; fi
-CP="$FXCP$(ls "$LIBS"/*.jar 2>/dev/null | tr '\n' ':')"
+# The classpath separator is the one this machine's java expects: ';' on Windows, ':' elsewhere.
+SEP=$(bash "$(dirname "$0")/tools/cpsep.sh")
+CP=""
+for j in "$JFX"/javafx-*-linux.jar "$JFX"/javafx-*-win.jar "$LIBS"/*.jar; do
+  if [ -f "$j" ]; then CP="${CP:+$CP$SEP}$j"; fi
+done
+case "$CP" in
+  *javafx*) ;;
+  *) echo "JavaFX jars not found in $JFX (run tools/fetch-deps.sh)"; exit 1 ;;
+esac
 rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
