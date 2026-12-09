@@ -10,19 +10,26 @@ if [ -z "${JH:-}" ] && [ -n "${JAVA_HOME:-}" ]; then JH="$JAVA_HOME"; fi
 if [ -z "${JH:-}" ]; then echo "No JDK found. Set JH=/path/to/jdk"; exit 1; fi
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-# The classpath separator is the one this machine's java expects: ';' on Windows, ':' elsewhere.
+# The classpath is built from absolute paths in the form this machine's tools expect, and handed to javac in an
+# argument file, so neither the separator nor a shell's path translation can quietly drop an entry. On Windows that
+# means C:\... paths joined with ';'; elsewhere POSIX paths joined with ':'.
 SEP=$(bash "$(dirname "$0")/tools/cpsep.sh")
+natpath() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi
+}
 CP=""
-for j in "$JFX"/javafx-*-linux.jar "$JFX"/javafx-*-win.jar "$LIBS"/*.jar; do
-  if [ -f "$j" ]; then CP="${CP:+$CP$SEP}$j"; fi
+JARS=0
+for j in "$JFX"/javafx-*.jar "$LIBS"/*.jar; do
+  if [ -f "$j" ]; then CP="${CP:+$CP$SEP}$(natpath "$j")"; JARS=$((JARS + 1)); fi
 done
+echo "dependencies: $JARS jars, javafx from $(natpath "$JFX"), libs from $(natpath "$LIBS"), separator '$SEP'"
 case "$CP" in
   *javafx*) ;;
-  *) echo "JavaFX jars not found in $JFX (run tools/fetch-deps.sh)"; exit 1 ;;
+  *) echo "no JavaFX jars found in $(natpath "$JFX") (run tools/fetch-deps.sh)"; exit 1 ;;
 esac
-rm -rf build/classes && mkdir -p build/classes
-find app/src/main/java -name '*.java' > build/sources.txt
-"$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
+printf '%s' "$CP" > build/classpath.txt
+printf -- '-cp\n%s\n--release\n17\n-encoding\nUTF-8\n' "$CP" > build/javac.args
+"$JH/bin/javac" @build/javac.args -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
 printf '%s' "$CP" > build/classpath.txt
 # The self-test is a development tool, not part of the product: it leaves the jar so the shipped application carries

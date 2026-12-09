@@ -12,8 +12,10 @@ fi
 CP="build/classes${SEP}build/test-classes${SEP}$(cat build/classpath.txt)"
 # Named in the log so a classpath problem says which separator and how many entries it had.
 echo "classpath: $(printf '%s' "$CP" | tr "$SEP" '\n' | wc -l | tr -d ' ') entries, separator '$SEP'"
+# The classpath goes to java in an argument file for the same reason it goes to javac that way.
+printf -- '-cp\n%s\n-Dfile.encoding=UTF-8\n-Dstdout.encoding=UTF-8\ncom.ryxo.ai.test.TestMain\n' "$CP" > build/selftest.args
 JOPTS="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
-"$JH/bin/java" $JOPTS -cp "$CP" com.ryxo.ai.test.TestMain "$@"
+"$JH/bin/java" @build/selftest.args "$@"
 
 # No resource may download from a moving branch: every model or component url pins a revision or a release tag.
 if grep -q '/resolve/main/' app/resources/models.json app/resources/runtimes.json; then
