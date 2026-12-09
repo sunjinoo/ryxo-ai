@@ -27,11 +27,14 @@ case "$CP" in
   *javafx*) ;;
   *) echo "no JavaFX jars found in $(natpath "$JFX") (run tools/fetch-deps.sh)"; exit 1 ;;
 esac
+# The output directory comes first: everything below writes into it, and a fresh checkout has none.
+mkdir -p build
+rm -rf build/classes && mkdir -p build/classes
+find app/src/main/java -name '*.java' > build/sources.txt
 printf '%s' "$CP" > build/classpath.txt
 printf -- '-cp\n%s\n--release\n17\n-encoding\nUTF-8\n' "$CP" > build/javac.args
 "$JH/bin/javac" @build/javac.args -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
-printf '%s' "$CP" > build/classpath.txt
 # The self-test is a development tool, not part of the product: it leaves the jar so the shipped application carries
 # no test code, and the jar stops pulling in what only the tests need (an http server, for one).
 rm -rf build/test-classes && mkdir -p build/test-classes/com/ryxo/ai
