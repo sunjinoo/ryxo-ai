@@ -1,0 +1,22 @@
+RYXO AI 1.0.0
+Source: commit a0a1fb9, branch conv-org.
+
+Verified on Windows (GitHub Actions, windows-latest): build and self-test, 190 passed, 0 failed.
+Run: https://github.com/sunjinoo/desktop-studio-x/actions/runs/48193467463
+
+Packages here are Linux x64: lite, max and infinity. Each one carries its own Java runtime.
+
+Signature: every archive has a detached RSA-3072 SHA-256 signature next to it (<archive>.sig).
+The certificate that goes with it is self-signed, made for internal verification. Checking a signature proves
+that an archive is the one this key signed and that nothing inside it changed since. It does NOT make the
+publisher publicly trusted: the certificate is not issued by a public authority, and no browser or Windows
+SmartScreen will treat it as one.
+
+Verify a download:
+  openssl x509 -in ryxo-release.crt -pubkey -noout > ryxo-release.pub
+  openssl dgst -sha256 -verify ryxo-release.pub -signature ryxo-ai-infinity-linux-x64.tar.gz.sig ryxo-ai-infinity-linux-x64.tar.gz
+  -> prints "Verified OK"
+Check every file inside an archive, after unpacking:
+  sha256sum -c ryxo-ai-infinity-linux-x64-components.sha256
+Check the archives themselves against the list published beside them:
+  sha256sum -c SHA256SUMS
