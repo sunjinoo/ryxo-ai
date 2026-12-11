@@ -296,6 +296,11 @@ public final class DesktopLink {
 
     /** This app's own descriptor, so the other half can read us the same way. */
     public static Path writeOwn(Path dataRoot, String version, String sourceCommit) throws IOException {
+        return writeOwn(dataRoot, version, sourceCommit, "");
+    }
+
+    /** The same, naming the edition this build is, so the other app can say which one it found. */
+    public static Path writeOwn(Path dataRoot, String version, String sourceCommit, String edition) throws IOException {
         Path shared = dataRoot.resolve("shared");
         Path outbox = shared.resolve("outbox");
         Path inbox = shared.resolve("inbox");
@@ -307,7 +312,7 @@ public final class DesktopLink {
         Map<String, Object> root = new LinkedHashMap<String, Object>();
         root.put("linkSchema", SCHEMA);
         root.put("product", PRODUCT_AI);
-        root.put("edition", "");
+        root.put("edition", edition == null ? "" : edition);
         root.put("version", version == null ? "" : version);
         root.put("sourceCommit", sourceCommit == null ? "" : sourceCommit);
         root.put("dataDir", dataRoot.toAbsolutePath().toString());

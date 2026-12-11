@@ -114,6 +114,14 @@ public final class App {
         else Log.info("voice", "spoken-text rewrite is off on this edition: the small engine does not rewrite well");
         // The Egyptian voice is told which spoken text to use, when this build carries it.
         com.ryxo.ai.core.Ports.callStatic("com.ryxo.ai.voice.tts.NamaaSpeechEngine", "useSpokenText", spoken);
+        // Every launch leaves our link file where the other app looks, before any button is pressed. Without it the
+        // other app would say RYXO AI is not installed on a machine where it is, which is a false statement about
+        // the user's machine, and the only cure would be asking the user to press a button to fix our own record.
+        try {
+            com.ryxo.ai.link.DesktopLink.writeOwn(AppPaths.root(), VERSION, "", editions.activeId());
+        } catch (Exception e) {
+            Log.warn("link", "could not write our own descriptor: " + e.getMessage());
+        }
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
     }
 }

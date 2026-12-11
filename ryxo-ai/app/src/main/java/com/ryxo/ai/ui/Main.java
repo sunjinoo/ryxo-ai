@@ -380,21 +380,48 @@ public final class Main extends Application {
         gear.getStyleClass().add("button");
         gear.setOnAction(e -> toggleSettings());
         HBox tools = new HBox(6, collapse, gear);
-        side.getChildren().addAll(brand, edition, tools, navChat);
+        List<Button> navs = new java.util.ArrayList<Button>();
+        navs.add(navChat);
         // A nav button exists only when the page behind it is in this build, so an edition that leaves a page out of
         // its package shows no button that would open nothing.
-        addIfPresent(side, navVoice, voiceNode);
-        addIfPresent(side, navMemory, memoryNode);
-        addIfPresent(side, navSetup, setupNode);
-        addIfPresent(side, navDocs, documentsNode);
-        addIfPresent(side, navKb, knowledgeNode);
-        addIfPresent(side, navCode, codingNode);
-        addIfPresent(side, navFlows, workflowsNode);
-        addIfPresent(side, navExt, extensionsNode);
-        addIfPresent(side, navImages, imagesNode);
-        addIfPresent(side, navPerms, permissionsNode);
-        addIfPresent(side, navNotes, notificationsNode);
-        side.getChildren().addAll(navModels, fresh, archiveToggle, conversationList, mic);
+        addNavIf(navs, navVoice, voiceNode);
+        addNavIf(navs, navMemory, memoryNode);
+        addNavIf(navs, navSetup, setupNode);
+        addNavIf(navs, navDocs, documentsNode);
+        addNavIf(navs, navKb, knowledgeNode);
+        addNavIf(navs, navCode, codingNode);
+        addNavIf(navs, navFlows, workflowsNode);
+        addNavIf(navs, navExt, extensionsNode);
+        addNavIf(navs, navImages, imagesNode);
+        addNavIf(navs, navPerms, permissionsNode);
+        addNavIf(navs, navNotes, notificationsNode);
+        navs.add(navModels);
+        // Thirteen nav items stacked at full height did not fit the window at its default size: the last of them was
+        // laid out below the bottom edge, where a person on a 1080p screen could not click it and a test could not
+        // even find it. Short rows in a tight column fit without scrolling, at the default size, on every edition.
+        // Two equal columns of tight rows, so the whole nav fits above the conversation list at the default window
+        // size. Only the padding is tightened, and inline so it wins over the theme's roomier padding: setting a pref
+        // height instead clipped every label to nothing, because the theme's padding was taller than the height.
+        javafx.scene.layout.GridPane navGrid = new javafx.scene.layout.GridPane();
+        navGrid.setHgap(4);
+        navGrid.setVgap(2);
+        navGrid.setMaxWidth(Double.MAX_VALUE);
+        for (int c = 0; c < 2; c++) {
+            javafx.scene.layout.ColumnConstraints cc = new javafx.scene.layout.ColumnConstraints();
+            cc.setPercentWidth(50);
+            cc.setHgrow(Priority.ALWAYS);
+            cc.setFillWidth(true);
+            navGrid.getColumnConstraints().add(cc);
+        }
+        for (int i = 0; i < navs.size(); i++) {
+            Button b = navs.get(i);
+            b.setMaxWidth(Double.MAX_VALUE);
+            b.setStyle("-fx-padding:2 8 2 8;");
+            javafx.scene.layout.GridPane.setHgrow(b, Priority.ALWAYS);
+            navGrid.add(b, i % 2, i / 2);
+        }
+        conversationList.setMinHeight(70);
+        side.getChildren().addAll(brand, edition, tools, navGrid, fresh, archiveToggle, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
         // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
@@ -621,6 +648,10 @@ public final class Main extends Application {
 
     /** Switches the middle of the window. The page you were on is remembered between runs. */
     /** Adds a nav button only when the page behind it is in this build. */
+    private void addNavIf(List<Button> navs, Button button, Region node) {
+        if (node != null) navs.add(button);
+    }
+
     private void addIfPresent(VBox side, Button button, Region node) {
         if (node != null) side.getChildren().add(button);
     }
