@@ -58,7 +58,7 @@
         "core",
         "image-generation"
       ],
-      "model_level": "large"
+      "model_level": "standard"
     },
     {
       "id": "lite",

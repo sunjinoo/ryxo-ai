@@ -90,24 +90,30 @@
       "id": "large-qwen2.5-7b-instruct-q8-0",
       "level": "large",
       "name": "Qwen2.5-7B-Instruct",
-      "quantization": "Q5_K_M",
+      "quantization": "Q8_0",
       "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
       "repo_revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
       "files": [
         {
-          "name": "qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
-          "bytes": 3989841792,
-          "sha256": "42f6693004793ee6cf1b2b723f0273b10f86a3bb2a949bd9128d4cda5fb866cd"
+          "name": "qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
+          "bytes": 3980069248,
+          "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0"
         },
         {
-          "name": "qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
-          "bytes": 1454989568,
-          "sha256": "beba9d4f2f5a1fe7d144dcae332e68b52c26705c5310dece2e5d1997e091e134"
+          "name": "qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
+          "bytes": 3942935680,
+          "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d"
+        },
+        {
+          "name": "qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
+          "bytes": 175520480,
+          "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44"
         }
       ],
-      "total_bytes": 5444831360,
+      "total_bytes": 8098525408,
       "context_tokens": 32768,
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
@@ -133,7 +139,58 @@
       "sharded": true,
       "image_input": false,
       "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
-      "recommended_for": "infinity,max",
+      "recommended_for": "infinity",
+      "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
+      "note": "Two shards; the loader reads them as one model. The engine for both Infinity and Max, which differ only in the voice they carry."
+    },
+    {
+      "id": "standard-qwen2.5-7b-instruct-q4-k-m",
+      "level": "standard",
+      "name": "Qwen2.5-7B-Instruct",
+      "quantization": "Q4_K_M",
+      "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+      "repo_revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+      "files": [
+        {
+          "name": "qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+          "bytes": 3993201344,
+          "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db"
+        },
+        {
+          "name": "qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
+          "bytes": 689872288,
+          "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        }
+      ],
+      "total_bytes": 4683073632,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
+      "license_file": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE",
+      "languages": [
+        "English",
+        "Arabic",
+        "Chinese",
+        "French",
+        "Spanish",
+        "Portuguese",
+        "German",
+        "Italian",
+        "Russian",
+        "Japanese",
+        "Korean",
+        "Vietnamese",
+        "Thai"
+      ],
+      "languages_source": "Qwen2.5 model card: multilingual support for over 29 languages, including the ones listed",
+      "verified_on": "2026-12-08",
+      "verified_against": "https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
+      "sharded": true,
+      "image_input": false,
+      "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
+      "recommended_for": "max",
       "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
       "note": "Two shards; the loader reads them as one model. The engine for both Infinity and Max, which differ only in the voice they carry."
     }

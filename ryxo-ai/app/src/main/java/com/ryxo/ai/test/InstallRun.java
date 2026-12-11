@@ -30,7 +30,7 @@ public final class InstallRun {
         long total = 0;
         for (InstallPlan.Step s : plan.steps()) {
             total += s.bytes;
-            System.out.println("  " + s.component + " / " + s.kind + "  " + Util.humanBytes(s.bytes)
+            System.out.println("  " + s.component + " / " + s.kind + "  " + Util.humanBytes(s.bytes) + " = " + s.bytes
                     + (s.optional ? "  (optional)" : "") + "  " + s.label);
         }
         System.out.println("total " + Util.humanBytes(total) + " = " + total + " bytes in " + home);
