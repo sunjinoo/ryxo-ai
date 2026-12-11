@@ -2,8 +2,8 @@
   "schema": "ryxo.components/1",
   "product": "ai",
   "version": "1.0.0",
-  "generated": "2026-12-09T01:59:39+02:00",
-  "source_commit": "6ebe4b4a3cdcbe13eed92b790a2b4ee2a1f9c585",
+  "generated": "2026-12-11T19:17:53+02:00",
+  "source_commit": "c7c965fd7560b5b49ec11a94d55a711827319d2b",
   "note": "Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root measurement; models and runtimes carry the size and sha256 published by their own API and re-checked by the application after every download. Nothing here is published or activated by this file. The speech model file tokenizer.json carries no size or hash from its publisher, so it has no record here and is fetched by name only.",
   "components": [
     {
@@ -149,19 +149,19 @@
       "attribution": "Phi-3.5-mini-instruct, MIT. Licence text: "
     },
     {
-      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q5_k_m-00001-of-00002",
-      "name": "Qwen2.5-7B-Instruct Q5_K_M",
-      "description": "Local chat model, Q5_K_M quantisation, 32768 tokens of context. Recommended for the Infinity,max edition.",
+      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q8_0-00001-of-00003",
+      "name": "Qwen2.5-7B-Instruct Q8_0",
+      "description": "Local chat model, Q8_0 quantisation, 32768 tokens of context. Recommended for the Infinity edition.",
       "licence": "Apache-2.0",
-      "packed_bytes": 3989841792,
-      "unpacked_bytes": 3989841792,
-      "sha256": "42f6693004793ee6cf1b2b723f0273b10f86a3bb2a949bd9128d4cda5fb866cd",
+      "packed_bytes": 3980069248,
+      "unpacked_bytes": 3980069248,
+      "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0",
       "editions": [
         "lite",
         "max",
         "infinity"
       ],
-      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00001-of-00002.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
       "available": true,
       "kind": "model",
       "platform": "any",
@@ -170,19 +170,82 @@
       "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
     },
     {
-      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q5_k_m-00002-of-00002",
-      "name": "Qwen2.5-7B-Instruct Q5_K_M",
-      "description": "Local chat model, Q5_K_M quantisation, 32768 tokens of context. Recommended for the Infinity,max edition.",
+      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q8_0-00002-of-00003",
+      "name": "Qwen2.5-7B-Instruct Q8_0",
+      "description": "Local chat model, Q8_0 quantisation, 32768 tokens of context. Recommended for the Infinity edition.",
       "licence": "Apache-2.0",
-      "packed_bytes": 1454989568,
-      "unpacked_bytes": 1454989568,
-      "sha256": "beba9d4f2f5a1fe7d144dcae332e68b52c26705c5310dece2e5d1997e091e134",
+      "packed_bytes": 3942935680,
+      "unpacked_bytes": 3942935680,
+      "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d",
       "editions": [
         "lite",
         "max",
         "infinity"
       ],
-      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q5_k_m-00002-of-00002.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
+    },
+    {
+      "id": "ai.model.large-qwen2.5-7b-instruct-q8-0.qwen2.5-7b-instruct-q8_0-00003-of-00003",
+      "name": "Qwen2.5-7B-Instruct Q8_0",
+      "description": "Local chat model, Q8_0 quantisation, 32768 tokens of context. Recommended for the Infinity edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 175520480,
+      "unpacked_bytes": 175520480,
+      "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
+    },
+    {
+      "id": "ai.model.standard-qwen2.5-7b-instruct-q4-k-m.qwen2.5-7b-instruct-q4_k_m-00001-of-00002",
+      "name": "Qwen2.5-7B-Instruct Q4_K_M",
+      "description": "Local chat model, Q4_K_M quantisation, 32768 tokens of context. Recommended for the Max edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 3993201344,
+      "unpacked_bytes": 3993201344,
+      "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+      "available": true,
+      "kind": "model",
+      "platform": "any",
+      "optional": true,
+      "licence_note": "Declared by the model's publisher at https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF and recorded on 2026-12-08.",
+      "attribution": "Qwen2.5-7B-Instruct, Apache-2.0. Licence text: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/raw/bb5d59e06d9551d752d08b292a50eb208b07ab1f/LICENSE"
+    },
+    {
+      "id": "ai.model.standard-qwen2.5-7b-instruct-q4-k-m.qwen2.5-7b-instruct-q4_k_m-00002-of-00002",
+      "name": "Qwen2.5-7B-Instruct Q4_K_M",
+      "description": "Local chat model, Q4_K_M quantisation, 32768 tokens of context. Recommended for the Max edition.",
+      "licence": "Apache-2.0",
+      "packed_bytes": 689872288,
+      "unpacked_bytes": 689872288,
+      "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a",
+      "editions": [
+        "lite",
+        "max",
+        "infinity"
+      ],
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
       "available": true,
       "kind": "model",
       "platform": "any",

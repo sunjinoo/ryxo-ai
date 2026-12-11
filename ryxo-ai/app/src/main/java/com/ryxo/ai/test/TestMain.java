@@ -726,7 +726,8 @@ public final class TestMain {
         InstallPlan max = InstallPlan.forEdition("max", "linux-x64", false);
         InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
         check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
-        check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
+        // Max installs the same 7B at Q4_K_M: 4,683,073,632 bytes of weights instead of 5,444,831,360.
+        check("Max is 6.51 GB", max.totalBytes() == 6_508_167_631L, max.totalBytes() + " bytes, " + max.totalGb());
         long voiceDown = 0, voiceInstalled = 0;
         int voiceSteps = 0;
         for (InstallPlan.Step s : inf.steps()) {
@@ -735,10 +736,11 @@ public final class TestMain {
         check("the voice runtime is two published parts, 307 MB to download and 1.1 GB on disk",
                 voiceSteps == 2 && voiceDown == 306_876_399L && voiceInstalled == 1_099_623_419L,
                 voiceSteps + " steps, " + voiceDown + " bytes to download, " + voiceInstalled + " on disk");
-        check("Infinity is 9.57 GB to download and 10.46 GB on disk, with nothing left waiting",
-                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
+        // Infinity keeps the largest quantisation of the same 7B (Q8_0, 8,098,525,408 bytes in three shards).
+        check("Infinity is 12.22 GB to download and 13.12 GB on disk, with nothing left waiting",
+                inf.totalBytes() == 12_220_719_039L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
                         && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
-                        == 10_464_966_560L,
+                        == 13_118_660_608L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
                         + inf.optionalBytes() + " optional");
         boolean maxVoice = false, maxStt = false, maxImages = false;
@@ -753,7 +755,7 @@ public final class TestMain {
         for (InstallPlan.Step s : lite.steps()) if (!"core".equals(s.component)) liteExtra = true;
         check("Lite downloads nothing but the core", !liteExtra, "");
         check("Infinity keeps recognition and the Egyptian voice", inf.bytesFor("voice-output") > 3_000_000_000L
-                && inf.bytesFor("core") == 6_053_117_007L, inf.bytesFor("core") + " core");
+                && inf.bytesFor("core") == 8_706_811_055L, inf.bytesFor("core") + " core");
         int bad = 0, ready = 0;
         for (InstallPlan.Step s : inf.steps()) {
             if (s.available) {
@@ -1303,18 +1305,24 @@ public final class TestMain {
 
     private static void testCatalog() {
         ModelCatalog c = ModelCatalog.load();
-        check("catalog has three levels", c.size() == 3, "found " + c.size());
+        // Four levels now: compact (Lite), standard (Max), advanced (the alternative Max engine), large (Infinity).
+        check("catalog has four levels", c.size() == 4, "found " + c.size());
         ModelSpec compact = c.byLevel("compact");
         ModelSpec advanced = c.byLevel("advanced");
+        ModelSpec standard = c.byLevel("standard");
         ModelSpec large = c.byLevel("large");
         check("compact size matches the record", compact != null && compact.totalBytes == 522186592L,
                 compact == null ? "missing" : compact.totalBytes + " bytes");
         check("advanced size matches the record", advanced != null && advanced.totalBytes == 2393232672L,
                 advanced == null ? "missing" : advanced.totalBytes + " bytes");
-        check("large is a shard set", large != null && large.files.size() == 2 && large.sharded, "");
+        check("large is a shard set", large != null && large.files.size() == 3 && large.sharded, "");
         long sum = 0;
         for (ModelFile f : large.files) sum += f.bytes;
-        check("large shard sizes add up", sum == large.totalBytes && sum == 5444831360L, sum + " bytes");
+        check("large shard sizes add up", sum == large.totalBytes && sum == 8098525408L, sum + " bytes");
+        long stdSum = 0;
+        for (ModelFile f : standard.files) stdSum += f.bytes;
+        check("standard is the same model at Q4_K_M", standard != null && stdSum == standard.totalBytes
+                && stdSum == 4683073632L && "Q4_K_M".equals(standard.quantization), stdSum + " bytes");
         check("licenses recorded", "Apache-2.0".equals(compact.license) && "Apache-2.0".equals(large.license), "");
         check("context window recorded", compact.contextTokens == 32768, "");
         boolean hashesOk = true;
@@ -1327,8 +1335,9 @@ public final class TestMain {
         }
         check("every engine pins its revision in the download url", pinned, "");
         check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
-                && large.recommendedFor.contains("max") && large.recommendedFor.contains("infinity"),
-                compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);
+                && standard.recommendedFor.contains("max") && large.recommendedFor.contains("infinity")
+                && large.totalBytes > standard.totalBytes,
+                compact.recommendedFor + "/" + standard.recommendedFor + "/" + large.recommendedFor);
         check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());
