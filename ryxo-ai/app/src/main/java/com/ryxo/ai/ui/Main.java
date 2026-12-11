@@ -379,6 +379,8 @@ public final class Main extends Application {
         navModels.setMaxWidth(Double.MAX_VALUE);
         navModels.setOnAction(e -> show("models"));
         Button collapse = new Button("<<");
+        collapse.setAccessibleText(I18n.t("shell.collapseSidebar"));
+        collapse.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
         collapse.getStyleClass().add("button");
         collapse.setOnAction(e -> toggleSidebar());
         Button gear = new Button(I18n.t("shell.settings"));

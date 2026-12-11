@@ -88,6 +88,8 @@ public final class ModelsPage implements Page {
         read.getStyleClass().add("dim");
         read.setWrapText(true);
         Button pick = new Button(I18n.or("models.importPick", "Choose a .gguf file"));
+        pick.setAccessibleText(I18n.or("models.importPick", "Choose a .gguf file"));
+        pick.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
         pick.setOnAction(e -> {
             javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
             fc.setTitle(I18n.or("models.importPick", "Choose a .gguf file"));
@@ -144,6 +146,10 @@ public final class ModelsPage implements Page {
         bar.setVisible(st.state == ModelManager.State.DOWNLOADING || st.state == ModelManager.State.VERIFYING);
 
         Button install = new Button(st.state == ModelManager.State.INSTALLED ? I18n.t("models.reverify") : I18n.t("Install"));
+        // Several cards carry a button called "Install". Read aloud, identical names say nothing about which model each
+        // one belongs to, so each carries the model name as its accessible text.
+        install.setAccessibleText((st.state == ModelManager.State.INSTALLED ? I18n.t("models.reverify") : I18n.t("Install"))
+                + " " + spec.name + " " + spec.quantization);
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
                 if (st.state == ModelManager.State.INSTALLED) {
@@ -164,6 +170,7 @@ public final class ModelsPage implements Page {
         });
 
         Button activate = new Button(I18n.t("Use this engine"));
+        activate.setAccessibleText(I18n.t("Use this engine") + " " + spec.name + " " + spec.quantization);
         activate.setDisable(st.state != ModelManager.State.INSTALLED || st.active);
         activate.setOnAction(e -> {
             App.modelManager.activate(spec);
@@ -172,6 +179,7 @@ public final class ModelsPage implements Page {
         });
 
         Button remove = new Button(I18n.t("Delete"));
+        remove.setAccessibleText(I18n.t("Delete") + " " + spec.name + " " + spec.quantization);
         remove.setDisable(st.state != ModelManager.State.INSTALLED);
         remove.setOnAction(e -> {
             App.modelManager.delete(spec);
@@ -204,6 +212,8 @@ public final class ModelsPage implements Page {
         state.getStyleClass().add("label");
         state.setWrapText(true);
         Button install = new Button(I18n.t("Install image generation"));
+        install.setAccessibleText(I18n.t("Install image generation"));
+        install.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
         install.setDisable(App.images.state() == com.ryxo.ai.image.ImageService.State.READY);
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {

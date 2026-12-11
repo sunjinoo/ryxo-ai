@@ -251,6 +251,10 @@ models.reverify	إعادة التحقق
 models.verifying	جارٍ التحقق من {file} {done}
 models.downloading	جارٍ تنزيل {file}  {done} من {total}
 voice.microphone	الميكروفون
+voice.outputDevice	جهاز الخروج
+voice.gap	الوقفة بين الجمل
+voice.choose	الصوت
+memory.category	التصنيف
 voice.ready	جاهز: {status}
 voice.noMic	غير متاح: لم يُعثر على ميكروفون على هذا الجهاز.
 voice.heard	سمعت: {text}

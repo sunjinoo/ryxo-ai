@@ -251,6 +251,10 @@ models.reverify	Re-verify
 models.verifying	Verifying {file} {done}
 models.downloading	Downloading {file}  {done} of {total}
 voice.microphone	Microphone
+voice.outputDevice	Output device
+voice.gap	Gap between sentences
+voice.choose	Voice
+memory.category	Category
 voice.ready	Ready: {status}
 voice.noMic	Not available: no microphone was found on this machine.
 voice.heard	Heard: {text}

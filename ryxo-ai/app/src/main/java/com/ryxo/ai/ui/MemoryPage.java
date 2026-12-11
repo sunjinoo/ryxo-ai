@@ -69,6 +69,7 @@ public final class MemoryPage implements Page {
         TextField text = Bidi.apply(new TextField(), "Something Lisa should remember");
         text.setPromptText(I18n.t("Something Lisa should remember"));
         ComboBox<String> category = new ComboBox<String>();
+        category.setAccessibleText(I18n.t("memory.category"));
         for (String c : MemoryStore.CATEGORIES) category.getItems().add(catLabel(c));
         category.setValue(catLabel(MemoryStore.FACT));
         Button add = new Button(I18n.t("Remember"));
@@ -122,6 +123,7 @@ public final class MemoryPage implements Page {
     private Region row(MemoryStore.Item item) {
         TextField text = Bidi.apply(new TextField(item.text), item.text);
         ComboBox<String> category = new ComboBox<String>();
+        category.setAccessibleText(I18n.t("memory.category"));
         for (String c : MemoryStore.CATEGORIES) category.getItems().add(catLabel(c));
         category.setValue(catLabel(item.category));
         Button save = new Button(I18n.t("Save"));

@@ -108,6 +108,7 @@ public final class VoicePage implements Page {
         // chosen device, so a switch is heard rather than assumed.
         VBox out = card(I18n.t("voice.device"));
         ComboBox<String> pickDevice = new ComboBox<String>();
+        pickDevice.setAccessibleText(I18n.t("voice.outputDevice"));
         String defaultLabel = I18n.t("voice.device.default");
         pickDevice.getItems().add(defaultLabel);
         pickDevice.getItems().addAll(com.ryxo.ai.voice.tts.AudioOut.devices());
@@ -185,6 +186,7 @@ public final class VoicePage implements Page {
         HBox controls = new HBox(8, hold, skip, halt);
         controls.setAlignment(Pos.CENTER_LEFT);
         ComboBox<Integer> gap = new ComboBox<Integer>();
+        gap.setAccessibleText(I18n.t("voice.gap"));
         gap.getItems().addAll(0, 120, 180, 300, 500);
         gap.setValue(svc().sentenceGap());
         gap.setConverter(new javafx.util.StringConverter<Integer>() {
@@ -212,6 +214,7 @@ public final class VoicePage implements Page {
 
         VBox voices = card(com.ryxo.ai.chat.Persona.t("profiles"));
         ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
+        pick.setAccessibleText(I18n.t("voice.choose"));
         pick.getItems().addAll(VoiceProfile.ALL);
         String saved = App.settings.getString("voice.profile", VoiceProfile.defaultId());
         for (VoiceProfile p : VoiceProfile.ALL) if (p.id.equals(saved)) pick.setValue(p);

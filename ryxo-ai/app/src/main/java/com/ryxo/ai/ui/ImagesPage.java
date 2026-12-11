@@ -27,6 +27,13 @@ public final class ImagesPage implements Page {
     private final TextField prompt = new TextField();
     private final TextField size = new TextField("512x512");
     private final TextField steps = new TextField("20");
+    {
+        // A field with no name is read out as "text field" and nothing else. Each carries the words of the label
+        // beside it, so the name and the visible text agree.
+        prompt.setAccessibleText(I18n.t("img.prompt"));
+        size.setAccessibleText(I18n.t("img.size"));
+        steps.setAccessibleText(I18n.t("img.steps"));
+    }
     private final VBox output = new VBox(6);
     private boolean busy;
 
@@ -72,12 +79,18 @@ public final class ImagesPage implements Page {
 
         if (!installed) {
             Button install = new Button(I18n.t("img.install"));
+            // The visible label already says what it does and what it costs; the accessible name repeats it so a
+            // screen reader and an automation tree both find a named button where the page tells you to press one.
+            install.setAccessibleText(I18n.t("img.install"));
+            install.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
             install.setDisable(busy);
             install.setOnAction(e -> installNow());
             list.getChildren().addAll(install, bar);
             return;
         }
         Button make = new Button(I18n.t("img.make"));
+        make.setAccessibleText(I18n.t("img.make"));
+        make.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
         make.setDisable(busy);
         make.setOnAction(e -> generate());
         // The prompt is the field people write in, so it is the one that grows; the two number fields stay narrow and

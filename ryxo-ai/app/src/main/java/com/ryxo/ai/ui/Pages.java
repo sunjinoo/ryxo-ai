@@ -27,7 +27,7 @@ public final class Pages {
 
     /** Builds the page's node, or null when the page is absent. */
     public static Region node(Page page) {
-        return page == null ? null : page.build();
+        return page == null ? null : A11y.label(page.build());
     }
 
     /** Refreshes the page if it is in this build. */

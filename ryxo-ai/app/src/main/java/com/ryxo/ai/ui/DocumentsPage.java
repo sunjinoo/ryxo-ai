@@ -28,6 +28,10 @@ public final class DocumentsPage implements Page {
     private final TextField query = new TextField();
     private final VBox results = new VBox(6);
     private final TextField question = new TextField();
+    {
+        query.setAccessibleText(I18n.t("docs.searchPrompt"));
+        question.setAccessibleText(I18n.t("docs.askPrompt"));
+    }
     private final Button askButton = new Button();
     private final VBox answer = new VBox(6);
     private String selected;
@@ -100,6 +104,9 @@ public final class DocumentsPage implements Page {
                     "passages", d.chunks.size() == 1 ? I18n.t("docs.passagesOne") : I18n.t("docs.passages", "count", d.chunks.size())));
             meta.getStyleClass().add("dim");
             Button select = new Button(I18n.t(d.id.equals(selected) ? "docs.selected" : "docs.select"));
+            // A list of rows whose buttons all read "Select" says nothing about which document each one selects.
+            select.setAccessibleText(I18n.t(d.id.equals(selected) ? "docs.selected" : "docs.select") + " " + d.name);
+            select.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
             select.setDisable(d.id.equals(selected));
             select.setOnAction(e -> {
                 selected = d.id;

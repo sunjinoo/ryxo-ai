@@ -40,6 +40,10 @@ public final class CodingPage implements Page {
     private final TextArea output = new TextArea();
     private final TextField question = new TextField();
     private final ComboBox<String> language = new ComboBox<String>();
+
+    {
+        language.setAccessibleText(I18n.t("code.language"));
+    }
     private final Label status = new Label();
     private final List<Button> actions = new ArrayList<Button>();
     private boolean running;
