@@ -1,4 +1,4 @@
-package com.ryxo.ai.voice.piper;
+package com.ryxo.ai.voice;
 
 import com.ryxo.ai.core.Log;
 import com.ryxo.ai.core.Util;
@@ -7,8 +7,6 @@ import com.ryxo.ai.engine.RuntimeCatalog;
 import com.ryxo.ai.engine.RuntimeComponent;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.ModelFile;
-import com.ryxo.ai.voice.SpeechEngine;
-import com.ryxo.ai.voice.VoiceProfile;
 import com.ryxo.ai.voice.tts.ArabicTextNormalizer;
 import com.ryxo.ai.voice.tts.AudioOut;
 

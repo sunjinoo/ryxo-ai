@@ -65,9 +65,10 @@ public final class Personas {
     public void ensureDefaults() {
         if (file != null && Files.exists(file)) return;
         List<Object> entries = new ArrayList<Object>();
-        entries.add(new Entry("lisa", "ليزا", com.ryxo.ai.voice.VoiceProfile.defaultId(), "ar-EG").toMap());
-        entries.add(new Entry("alex", "أليكس", com.ryxo.ai.voice.VoiceProfile.men().isEmpty()
-                ? com.ryxo.ai.voice.VoiceProfile.defaultId() : com.ryxo.ai.voice.VoiceProfile.men().get(0).id, "ar-EG").toMap());
+        // The default voice ids are read from the component record, not from the voice package: the editions without
+        // the voice stack carry no voice classes at all, and naming one here would stop those editions from building.
+        entries.add(new Entry("lisa", "ليزا", defaultVoice("female"), "ar-EG").toMap());
+        entries.add(new Entry("alex", "أليكس", defaultVoice("male"), "ar-EG").toMap());
         List<Object> languages = new ArrayList<Object>();
         languages.add(language("ar-EG", "Egyptian Arabic", "العامية المصرية"));
         languages.add(language("en", "English", "English"));
@@ -76,6 +77,17 @@ public final class Personas {
         root.put("languages", languages);
         root.put("active", "lisa");
         write(root);
+    }
+
+    /** The first voice of that gender recorded in runtimes.json, or an empty string when the record has none. */
+    private static String defaultVoice(String gender) {
+        try {
+            for (com.ryxo.ai.engine.RuntimeComponent c : com.ryxo.ai.engine.RuntimeCatalog.load().voiceModels()) {
+                if (gender.equals(c.gender)) return c.id;
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return "";
     }
 
     private static Map<String, Object> language(String id, String name, String nativeName) {

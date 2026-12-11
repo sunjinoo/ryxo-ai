@@ -25,7 +25,7 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     private final RecognitionEngine recognition;
     private final SpeechEngine speech;
     private final NamaaModelManager speechModels;
-    private final com.ryxo.ai.voice.piper.PiperEngine voices;
+    private final com.ryxo.ai.voice.PiperEngine voices;
     private final SpeechQueue queue;
     private volatile State state = State.IDLE;
     private volatile Thread wakeThread;
@@ -56,10 +56,10 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     public NamaaModelManager speechModels() { return speechModels; }
 
     /** The eight voices, their downloads and the engine that speaks with them. */
-    public com.ryxo.ai.voice.piper.PiperEngine voices() { return voices; }
+    public com.ryxo.ai.voice.PiperEngine voices() { return voices; }
 
     /** True when the engine that is actually speaking is the downloaded-voice one. */
-    public boolean speakingWithVoices() { return speech instanceof com.ryxo.ai.voice.piper.PiperEngine; }
+    public boolean speakingWithVoices() { return speech instanceof com.ryxo.ai.voice.PiperEngine; }
 
     /** Everything the application says out loud goes through one queue, so two answers cannot talk over each other. */
     public SpeechQueue speechQueue() { return queue; }

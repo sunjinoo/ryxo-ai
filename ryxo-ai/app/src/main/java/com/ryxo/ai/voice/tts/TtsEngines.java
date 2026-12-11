@@ -2,7 +2,7 @@ package com.ryxo.ai.voice.tts;
 
 import com.ryxo.ai.engine.RuntimeCatalog;
 import com.ryxo.ai.voice.SpeechEngine;
-import com.ryxo.ai.voice.piper.PiperEngine;
+import com.ryxo.ai.voice.PiperEngine;
 
 import java.nio.file.Path;
 
