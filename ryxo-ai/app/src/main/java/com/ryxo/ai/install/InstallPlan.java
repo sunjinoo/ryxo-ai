@@ -119,6 +119,16 @@ public final class InstallPlan {
         this.steps = steps;
     }
 
+    /**
+     * The component id a model file is installed under.
+     *
+     * The installer encrypts each step under its own id, and the id is written into the encrypted header. Anything that
+     * opens an installed model again has to ask for it by this name, so the name is built here and nowhere else.
+     */
+    public static String modelComponentId(ModelFile f) {
+        return "engine:" + f.name;
+    }
+
     /** A plan built from explicit steps, used by the self-test and by the first-run wizard's preview. */
     public static InstallPlan of(String editionId, String platform, List<Step> steps) {
         return new InstallPlan(editionId, platform, new ArrayList<Step>(steps));
@@ -145,7 +155,7 @@ public final class InstallPlan {
                 shard++;
                 String label = spec.name + (spec.files.size() > 1
                         ? " (shard " + shard + " of " + spec.files.size() + ")" : "");
-                steps.add(new Step("engine:" + f.name, COMPONENT_CORE, label, "engine-model", f.bytes, f.sha256,
+                steps.add(new Step(modelComponentId(f), COMPONENT_CORE, label, "engine-model", f.bytes, f.sha256,
                         f.url, spec.license, "models/" + spec.id + "/" + f.name, true, ""));
             }
             RuntimeComponent llama = runtimes.forPlatform("llm", platform, vulkan);

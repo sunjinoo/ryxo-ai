@@ -61,6 +61,7 @@ public final class DocEval {
         ModelCatalog catalog = ModelCatalog.load();
         ModelSpec compact = catalog.byLevel("compact");
         ModelManager models = new ModelManager(catalog, AppPaths.models());
+        com.ryxo.ai.engine.LlamaCppEngine.models = models;   // App.java:76 does this at start-up
         if (!models.allFilesPresent(compact)) {
             long t0 = System.currentTimeMillis();
             boolean ok = models.installNow(compact, null);

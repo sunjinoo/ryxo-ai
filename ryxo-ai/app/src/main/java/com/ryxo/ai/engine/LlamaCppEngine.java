@@ -160,7 +160,8 @@ public final class LlamaCppEngine implements InferenceEngine {
         if (spec.files.isEmpty()) return null;
         ModelFile f = spec.files.get(0);
         if (models != null) {
-            Path throughStore = models.filePath(spec, f);
+            // read-through: plaintext where it is, otherwise the encrypted copy the installer wrote, opened once.
+            Path throughStore = models.readableFile(spec, f);
             if (throughStore != null && Files.exists(throughStore)) return throughStore;
         }
         Path p = com.ryxo.ai.core.AppPaths.models().resolve(spec.id).resolve(f.name);

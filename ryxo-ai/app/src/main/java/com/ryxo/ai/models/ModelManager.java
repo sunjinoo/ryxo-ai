@@ -78,6 +78,39 @@ public final class ModelManager {
         loadState();
     }
 
+    /**
+     * Where a model file can be read from, plaintext.
+     *
+     * installNow() leaves the file exactly as the publisher shipped it. The Setup page's installer writes it encrypted
+     * instead (<name>.ryxo, Installer.java), so a model installed from the Setup page is not a file that can be handed
+     * to llama.cpp - which is why the engine said "the model files are not on disk yet" over an installed model.
+     *
+     * This is deliberately the same shape as RuntimeManager.findBinary: use the plaintext file where it is, otherwise
+     * open the encrypted copy through the vault into the cache, once, and run from that copy. Both halves of an install
+     * are then reached the same way.
+     */
+    public Path readableFile(ModelSpec spec, ModelFile f) {
+        if (spec == null || f == null) return null;
+        Path direct = filePath(spec, f);
+        if (direct != null && Files.isRegularFile(direct)) return direct;
+        if (direct == null) return null;
+        Path encrypted = direct.resolveSibling(direct.getFileName().toString() + ".ryxo");
+        if (!Files.isRegularFile(encrypted)) return null;
+        try {
+            return com.ryxo.ai.crypto.ComponentVault.plaintext(
+                    com.ryxo.ai.install.InstallPlan.modelComponentId(f), encrypted, suffixOf(f.name));
+        } catch (Exception e) {
+            Log.error("models", "cannot open the encrypted model " + f.name, e);
+            return null;
+        }
+    }
+
+    /** The suffix the decrypted copy keeps, so llama.cpp and the archive tools still see what the file is. */
+    private static String suffixOf(String name) {
+        int dot = name == null ? -1 : name.lastIndexOf('.');
+        return dot > 0 ? name.substring(dot) : ".bin";
+    }
+
     public ModelCatalog catalog() { return catalog; }
     public Path modelsDir() { return modelsDir; }
 
