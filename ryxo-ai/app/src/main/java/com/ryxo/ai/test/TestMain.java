@@ -11,6 +11,7 @@ import com.ryxo.ai.crypto.InstallKey;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
 import com.ryxo.ai.install.InstallPlan;
+import com.ryxo.ai.link.DesktopLink;
 import com.ryxo.ai.install.Installer;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.GgufReader;
@@ -69,6 +70,7 @@ public final class TestMain {
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
+        testLink();
         testCatalog();
         testResumeAndChecksum();
         testRetryAfterDroppedConnection();
@@ -1301,6 +1303,80 @@ public final class TestMain {
                 fresh.displayTitle().equals(com.ryxo.ai.core.I18n.t("shell.newConversation")), fresh.displayTitle());
         com.ryxo.ai.core.I18n.load("en");
         check("switching back to English restores it", "Chat".equals(com.ryxo.ai.core.I18n.t("nav.chat")), "");
+    }
+
+
+    /** The link between the two apps, exercised on a folder written to the agreed shape. */
+    private static void testLink() throws Exception {
+        Path root = Files.createTempDirectory("ryxo-link-test-");
+        Path desktop = root.resolve("desktop");
+        Path outbox = desktop.resolve("shared").resolve("outbox");
+        Path inbox = desktop.resolve("shared").resolve("inbox");
+        Files.createDirectories(outbox);
+        Files.createDirectories(inbox);
+
+        check("no descriptor means the other app is not installed",
+                DesktopLink.read(desktop).state == DesktopLink.State.NOT_INSTALLED, "");
+
+        java.util.Map<String, Object> shared = new java.util.LinkedHashMap<String, Object>();
+        shared.put("outbox", outbox.toString());
+        shared.put("inbox", inbox.toString());
+        java.util.Map<String, Object> rootMap = new java.util.LinkedHashMap<String, Object>();
+        rootMap.put("linkSchema", 1);
+        rootMap.put("product", "RYXO Desktop");
+        rootMap.put("edition", "infinity");
+        rootMap.put("version", "2.0.0");
+        rootMap.put("sourceCommit", "abc1234");
+        rootMap.put("dataDir", desktop.toString());
+        rootMap.put("shared", shared);
+        rootMap.put("writtenAt", Util.nowIso());
+        DesktopLink.writeAtomically(desktop.resolve(DesktopLink.FILE), Json.pretty(rootMap));
+
+        DesktopLink.Result linked = DesktopLink.read(desktop);
+        check("a descriptor written to the shape links", linked.linked(), linked.detail);
+        check("the link names the other app and its folders",
+                linked.peer != null && "RYXO Desktop".equals(linked.peer.product)
+                        && linked.peer.outbox.equals(outbox) && linked.peer.inbox.equals(inbox),
+                linked.peer == null ? "no peer" : linked.peer.product + " " + linked.peer.outbox);
+
+        Files.writeString(outbox.resolve("report.txt"), "a file the other app left for us");
+        Files.writeString(outbox.resolve("notes.md"), "second file");
+        check("the files the other app left are listed", DesktopLink.outboxFiles(linked.peer).size() == 2,
+                String.valueOf(DesktopLink.outboxFiles(linked.peer)));
+
+        Path source = root.resolve("answer.txt");
+        Files.writeString(source, "an answer from RYXO AI");
+        Path landed = DesktopLink.send(linked.peer, source);
+        check("a file sent to the other app lands in its inbox",
+                Files.isRegularFile(landed) && landed.getParent().equals(inbox), landed.toString());
+        Path again = DesktopLink.send(linked.peer, source);
+        check("sending the same name again does not overwrite theirs",
+                !again.getFileName().toString().equals(landed.getFileName().toString()) && Files.isRegularFile(landed),
+                again.getFileName().toString());
+
+        DesktopLink.writeAtomically(desktop.resolve(DesktopLink.FILE), "{ not json");
+        check("a descriptor that cannot be parsed is reported as unreadable",
+                DesktopLink.read(desktop).state == DesktopLink.State.UNREADABLE, "");
+
+        rootMap.put("linkSchema", 2);
+        DesktopLink.writeAtomically(desktop.resolve(DesktopLink.FILE), Json.pretty(rootMap));
+        check("a descriptor from a newer build is reported as newer",
+                DesktopLink.read(desktop).state == DesktopLink.State.TOO_NEW, "");
+
+        rootMap.put("linkSchema", 1);
+        DesktopLink.writeAtomically(desktop.resolve(DesktopLink.FILE), Json.pretty(rootMap));
+        Util.deleteTree(inbox);
+        check("a descriptor whose folder is gone is reported as that",
+                DesktopLink.read(desktop).state == DesktopLink.State.FOLDER_GONE, "");
+
+        Path aiRoot = root.resolve("ai");
+        Files.createDirectories(aiRoot);
+        Path own = DesktopLink.writeOwn(aiRoot, "1.0.0", "");
+        check("our own descriptor is written where the other app looks",
+                Files.isRegularFile(own) && DesktopLink.read(aiRoot).linked(), own.toString());
+        check("a folder with no descriptor stays unlinked",
+                DesktopLink.discover(aiRoot.resolve("x"), null).state == DesktopLink.State.NOT_INSTALLED,
+                "");
     }
 
     private static void testCatalog() {

@@ -165,6 +165,23 @@ settings.notFound	RYXO Desktop: غير موجود على هذا الجهاز
 settings.changeFolder	تغيير المجلد
 settings.note	اختياري. RYXO AI يعمل بمفرده؛ الربط يسمح للتطبيقين برؤية ملفات بعضهما فقط، ويمكنك فصله في أي وقت.
 settings.licence	يعمل دون اتصال بالكامل. المحرّكات والأصوات تنزيلات منفصلة، ولكل منها رخصتها المعروضة قبل التنصيب.
+link.search	اربط بـ RYXO Desktop
+link.notInstalled	RYXO Desktop غير مثبت على هذا الجهاز. RYXO AI يعمل بمفرده.
+link.linked	مرتبط بـ {name}
+link.unreadable	وُجد ملف الربط لكن تعذّرت قراءته: {path}
+link.tooNew	ملف الربط مكتوب بنسخة أحدث من RYXO: {path}
+link.folderGone	ملف الربط يشير إلى مجلد غير موجود: {path}
+link.path	ملف الربط: {path}
+link.count	{n} ملف من RYXO Desktop
+link.empty	لا ملفات من RYXO Desktop بعد.
+link.open	افتح {name} كمستند
+link.opened	فُتح {name} كمستند. موجود في المستندات.
+link.openFailed	تعذّر فتح {name}: {reason}
+link.send	أرسل ملفًا إلى {product}
+link.sent	أُرسل {name} إلى {product}.
+link.sendFailed	تعذّر الإرسال: {reason}
+link.chooseFolder	اختر مجلد RYXO Desktop
+link.changeFolder	تغيير المجلد
 Settings	الإعدادات
 Dark mode	الوضع الداكن
 Disconnect	فصل

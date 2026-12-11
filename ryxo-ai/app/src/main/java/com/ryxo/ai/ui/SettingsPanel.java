@@ -1,6 +1,8 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.AppPaths;
 import com.ryxo.ai.core.I18n;
+import com.ryxo.ai.link.DesktopLink;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -12,8 +14,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
 
 /** Settings as a side panel, so the conversation stays where it is while you change something. */
 public final class SettingsPanel {
@@ -131,16 +136,86 @@ public final class SettingsPanel {
         return l;
     }
 
-    /** Finds the desktop app by itself, remembers the choice, and can be undone at any time. */
+    /**
+     * The RYXO Desktop link, shown as what it is: the descriptor the other app wrote, the folders it shares, and the
+     * files it has left for us. The descriptor is the primary source, so this works without anyone choosing a folder;
+     * the picker is only an override for an unusual install.
+     */
     private Region linkBox() {
         VBox v = new VBox(6);
-        String saved = App.settings.getString("link.desktopPath", "");
-        boolean found = !saved.isEmpty() && new File(saved).exists();
-        Label state = new Label(found ? I18n.t("settings.linked", "path", saved) : I18n.t("settings.notFound"));
-        state.getStyleClass().add("dim");
+        String chosen = App.settings.getString("link.desktopPath", "");
+        DesktopLink.Result r = null;
+        try {
+            r = DesktopLink.discover(AppPaths.root(), chosen);
+        } catch (Exception e) {
+            com.ryxo.ai.core.Log.warn("link", "could not read the link: " + e.getMessage());
+        }
+        Label state = new Label(linkSentence(r));
         state.setWrapText(true);
-        Button choose = new Button(found ? I18n.t("settings.changeFolder") : I18n.t("Find it"));
+        Button search = new Button(I18n.t("link.search"));
+        search.getStyleClass().add("button");
+        search.setOnAction(e -> {
+            DesktopLink.Result found = DesktopLink.search(AppPaths.root(), DesktopLink.appFolder());
+            if (found.linked() && found.peer != null) {
+                App.settings.set("link.desktopPath", found.peer.descriptor.getParent().toString());
+            }
+            refresh();
+        });
+        v.getChildren().addAll(search, state);
+
+        if (r != null && r.peer != null) {
+            Label where = new Label(I18n.t("link.path", "path", r.peer.descriptor.toString()));
+            where.getStyleClass().add("dim");
+            where.setWrapText(true);
+            v.getChildren().add(where);
+        }
+
+        if (r != null && r.linked()) {
+            final DesktopLink.Peer peer = r.peer;
+            List<Path> files = DesktopLink.outboxFiles(peer);
+            Label count = new Label(files.isEmpty()
+                    ? I18n.t("link.empty")
+                    : I18n.t("link.count", "n", String.valueOf(files.size())));
+            count.getStyleClass().add("dim");
+            v.getChildren().add(count);
+            int shown = 0;
+            for (Path f : files) {
+                if (shown++ >= 5) break;
+                Button open = new Button(I18n.t("link.open", "name", f.getFileName().toString()));
+                open.getStyleClass().add("button");
+                open.setMaxWidth(Double.MAX_VALUE);
+                open.setOnAction(e -> {
+                    try {
+                        App.documents.importFile(f);
+                        state.setText(I18n.t("link.opened", "name", f.getFileName().toString()));
+                    } catch (Exception ex) {
+                        state.setText(I18n.t("link.openFailed", "name", f.getFileName().toString(),
+                                "reason", String.valueOf(ex.getMessage())));
+                    }
+                });
+                v.getChildren().add(open);
+            }
+            Button send = new Button(I18n.t("link.send", "product", productName(peer)));
+            send.getStyleClass().add("button");
+            send.setOnAction(e -> {
+                FileChooser fc = new FileChooser();
+                File f = fc.showOpenDialog(scene.getWindow());
+                if (f == null) return;
+                try {
+                    Path landed = DesktopLink.send(peer, f.toPath());
+                    state.setText(I18n.t("link.sent", "name", landed.getFileName().toString(),
+                            "product", productName(peer)));
+                    refresh();
+                } catch (Exception ex) {
+                    state.setText(I18n.t("link.sendFailed", "reason", String.valueOf(ex.getMessage())));
+                }
+            });
+            v.getChildren().add(send);
+        }
+
+        Button choose = new Button(chosen.isEmpty() ? I18n.t("link.chooseFolder") : I18n.t("link.changeFolder"));
         choose.getStyleClass().add("button");
+        choose.setDisable(r != null && r.linked());
         choose.setOnAction(e -> {
             DirectoryChooser dc = new DirectoryChooser();
             File f = dc.showDialog(scene.getWindow());
@@ -150,14 +225,45 @@ public final class SettingsPanel {
         });
         Button forget = new Button(I18n.t("Disconnect"));
         forget.getStyleClass().add("button");
-        forget.setDisable(!found);
+        forget.setDisable(chosen.isEmpty());
         forget.setOnAction(e -> {
             App.settings.set("link.desktopPath", "");
             refresh();
         });
-        Region note = Paragraph.of(I18n.t("settings.note"), "dim");
-        v.getChildren().addAll(state, choose, forget, note);
+        HBox buttons = new HBox(8, choose, forget);
+        buttons.setAlignment(Pos.CENTER_LEFT);
+        v.getChildren().add(buttons);
+        v.getChildren().add(Paragraph.of(I18n.t("settings.note"), "dim"));
+
+        // Our own descriptor, so the other app can read us the same way we read it.
+        try {
+            DesktopLink.writeOwn(AppPaths.root(), App.VERSION, "");
+        } catch (Exception e) {
+            com.ryxo.ai.core.Log.warn("link", "could not write our own descriptor: " + e.getMessage());
+        }
         return v;
+    }
+
+    /** One sentence per state: three different failures, three different sentences, never one generic one. */
+    private static String linkSentence(DesktopLink.Result r) {
+        if (r == null) return I18n.t("link.notInstalled");
+        switch (r.state) {
+            case LINKED:
+                return I18n.t("link.linked", "name", r.detail);
+            case UNREADABLE:
+                return I18n.t("link.unreadable", "path", r.detail);
+            case TOO_NEW:
+                return I18n.t("link.tooNew", "path", r.detail);
+            case FOLDER_GONE:
+                return I18n.t("link.folderGone", "path", r.detail);
+            case NOT_INSTALLED:
+            default:
+                return I18n.t("link.notInstalled");
+        }
+    }
+
+    private static String productName(DesktopLink.Peer peer) {
+        return peer != null && !peer.product.isEmpty() ? peer.product : DesktopLink.PRODUCT_DESKTOP;
     }
 
     private Region aboutBox() {

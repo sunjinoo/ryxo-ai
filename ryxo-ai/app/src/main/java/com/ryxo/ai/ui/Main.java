@@ -110,6 +110,13 @@ public final class Main extends Application {
         commands = new com.ryxo.ai.tools.CommandRunner(App.settings, App.memory, App.voice,
                 App.editions, () -> com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager));
         settingsNode = settingsPanel.build();
+        // The settings column is taller than the window once the link section lists files. As a plain column it was
+        // laid out past the bottom edge, where the files the other app left could not be reached or clicked.
+        ScrollPane settingsScroll = new ScrollPane(settingsNode);
+        settingsScroll.setFitToWidth(true);
+        settingsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        settingsScroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        settingsNode = settingsScroll;
         stage.setTitle(installMode ? I18n.t("shell.installerTitle") : "RYXO AI - " + editionLabel());
         stage.setScene(scene);
         stage.show();

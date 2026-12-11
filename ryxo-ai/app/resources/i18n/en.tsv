@@ -165,6 +165,23 @@ settings.notFound	RYXO Desktop: not found on this machine
 settings.changeFolder	Change folder
 settings.note	Optional. RYXO AI works on its own; linking only lets the two apps see other's files, and you can disconnect at any time.
 settings.licence	Runs fully offline. Engines and voices are separate downloads, each with its own licence shown before you install it.
+link.search	Link to RYXO Desktop
+link.notInstalled	RYXO Desktop is not installed on this machine. RYXO AI works on its own.
+link.linked	Linked to {name}
+link.unreadable	Found a link file but could not read it: {path}
+link.tooNew	The link file was written by a newer RYXO build than this one: {path}
+link.folderGone	The link file names a folder that is not there: {path}
+link.path	Link file: {path}
+link.count	{n} file(s) from RYXO Desktop
+link.empty	No files from RYXO Desktop yet.
+link.open	Open {name} as a document
+link.opened	Opened {name} as a document. It is in Documents.
+link.openFailed	Could not open {name}: {reason}
+link.send	Send a file to {product}
+link.sent	Sent {name} to {product}.
+link.sendFailed	Could not send: {reason}
+link.chooseFolder	Choose RYXO Desktop's folder
+link.changeFolder	Change folder
 img.sub	Images are made on this machine by a separate local model. It is not part of any edition by default: it is a 1.76 GB download and carries the CreativeML Open RAIL-M licence, so it downloads only when you ask for it.
 img.noRuntime	No image runtime is recorded for this platform.
 img.downloading	Downloading the image model. Its licence is CreativeML Open RAIL-M.
