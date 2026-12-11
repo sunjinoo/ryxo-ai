@@ -119,6 +119,11 @@ public final class Main extends Application {
         settingsNode = settingsScroll;
         stage.setTitle(installMode ? I18n.t("shell.installerTitle") : "RYXO AI - " + editionLabel());
         stage.setScene(scene);
+        // The smallest size the window allows is the size at which the whole sidebar still fits: thirteen nav items,
+        // the new conversation button, the conversation list and the status line. Below that a person could scroll to
+        // the last item but would not see it, and a test looking for it would report it outside the window.
+        stage.setMinWidth(980);
+        stage.setMinHeight(700);
         stage.show();
         boolean firstRun = installMode
                 || (!App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0);

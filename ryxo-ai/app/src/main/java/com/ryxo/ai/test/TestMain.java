@@ -1374,6 +1374,19 @@ public final class TestMain {
         Path own = DesktopLink.writeOwn(aiRoot, "1.0.0", "");
         check("our own descriptor is written where the other app looks",
                 Files.isRegularFile(own) && DesktopLink.read(aiRoot).linked(), own.toString());
+        // Every name the other product is known by, in both application-data folders, on Windows. Desktop's own page
+        // said it looked in %LOCALAPPDATA%\Ryxo-AI, which is a different folder and a different spelling from the one
+        // AI writes to, so the search must cover all of them rather than trust one guess.
+        java.util.List<Path> win = DesktopLink.candidates(root.resolve("ai"), "windows",
+                "C:/Users/u/AppData/Roaming", "C:/Users/u/AppData/Local", "C:/Users/u");
+        boolean everyName = true;
+        for (String n : DesktopLink.NAMES) {
+            everyName &= win.contains(Path.of("C:/Users/u/AppData/Roaming", n));
+            everyName &= win.contains(Path.of("C:/Users/u/AppData/Local", n));
+        }
+        check("the Windows search covers both application-data folders under every product name", everyName,
+                win.size() + " places: " + win);
+
         check("a folder with no descriptor stays unlinked",
                 DesktopLink.discover(aiRoot.resolve("x"), null).state == DesktopLink.State.NOT_INSTALLED,
                 "");

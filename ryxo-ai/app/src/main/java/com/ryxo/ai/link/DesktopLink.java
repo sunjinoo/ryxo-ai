@@ -102,31 +102,40 @@ public final class DesktopLink {
     }
 
     /**
-     * Where the other app says it keeps its data. The sibling of our own data folder first, because the two apps are
-     * installed side by side, then the usual place each system puts an application's data.
+     * The folder names two independent codebases give the same product. They are the thing the two halves get wrong,
+     * so the search is generous: a false "not installed" on a machine where both apps are running is the worst answer
+     * this class can give, and a few extra exists() calls cost nothing.
      */
+    public static final String[] NAMES = {"Ryxo", "RYXO AI", "Ryxo-AI", "RYXO-AI"};
+
+    /** Where the other app says it keeps its data, on this machine. */
     public static List<Path> candidates(Path aiDataRoot) {
+        return candidates(aiDataRoot, System.getProperty("os.name", "").toLowerCase(),
+                System.getenv("APPDATA"), System.getenv("LOCALAPPDATA"), System.getProperty("user.home", ""));
+    }
+
+    /**
+     * The same list, with the machine's facts passed in, so a test can check every name on every platform without
+     * being on that platform. Order: the other app's folder beside our own data root, then both application-data
+     * folders under every name the product is known by, then the system's usual place for application data.
+     */
+    public static List<Path> candidates(Path aiDataRoot, String os, String appData, String localAppData, String home) {
         List<Path> out = new ArrayList<Path>();
         if (aiDataRoot != null && aiDataRoot.getParent() != null) {
-            Path parent = aiDataRoot.getParent();
-            out.add(parent.resolve("ryxo"));
-            out.add(parent.resolve("Ryxo"));
+            for (String n : NAMES) out.add(aiDataRoot.getParent().resolve(n));
         }
-        String os = System.getProperty("os.name", "").toLowerCase();
-        String home = System.getProperty("user.home", "");
         if (os.contains("win")) {
-            String appData = System.getenv("APPDATA");
-            String local = System.getenv("LOCALAPPDATA");
-            if (appData != null) {
-                out.add(Path.of(appData, "Ryxo"));
-                out.add(Path.of(appData, "RYXO"));
+            for (String n : NAMES) {
+                if (appData != null && !appData.trim().isEmpty()) out.add(Path.of(appData, n));
+                if (localAppData != null && !localAppData.trim().isEmpty()) out.add(Path.of(localAppData, n));
             }
-            if (local != null) out.add(Path.of(local, "Ryxo"));
         } else if (os.contains("mac")) {
-            out.add(Path.of(home, "Library", "Application Support", "Ryxo"));
+            for (String n : NAMES) out.add(Path.of(home, "Library", "Application Support", n));
         } else {
-            out.add(Path.of(home, ".local", "share", "ryxo"));
-            out.add(Path.of(home, ".config", "ryxo"));
+            for (String n : NAMES) {
+                out.add(Path.of(home, ".local", "share", n.toLowerCase()));
+                out.add(Path.of(home, ".config", n.toLowerCase()));
+            }
         }
         return out;
     }
@@ -145,16 +154,15 @@ public final class DesktopLink {
 
     /**
      * What the link button does: look for the other app's file itself, without being told where to look. The order is
-     * the other app's data root beside ours, the place this system keeps application data, and the folder this build
-     * is running from. Nothing found is reported as not installed, and only then is the folder picker the last resort.
+     * every place {@link #candidates} names, then the folder this build runs from and its neighbours. Nothing found is
+     * reported as not installed, and only then is the folder picker the last resort.
      */
     public static Result search(Path aiDataRoot, Path appFolder) {
         List<Path> dirs = new ArrayList<Path>(candidates(aiDataRoot));
         if (appFolder != null) {
             dirs.add(appFolder);
             if (appFolder.getParent() != null) {
-                dirs.add(appFolder.getParent().resolve("ryxo"));
-                dirs.add(appFolder.getParent().resolve("Ryxo"));
+                for (String n : NAMES) dirs.add(appFolder.getParent().resolve(n));
             }
         }
         String cwd = System.getProperty("user.dir", "");
