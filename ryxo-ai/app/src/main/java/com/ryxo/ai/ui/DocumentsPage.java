@@ -273,8 +273,12 @@ public final class DocumentsPage implements Page {
                 a.getStyleClass().add("label");
                 answer.getChildren().add(a);
                 // The source is shown with the answer, so the claim can be checked against the document.
-                answer.getChildren().add(dim(I18n.t("docs.source",
-                        "where", App.documents.citation(id, section))));
+                String where = App.documents.citation(id, section);
+                // Which line the answer came from, when the number can be found in the passage: a bare "372.50" is an
+                // answer, "372.50 - قيمة الاستهلاك" is a claim the reader can judge.
+                String label = said.label();
+                if (!label.isEmpty()) where = where + " - " + label;
+                answer.getChildren().add(dim(I18n.t("docs.source", "where", where)));
                 // And the passage itself, word for word: a small model's wrong number is visibly wrong beside the
                 // line it was read from, where the same number alone would read as an answer.
                 for (String p : said.passages) {

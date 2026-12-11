@@ -96,7 +96,7 @@ public final class DocEval {
             String answer = ans.text;
             long ms = System.currentTimeMillis() - q0;
             String flat = answer.replace('\n', ' ').trim();
-            System.out.println(id + " | " + flat + "  (" + ms + " ms)");
+            System.out.println(id + " | " + flat + "  [" + ans.label() + "]  (" + ms + " ms)");
             System.out.println("      from " + ans.passages.size() + " passage(s): "
                     + DocumentService.Answer.readable(ans.passages.isEmpty() ? "" : ans.passages.get(0)).substring(
                             0, Math.min(90, DocumentService.Answer.readable(

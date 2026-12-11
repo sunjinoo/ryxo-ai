@@ -245,7 +245,12 @@ public final class DocumentService {
         for (String p : parts) context.append(p).append("\n\n");
         List<ChatMessage> messages = new ArrayList<ChatMessage>();
         messages.add(ChatMessage.system("Answer only from the passages below. Reply in one or two short "
-                + "sentences taken from them. If the passages do not answer the question, say that plainly."));
+                + "sentences taken from them. If the passages do not answer the question, say that plainly. "
+                // A small model asked for "the total" reaches for the nearest number; naming the rule was measured
+                // against a bill holding three amounts within a few lines of each other.
+                + "When the question asks for a total, an amount due, a sum or a count, answer with the field whose "
+                + "label matches the question and quote that label with the value. If no single field matches, say "
+                + "that the passages do not state it instead of choosing the closest number."));
         messages.add(ChatMessage.user("Document: " + d.name + "\n\n" + context + "\nQuestion: " + question));
         return new Answer(generateBlocking(engines, messages, DOC_TEMPERATURE, DOC_MAX_TOKENS), parts);
     }
@@ -258,6 +263,37 @@ public final class DocumentService {
         public Answer(String text, List<String> passages) {
             this.text = text;
             this.passages = passages;
+        }
+
+        /**
+         * The label of the line in the passages that holds the number this answer quotes, or "" when there is none.
+         *
+         * A small model asked for "the total" sometimes answers with a neighbouring amount. The answer cannot be made
+         * right by wishing, but the label can be put beside it: "372.50 - قيمة الاستهلاك" tells the reader which line
+         * was used, and a reader who asked for the total sees at once that it was not the total. Found by looking for
+         * the number in the passages, so nothing here guesses.
+         */
+        public String label() {
+            String number = longestNumber(text);
+            if (number.isEmpty()) return "";
+            for (String p : passages) {
+                for (String line : readable(p).split("[\\n\\r]+")) {
+                    if (!line.contains(number)) continue;
+                    int colon = Math.max(line.indexOf(':'), line.indexOf('\u061A'));
+                    if (colon > 0) return line.substring(0, colon).replaceAll("^[\\s\\-\\*\\u2022]+", "").trim();
+                }
+            }
+            return "";
+        }
+
+        /** The longest run of digits in a piece of text, which is the amount an answer is about. */
+        private static String longestNumber(String s) {
+            if (s == null) return "";
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("[0-9\u0660-\u0669][0-9\u0660-\u0669.,]*").matcher(s);
+            String best = "";
+            while (m.find()) if (m.group().length() > best.length()) best = m.group();
+            return best.replaceAll("[.,]$", "");
         }
 
         /** The passage without its [chunk N] label, which is bookkeeping for the model and noise for a person. */
