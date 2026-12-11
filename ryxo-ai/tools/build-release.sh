@@ -31,10 +31,11 @@ total = sum(f["bytes"] for f in spec["files"])
 note = ("proven: this level was installed and answered on a 2 GB Linux machine" if level == "compact"
         else "NOT PROVEN: this level has never been loaded by this build; it needs about 6 GB free RAM and "
              "downloads its weights at setup")
-print(level, spec["name"].replace(" ", "_"), total, note.replace(" ", "_"))
+print(level, spec["name"].replace(" ", "_"), spec.get("quantization", "").replace(" ", "_"), total, note.replace(" ", "_"))
 PY
 )"
 NOTE=${NOTE//_/ }
+QUANT=${QUANT//_/ }
 
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
@@ -95,6 +96,7 @@ java_runtime       $(grep -o '"[0-9][^"]*"' "$APP/runtime/release" | head -1 | t
 
 model_level        $LEVEL
 model              $MODEL
+model_quantisation $QUANT
 model_bytes        $BYTES
 model_delivery     downloaded at setup by the installer, not inside this archive
 model_proven       $NOTE
@@ -118,5 +120,5 @@ echo "  package: $ARCHIVE"
 echo "  packed:  $(stat -c%s "$ARCHIVE") bytes"
 echo "  sha256:  $(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
 echo "  jar:     $JAR_SHA"
-echo "  level:   $LEVEL ($MODEL, $BYTES bytes, downloaded at setup)"
+echo "  level:   $LEVEL ($MODEL $QUANT, $BYTES bytes, downloaded at setup)"
 echo "  commit:  $COMMIT ($TREE)"

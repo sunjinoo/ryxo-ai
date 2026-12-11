@@ -124,22 +124,49 @@ public final class ModelManager {
         }
         GgufReader.Meta meta = GgufReader.read(file);
         if (meta == null || meta.version < 2) throw new IOException("this file is not a GGUF this build can read");
-        long bytes = Files.size(file);
+        // A model too big for one file ships as shards: -00001-of-00003.gguf and its siblings. Picking any one of
+        // them has to bring the set, or llama.cpp would be handed a first shard with the rest missing.
+        java.util.List<Path> parts = shardsOf(file);
+        long bytes = 0;
+        for (Path part : parts) bytes += Files.size(part);
         String id = "imported-" + Util.safeName(fileName.replaceAll("(?i)\\.gguf$", ""));
         String quant = "";
         java.util.regex.Matcher q = java.util.regex.Pattern
                 .compile("(?i)(q[2-8]_[kms0]|q[2-8]_[01]|f16|bf16|f32)").matcher(fileName);
         if (q.find()) quant = q.group(1).toUpperCase(java.util.Locale.ROOT);
         String shown = meta.name() == null || meta.name().isEmpty() ? fileName : meta.name();
-        ModelFile f = new ModelFile(fileName, "", bytes, Util.sha256(file));
+        java.util.List<ModelFile> files = new java.util.ArrayList<ModelFile>();
+        for (Path part : parts) {
+            files.add(new ModelFile(part.getFileName().toString(), "", Files.size(part), Util.sha256(part)));
+        }
         ModelSpec spec = new ModelSpec(id, "custom", shown, quant, "", "", meta.license(), "", "the file itself",
-                java.util.List.of(f), bytes, meta.contextLength() > 0 ? (int) Math.min(32768, meta.contextLength()) : 4096,
-                java.util.List.of(), false, false, "", "read from " + file.toAbsolutePath(), "");
+                files, bytes, meta.contextLength() > 0 ? (int) Math.min(32768, meta.contextLength()) : 4096,
+                java.util.List.of(), parts.size() > 1, false, "", "read from " + file.toAbsolutePath(), "");
         catalog.add(spec);
         imported.put(id, file.toAbsolutePath());
         saveImported();
         Log.info("models", "imported " + fileName + " as " + id + " (" + bytes + " bytes, " + meta.architecture() + ")");
         return spec;
+    }
+
+    /** The whole shard set a picked file belongs to, in shard order; just the file itself when it is not sharded. */
+    private static java.util.List<Path> shardsOf(Path file) throws IOException {
+        java.util.List<Path> one = new java.util.ArrayList<Path>();
+        one.add(file);
+        String name = file.getFileName().toString();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(.*)-(\\d{5})-of-(\\d{5})\\.gguf$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(name);
+        if (!m.matches()) return one;
+        String prefix = m.group(1);
+        int total = Integer.parseInt(m.group(3));
+        Path dir = file.toAbsolutePath().getParent();
+        java.util.List<Path> all = new java.util.ArrayList<Path>();
+        for (int i = 1; i <= total; i++) {
+            Path p = dir.resolve(prefix + String.format("-%05d-of-%05d.gguf", i, total));
+            if (!Files.isRegularFile(p)) throw new IOException("shard " + i + " of " + total + " is missing beside " + name);
+            all.add(p);
+        }
+        return all;
     }
 
     /** Imported model id -> the file it came from, kept across restarts. */
@@ -183,7 +210,12 @@ public final class ModelManager {
     public Path filePath(ModelSpec spec, ModelFile f) {
         // A model the user imported is used where it lies: a 20 GB file must not be copied to be opened.
         Path importedHere = imported.get(spec.id);
-        if (importedHere != null && Files.isRegularFile(importedHere)) return importedHere;
+        if (importedHere != null) {
+            // A sharded import keeps its shards beside the one that was picked; find this file's own shard.
+            Path beside = importedHere.resolveSibling(f.name);
+            if (Files.isRegularFile(beside)) return beside;
+            if (Files.isRegularFile(importedHere)) return importedHere;
+        }
         Path plain = dir(spec).resolve(f.name);
         if (Files.exists(plain)) return plain;
         Path encrypted = plain.resolveSibling(f.name + ".ryxo");
