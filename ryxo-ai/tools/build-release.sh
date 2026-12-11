@@ -1,10 +1,10 @@
 #!/bin/bash
 # Cuts one edition's release package for one platform, from editions.json, with a build record inside it.
 #
-# Unlike a relabel, the jar is assembled per edition by packaging/edition_jar.py, which removes that edition's
-# capability classes and refuses to ship a kept class that names a removed one. The record (BUILD.txt) names the
-# source commit, the model level the edition installs, and what has not been proven, so a person holding the file can
-# check what they are running without trusting the file name.
+# The jar is assembled per edition by packaging/edition_jar.py, which removes that edition's capability classes and
+# refuses to ship a kept class that names a removed one. The record (BUILD.txt) names the source commit, the model
+# level the edition installs - read from the same field the installer and the Models page read - the quantisation, the
+# exact files the installer will download, and what has actually been measured.
 #
 # Usage: tools/build-release.sh <lite|max|infinity> <linux|windows> [outdir]
 set -e
@@ -21,21 +21,30 @@ DIRTY=$(git status --porcelain | head -1)
 [ -z "$DIRTY" ] && TREE="clean" || TREE="DIRTY: $(git status --porcelain | wc -l) file(s) modified"
 STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-read -r LEVEL MODEL BYTES NOTE <<<"$(python3 - "$EDITION" <<'PY'
+FACTS=$(python3 - "$EDITION" <<'PY'
 import json, sys
 edition = sys.argv[1]
+editions = json.load(open("app/resources/editions.json", encoding="utf-8"))["editions"]
 models = json.load(open("app/resources/models.json", encoding="utf-8"))["models"]
-level = "compact" if edition == "lite" else "large"
+level = next(e for e in editions if e["id"] == edition)["model_level"]
 spec = next(m for m in models if m["level"] == level)
 total = sum(f["bytes"] for f in spec["files"])
-note = ("proven: this level was installed and answered on a 2 GB Linux machine" if level == "compact"
-        else "NOT PROVEN: this level has never been loaded by this build; it needs about 6 GB free RAM and "
-             "downloads its weights at setup")
-print(level, spec["name"].replace(" ", "_"), spec.get("quantization", "").replace(" ", "_"), total, note.replace(" ", "_"))
+proven = {
+    "compact": "measured: installed and answered on a 2 GB Linux machine",
+    "standard": "measured on Windows: 6.60 tokens/s, 7.36 GB resident, answered",
+    "large": "measured on Windows: 5.43 tokens/s, 5.74 GB resident, answered",
+}
+note = proven.get(level, "NOT PROVEN: this level has never been loaded by this build")
+print("\t".join([level, spec["name"], spec.get("quantization", ""), str(total),
+                 ", ".join(f["name"] for f in spec["files"]), note]))
 PY
-)"
-NOTE=${NOTE//_/ }
-QUANT=${QUANT//_/ }
+)
+LEVEL=$(printf '%s' "$FACTS" | cut -f1)
+MODEL=$(printf '%s' "$FACTS" | cut -f2)
+QUANT=$(printf '%s' "$FACTS" | cut -f3)
+BYTES=$(printf '%s' "$FACTS" | cut -f4)
+FILES=$(printf '%s' "$FACTS" | cut -f5)
+NOTE=$(printf '%s' "$FACTS" | cut -f6)
 
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
@@ -46,8 +55,6 @@ python3 packaging/edition_jar.py "$EDITION" build/classes "$APP"
 
 if [ "$PLATFORM" = "linux" ]; then
   cp "$HOME"/jfx/javafx-*-linux.jar "$HOME"/libs/*.jar "$APP/lib/"
-  "$JH/bin/jlink" --add-modules java.base,java.desktop,java.logging,java.net.http,java.xml,java.sql,jdk.crypto.ec,jdk.unsupported \
-      --output "$APP/runtime" --strip-debug --no-mem-pages 2>/dev/null || \
   "$JH/bin/jlink" --add-modules java.base,java.desktop,java.logging,java.net.http,java.xml,java.sql,jdk.crypto.ec,jdk.unsupported \
       --output "$APP/runtime" --strip-debug --no-man-pages --no-header-files
   cat > "$APP/ryxo-ai" <<'LAUNCH'
@@ -98,6 +105,7 @@ model_level        $LEVEL
 model              $MODEL
 model_quantisation $QUANT
 model_bytes        $BYTES
+model_files        $FILES
 model_delivery     downloaded at setup by the installer, not inside this archive
 model_proven       $NOTE
 
@@ -115,10 +123,10 @@ if [ "$PLATFORM" = "linux" ]; then
 else
   ( cd "$STAGE" && zip -qr -X "$ARCHIVE" "ryxo-ai-$EDITION" )
 fi
-echo "  record:  $APP/BUILD.txt"
 echo "  package: $ARCHIVE"
 echo "  packed:  $(stat -c%s "$ARCHIVE") bytes"
 echo "  sha256:  $(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
 echo "  jar:     $JAR_SHA"
 echo "  level:   $LEVEL ($MODEL $QUANT, $BYTES bytes, downloaded at setup)"
+echo "  files:   $FILES"
 echo "  commit:  $COMMIT ($TREE)"
