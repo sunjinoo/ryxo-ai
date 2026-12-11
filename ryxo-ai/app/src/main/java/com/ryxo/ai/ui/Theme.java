@@ -82,7 +82,9 @@ public final class Theme {
                 + ".brand{-fx-text-fill:" + text + ";-fx-font-size:16px;-fx-font-weight:bold;}"
                 + ".button{-fx-background-color:" + cardHi + ";-fx-text-fill:" + text + ";-fx-background-radius:8;}"
                 + ".button:hover{-fx-background-color:" + line + ";}"
-                + ".primary{-fx-background-color:" + acc + ";-fx-text-fill:white;-fx-background-radius:8;}"
+                // White on the accent is not always readable: measured on the shipped palettes, white on
+                // Obsidian's accent is 2.4:1 and on Dusk's 3.5:1. The label colour is picked by contrast instead.
+                + ".primary{-fx-background-color:" + acc + ";-fx-text-fill:" + onAccent(acc) + ";-fx-background-radius:8;}"
                 + ".nav{-fx-background-color:transparent;-fx-text-fill:" + dim + ";-fx-alignment:center-left;"
                 + "-fx-padding:7 10 7 10;-fx-background-radius:8;}"
                 + ".nav:hover{-fx-background-color:" + card + ";-fx-text-fill:" + text + ";}"
@@ -125,6 +127,29 @@ public final class Theme {
 
     public static void apply(Scene scene, boolean dark, String accent) {
         apply(scene, Skins.forMode(dark), accent);
+    }
+
+    /** White or near-black, whichever reads better on this colour. */
+    static String onAccent(String hex) {
+        return contrast("#ffffff", hex) >= contrast("#101010", hex) ? "#ffffff" : "#101010";
+    }
+
+    private static double contrast(String a, String b) {
+        double la = luminance(a), lb = luminance(b);
+        double hi = Math.max(la, lb), lo = Math.min(la, lb);
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    private static double luminance(String hex) {
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        double r = Integer.parseInt(h.substring(0, 2), 16) / 255.0;
+        double g = Integer.parseInt(h.substring(2, 4), 16) / 255.0;
+        double b = Integer.parseInt(h.substring(4, 6), 16) / 255.0;
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    }
+
+    private static double channel(double c) {
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
 
     public static void apply(Scene scene, Skins.Skin skin, String accent) {

@@ -41,6 +41,7 @@ public final class UiCapture extends Application {
     private static String docId;
     private static String question;
     private static Path out;
+    private static String skinId = "midnight";
 
     /** Called from UiCaptureMain: a class that extends Application cannot be the launch class from the classpath. */
     public static void run(String[] args) throws Exception {
@@ -50,6 +51,7 @@ public final class UiCapture extends Application {
         question = new String(java.nio.file.Files.readAllBytes(Path.of(args[1])),
                 java.nio.charset.StandardCharsets.UTF_8).trim();
         out = Path.of(args[2]);
+        if (args.length > 4) skinId = args[4];
         AppPaths.init(home);
         Log.init(AppPaths.logs());
         App.settings = Settings.load(AppPaths.settingsFile());
@@ -75,7 +77,7 @@ public final class UiCapture extends Application {
         page = new DocumentsPage();
         Region root = page.build();
         Scene scene = new Scene(new StackPane(root), 1180, 860);
-        Theme.apply(scene, Skins.MIDNIGHT, "");
+        Theme.apply(scene, Skins.byId(skinId), "");
         stage.setScene(scene);
         stage.setTitle("RYXO AI - documents");
         stage.show();
@@ -119,6 +121,7 @@ public final class UiCapture extends Application {
                     } catch (Exception e) {
                         System.out.println("RESULT: capture failed: " + e);
                     }
+                    try { App.engines.unload(); } catch (Exception ignored) { }   // no orphan llama-server per capture
                     Platform.exit();
                 });
             } catch (Exception e) {
