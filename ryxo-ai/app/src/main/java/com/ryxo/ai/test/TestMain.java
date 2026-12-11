@@ -1372,8 +1372,12 @@ public final class TestMain {
         Path aiRoot = root.resolve("ai");
         Files.createDirectories(aiRoot);
         Path own = DesktopLink.writeOwn(aiRoot, "1.0.0", "");
-        check("our own descriptor is written where the other app looks",
-                Files.isRegularFile(own) && DesktopLink.read(aiRoot).linked(), own.toString());
+        java.util.Map<String, Object> ownParsed = Files.isRegularFile(own)
+                ? Json.parseObject(Util.readText(own)) : new java.util.LinkedHashMap<String, Object>();
+        check("our own descriptor is written where the other app looks, and names us",
+                Files.isRegularFile(own) && "RYXO AI".equals(Json.str(ownParsed.get("product"), ""))
+                        && Json.str(ownParsed.get("dataDir"), "").equals(aiRoot.toAbsolutePath().toString()),
+                own.toString());
         // Every name the other product is known by, in both application-data folders, on Windows. Desktop's own page
         // said it looked in %LOCALAPPDATA%\Ryxo-AI, which is a different folder and a different spelling from the one
         // AI writes to, so the search must cover all of them rather than trust one guess.
@@ -1386,6 +1390,43 @@ public final class TestMain {
         }
         check("the Windows search covers both application-data folders under every product name", everyName,
                 win.size() + " places: " + win);
+
+        // A link to yourself: the page would say "linked" and nothing would be linked. Two tests, because either one
+        // alone can be defeated by a mistake: the product name, and the data folder compared as real paths.
+        Path selfOnly = root.resolve("selfonly");
+        Files.createDirectories(selfOnly);
+        DesktopLink.writeOwn(selfOnly, "1.0.0", "", "infinity");
+        check("a folder holding only our own descriptor is not a link",
+                DesktopLink.read(selfOnly, selfOnly).state == DesktopLink.State.NOT_INSTALLED,
+                String.valueOf(DesktopLink.read(selfOnly, selfOnly).state));
+
+        Path other = root.resolve("desktopproper");
+        Path obOut = other.resolve("shared").resolve("outbox");
+        Path obIn = other.resolve("shared").resolve("inbox");
+        Files.createDirectories(obOut);
+        Files.createDirectories(obIn);
+        java.util.Map<String, Object> sh2 = new java.util.LinkedHashMap<String, Object>();
+        sh2.put("outbox", obOut.toString());
+        sh2.put("inbox", obIn.toString());
+        java.util.Map<String, Object> rm2 = new java.util.LinkedHashMap<String, Object>();
+        rm2.put("linkSchema", 1);
+        rm2.put("product", "RYXO Desktop");
+        rm2.put("edition", "infinity");
+        rm2.put("version", "2.0.0");
+        rm2.put("dataDir", other.toString());
+        rm2.put("shared", sh2);
+        DesktopLink.writeAtomically(other.resolve(DesktopLink.FILE), Json.pretty(rm2));
+        check("our own file beside a Desktop file links to Desktop, not to us",
+                DesktopLink.read(other, selfOnly).linked()
+                        && "RYXO Desktop".equals(DesktopLink.read(other, selfOnly).peer.product),
+                String.valueOf(DesktopLink.read(other, selfOnly).detail));
+
+        // And through the search itself: our own data root comes first in the candidate list.
+        Files.writeString(selfOnly.resolve("shared").resolve("outbox").resolve("keep.txt"), "x");
+        DesktopLink.Result viaSearch = DesktopLink.search(selfOnly, other);
+        check("the search never answers with our own descriptor",
+                viaSearch.linked() && viaSearch.peer != null && "RYXO Desktop".equals(viaSearch.peer.product),
+                viaSearch.state + " " + viaSearch.detail);
 
         check("a folder with no descriptor stays unlinked",
                 DesktopLink.discover(aiRoot.resolve("x"), null).state == DesktopLink.State.NOT_INSTALLED,

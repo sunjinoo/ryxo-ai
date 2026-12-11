@@ -169,7 +169,7 @@ public final class DesktopLink {
         if (!cwd.isEmpty()) dirs.add(Path.of(cwd));
         for (Path d : dirs) {
             if (d == null || !Files.isDirectory(d)) continue;
-            Result r = read(d);
+            Result r = read(d, aiDataRoot);
             if (r.state != State.NOT_INSTALLED) {
                 Log.info("link", "found the other app at " + d);
                 return r;
@@ -191,7 +191,7 @@ public final class DesktopLink {
         for (Path folder : candidates(aiDataRoot)) {
             if (!Files.isDirectory(folder)) continue;
             tried.add(folder);
-            Result r = read(folder);
+            Result r = read(folder, aiDataRoot);
             if (r.state != State.NOT_INSTALLED) return r;
         }
         return new Result(State.NOT_INSTALLED, null, tried.isEmpty() ? "" : tried.get(0).toString());
@@ -199,6 +199,18 @@ public final class DesktopLink {
 
     /** Reads the descriptor in one folder. */
     public static Result read(Path folder) {
+        return read(folder, null);
+    }
+
+    /**
+     * Reads the descriptor in one folder, refusing anything that is this app's own.
+     *
+     * A link to yourself is the worst answer this class can give: the page says "linked" and nothing is linked. Two
+     * independent tests catch it, because one of them alone can be defeated by a mistake: the file must not name our
+     * own product, and the data folder it names must not be this app's own data folder, compared as canonical paths
+     * rather than as strings.
+     */
+    public static Result read(Path folder, Path ownDataRoot) {
         if (folder == null || folder.toString().trim().isEmpty()) {
             return new Result(State.NOT_INSTALLED, null, "");
         }
@@ -223,6 +235,12 @@ public final class DesktopLink {
         String inbox = Json.str(shared.get("inbox"), "");
         if (outbox.isEmpty() || inbox.isEmpty()) {
             return new Result(State.UNREADABLE, null, descriptor + " (no shared folders named)");
+        }
+        if (PRODUCT_AI.equalsIgnoreCase(product.trim())) {
+            return new Result(State.NOT_INSTALLED, null, descriptor.toString());
+        }
+        if (!dataDir.isEmpty() && samePath(Path.of(dataDir), ownDataRoot)) {
+            return new Result(State.NOT_INSTALLED, null, descriptor.toString());
         }
         Path out;
         Path in;
@@ -299,6 +317,21 @@ public final class DesktopLink {
             }
         } finally {
             Files.deleteIfExists(tmp);
+        }
+    }
+
+    /**
+     * Two paths as the filesystem sees them, not as two strings: a link that compared text would call the same folder
+     * different because one side used a short name, a trailing slash or different case on Windows.
+     */
+    static boolean samePath(Path a, Path b) {
+        if (a == null || b == null) return false;
+        try {
+            Path ra = a.toRealPath();
+            Path rb = b.toRealPath();
+            return ra.equals(rb);
+        } catch (Exception e) {
+            return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
         }
     }
 
