@@ -89,10 +89,11 @@ public final class ModelsPage implements Page {
                         + "  |  " + Util.humanBytes(imported.totalBytes) + "  |  " + imported.quantization);
                 App.modelManager.activate(imported);
                 App.engines.refresh();
-                App.engines.prepareAsync(this::refresh, message -> {
+                // Both callbacks arrive on the engine's thread, and the page may only be touched on the FX thread.
+                App.engines.prepareAsync(() -> Platform.runLater(this::refresh), message -> Platform.runLater(() -> {
                     read.setText(I18n.or("models.importFailed", "this model did not load") + ": " + message);
                     refresh();
-                });
+                }));
                 refresh();
             } catch (Exception ex) {
                 read.setText(ex.getMessage());
