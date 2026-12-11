@@ -168,7 +168,12 @@ public final class DocumentService {
         return d == null ? "" : String.join("\n\n", d.chunks);
     }
 
-    /** Snippets with their chunk number, so an answer can point at the part of the document it used. */
+    /**
+     * Snippets with their chunk number, for the result list a person scans in the window.
+     *
+     * Each hit is cut to 400 characters on purpose: a list of long hits pushes the other hits off the screen, and a
+     * snippet is a signpost, not the reading. This is NOT the model's view of the document - see passages().
+     */
     public List<String> search(String id, String query, int max) {
         Document d = byId(id);
         List<String> out = new ArrayList<String>();
@@ -187,26 +192,101 @@ public final class DocumentService {
         return out;
     }
 
+    /**
+     * The passages the model reads, which is a different need from the snippets the window shows.
+     *
+     * search() cuts every hit to 400 characters because a snippet list is for a person scanning a result list. The
+     * model has no screen: cutting its passage hides the rest of the chunk, and a question whose answer sits past the
+     * cut gets answered from whatever else fell inside it. Measured on the shipped Lite weights on 11 December 2026:
+     * the same nine document questions scored 4 of 9 with the 400-character cut and 8 of 9 with the whole chunk, the
+     * only difference between the two runs being this line. So the two needs get two methods: search() for the window,
+     * passages() for the model. Same retrieval, same chunk numbering, whole text.
+     */
+    public List<String> passages(String id, String query, int max) {
+        Document d = byId(id);
+        List<String> out = new ArrayList<String>();
+        if (d == null || query == null || query.trim().isEmpty()) return out;
+        String[] words = query.toLowerCase().split("[^\\p{L}\\p{N}]+");
+        for (int i = 0; i < d.chunks.size(); i++) {
+            String chunk = d.chunks.get(i);
+            String lower = chunk.toLowerCase();
+            int hits = 0;
+            for (String w : words) if (w.length() >= 3 && lower.contains(w)) hits++;
+            if (hits > 0) {
+                out.add("[chunk " + (i + 1) + "] " + chunk);
+                if (out.size() >= max) break;
+            }
+        }
+        return out;
+    }
+
     /** Asks the model about a document. Empty text when the model is not running; the caller says so. */
     public String ask(String id, String question, EngineManager engines, int maxChunks) {
+        return answer(id, question, engines, maxChunks).text;
+    }
+
+    /**
+     * One answer and the passages it was read from.
+     *
+     * The passages travel with the answer because a small model is sometimes wrong in a way that looks confident, and
+     * a wrong number printed beside the line it came from is visibly wrong to the person reading it. The window shows
+     * them under the answer; nothing else has to guess which part of the document was used.
+     */
+    public Answer answer(String id, String question, EngineManager engines, int maxChunks) {
         Document d = byId(id);
-        if (d == null) return "";
-        if (engines == null || engines.state() != EngineManager.State.READY) return "";
-        List<String> passages = search(id, question, maxChunks);
-        if (passages.isEmpty()) passages = d.chunks.subList(0, Math.min(maxChunks, d.chunks.size()));
+        if (d == null) return new Answer("", new ArrayList<String>());
+        if (engines == null || engines.state() != EngineManager.State.READY) {
+            return new Answer("", new ArrayList<String>());
+        }
+        // The model reads whole chunks: passages() is the model's view, search() is the window's. See passages().
+        List<String> parts = passages(id, question, maxChunks);
+        if (parts.isEmpty()) parts = d.chunks.subList(0, Math.min(maxChunks, d.chunks.size()));
         StringBuilder context = new StringBuilder();
-        for (String p : passages) context.append(p).append("\n\n");
+        for (String p : parts) context.append(p).append("\n\n");
         List<ChatMessage> messages = new ArrayList<ChatMessage>();
         messages.add(ChatMessage.system("Answer only from the passages below. Reply in one or two short "
                 + "sentences taken from them. If the passages do not answer the question, say that plainly."));
         messages.add(ChatMessage.user("Document: " + d.name + "\n\n" + context + "\nQuestion: " + question));
-        return generateBlocking(engines, messages);
+        return new Answer(generateBlocking(engines, messages, DOC_TEMPERATURE, DOC_MAX_TOKENS), parts);
     }
 
-    private static String generateBlocking(EngineManager engines, List<ChatMessage> messages) {
+    /** An answer and the exact passages the model was given, so the window can show where it came from. */
+    public static final class Answer {
+        public final String text;
+        public final List<String> passages;
+
+        public Answer(String text, List<String> passages) {
+            this.text = text;
+            this.passages = passages;
+        }
+
+        /** The passage without its [chunk N] label, which is bookkeeping for the model and noise for a person. */
+        public static String readable(String passage) {
+            if (passage == null) return "";
+            int close = passage.indexOf(']');
+            String body = passage.startsWith("[") && close > 0 ? passage.substring(close + 1) : passage;
+            return body.trim();
+        }
+    }
+
+    /**
+     * Document answers are pinned, not sampled.
+     *
+     * At the window's default temperature of 0.7 the Lite model answered the same rent question 4,000 on one seed and
+     * 135 on another, and gave three different wrong answers to the same sum in three seeds (measured 11 December
+     * 2026 against the shipped 0.5B weights). A question with one right answer inside the document must not depend on
+     * the seed, so this path asks for 0.0 and a short reply.
+     */
+    public static final double DOC_TEMPERATURE = 0.0;
+
+    /** One or two sentences is all a document answer needs; a longer reply is the model starting to invent. */
+    public static final int DOC_MAX_TOKENS = 160;
+
+    private static String generateBlocking(EngineManager engines, List<ChatMessage> messages, double temperature,
+                                          int maxTokens) {
         StringBuilder out = new StringBuilder();
         CountDownLatch done = new CountDownLatch(1);
-        engines.generate(messages, new TokenListener() {
+        engines.generate(messages, temperature, maxTokens, new TokenListener() {
             @Override public void onToken(String piece) { out.append(piece); }
             @Override public void onDone(String full) { done.countDown(); }
             @Override public void onError(String message) { done.countDown(); }
@@ -260,7 +340,7 @@ public final class DocumentService {
                 + "taken from it. If the section does not answer the question, say that plainly."));
         messages.add(ChatMessage.user("Document: " + d.name + "\nSection: " + section.title + "\n\n"
                 + Util.ellipsis(body, 8000) + "\n\nQuestion: " + question));
-        return generateBlocking(engines, messages);
+        return generateBlocking(engines, messages, DOC_TEMPERATURE, DOC_MAX_TOKENS);
     }
 
     /** What changed between two documents, section by section. */

@@ -257,23 +257,32 @@ public final class DocumentsPage implements Page {
         final String id = selected;
         final com.ryxo.ai.docs.DocumentOutline.Section section = openSection;
         Thread t = new Thread(() -> {
-            final String said = section == null
-                    ? App.documents.ask(id, q, App.engines, 4)
-                    : App.documents.askInSection(id, section, q, App.engines);
+            final com.ryxo.ai.docs.DocumentService.Answer said = section == null
+                    ? App.documents.answer(id, q, App.engines, 4)
+                    : new com.ryxo.ai.docs.DocumentService.Answer(
+                            App.documents.askInSection(id, section, q, App.engines), java.util.List.of());
             Platform.runLater(() -> {
                 answer.getChildren().clear();
                 askButton.setDisable(false);
-                if (said == null || said.trim().isEmpty()) {
+                if (said.text == null || said.text.trim().isEmpty()) {
                     answer.getChildren().add(dim(I18n.t("docs.askEmpty")));
                     return;
                 }
-                Label a = new Label(said);
+                Label a = new Label(said.text);
                 a.setWrapText(true);
                 a.getStyleClass().add("label");
                 answer.getChildren().add(a);
                 // The source is shown with the answer, so the claim can be checked against the document.
                 answer.getChildren().add(dim(I18n.t("docs.source",
                         "where", App.documents.citation(id, section))));
+                // And the passage itself, word for word: a small model's wrong number is visibly wrong beside the
+                // line it was read from, where the same number alone would read as an answer.
+                for (String p : said.passages) {
+                    Label from = new Label(Util.ellipsis(com.ryxo.ai.docs.DocumentService.Answer.readable(p), 240));
+                    from.setWrapText(true);
+                    from.getStyleClass().add("dim");
+                    answer.getChildren().add(from);
+                }
             });
         }, "doc-ask");
         t.setDaemon(true);
