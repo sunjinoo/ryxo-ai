@@ -192,6 +192,7 @@ img.needPrompt	Write what the image should show first.
 img.badSize	Size should look like 512x512.
 img.working	Making the image on this machine. This takes a while on a processor.
 img.made	Made {name}  {size}
+img.shown	The picture just made: {name}
 img.couldNot	Could not make the image: {error}
 img.stateReady	Ready
 img.stateNoRuntime	The image runtime is not installed

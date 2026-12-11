@@ -196,6 +196,7 @@ img.needPrompt	اكتب أولاً ما يجب أن تظهره الصورة.
 img.badSize	الحجم يجب أن يكون مثل 512x512.
 img.working	جارٍ صنع الصورة على هذا الجهاز. هذا يستغرق وقتاً على المعالج.
 img.made	صُنعت {name}  {size}
+img.shown	الصورة التي أُنشئت: {name}
 img.couldNot	تعذّر صنع الصورة: {error}
 img.stateReady	جاهز
 img.stateNoRuntime	محرّك الصور غير منصّب

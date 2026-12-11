@@ -11,6 +11,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -36,6 +38,8 @@ public final class ImagesPage implements Page {
     }
     private final VBox output = new VBox(6);
     private boolean busy;
+    /** The picture on the page: the one just made, or the last one in the folder after a reload. */
+    private Path shown;
 
     public Region build() {
         list.setPadding(new Insets(16));
@@ -104,6 +108,34 @@ public final class ImagesPage implements Page {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         list.getChildren().addAll(row, bar, output);
+        // A finished render used to leave only a file name and a path on the page, so the one thing the person asked
+        // for - the picture - was somewhere else on disk. The page shows it now, and reopening the page shows the last
+        // picture again rather than a blank space.
+        if (!busy && shown == null) shown = App.images.lastImage();
+        if (shown != null && Files.isRegularFile(shown)) show(shown);
+    }
+
+    /**
+     * The picture at its own size, with the name, the size on disk and the path kept beside it. Nothing is scaled
+     * down: a 512x512 render is shown at 512x512, and the page scrolls if the window is smaller than that.
+     */
+    private void show(Path png) {
+        output.getChildren().clear();
+        Image image = new Image(png.toUri().toString(), false);
+        ImageView view = new ImageView(image);
+        view.setPreserveRatio(true);
+        view.setSmooth(true);
+        view.setFitWidth(image.getWidth());
+        view.setFitHeight(image.getHeight());
+        view.setAccessibleText(I18n.t("img.shown", "name", png.getFileName().toString()));
+        Label caption = new Label(I18n.t("img.made", "name", png.getFileName().toString(),
+                "size", Util.humanBytes(png.toFile().length())));
+        Label file = new Label(png.toString());
+        file.getStyleClass().add("dim");
+        file.setWrapText(true);
+        // Name, size and path sit above the picture, so a full-size render never pushes the one line that says which
+        // file this is off the bottom of the page.
+        output.getChildren().addAll(caption, file, view);
     }
 
     private void installNow() {
@@ -160,11 +192,9 @@ public final class ImagesPage implements Page {
                 Platform.runLater(() -> {
                     busy = false;
                     bar.setVisible(false);
+                    shown = out;
+                    show(out);
                     status.setText(I18n.t("img.made", "name", out.getFileName(), "size", Util.humanBytes(out.toFile().length())));
-                    Label file = new Label(out.toString());
-                    file.getStyleClass().add("dim");
-                    file.setWrapText(true);
-                    output.getChildren().add(0, file);
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> {

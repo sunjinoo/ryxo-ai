@@ -55,6 +55,28 @@ public final class ImageService {
         return Files.exists(p) ? p : null;
     }
 
+    /** Where the pictures are written. The page reads the last one back from here after a reload. */
+    public Path outputDir() { return outputDir; }
+
+    /** The most recently written picture, or null when none has been made yet. */
+    public Path lastImage() {
+        if (!Files.isDirectory(outputDir)) return null;
+        try (var stream = Files.list(outputDir)) {
+            return stream.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".png"))
+                    .filter(Files::isRegularFile)
+                    .max(java.util.Comparator.comparingLong(p -> {
+                        try {
+                            return Files.getLastModifiedTime(p).toMillis();
+                        } catch (java.io.IOException e) {
+                            return 0L;
+                        }
+                    }))
+                    .orElse(null);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
     public Path binary() {
         RuntimeComponent r = runtime();
         return r == null ? null : runtimes.findBinary(r);
