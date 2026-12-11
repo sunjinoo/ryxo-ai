@@ -519,3 +519,24 @@ docs.compare	قارن بمستند تاني
 docs.compareRun	قارن
 docs.compareEmpty	مفيش حاجة تتقارن: واحد من المستندين مفيهوش نص يتقري.
 docs.compareSummary	اللي اتغير: {summary}
+voice.voices	الأصوات الثمانية
+voice.voices.note	أربع نساء وأربعة رجال. كل صوت تسجيل مستقل وله ناشره وحجمه ورخصته، ولا يُنزَّل شيء حتى تطلبه. ثلاثة تقرأ العربية: سلمى وكريم وزيد. والخمسة الأخرى تقرأ الإنجليزية، وهذه الصفحة تقول ذلك بدل أن تدعها تُصدر ضوضاء فوق العربية.
+voice.engine	يتكلم الآن بـ{engine}.
+voice.runtime.line	محرك الكلام هو Piper {version}، بحجم {size}، ورخصته {licence}. يعمل على هذا الجهاز ولا يحتاج حسابًا ولا خدمة.
+voice.runtime.install	ثبّت محرك الكلام
+voice.gender.female	صوت امرأة
+voice.gender.male	صوت رجل
+voice.use	استخدم هذا الصوت
+voice.using	مستخدم الآن
+voice.test.ar	قل جملة تجربة بالعربية
+voice.test.en	قل جملة تجربة بالإنجليزية
+voice.test.note	التجربة تكتب ملف WAV في مجلد الأصوات وتسجّل الصوت واللغة والملف، فيمكن التحقق مما سُمع بعد ذلك.
+voice.test.arabic	العربية
+voice.test.english	الإنجليزية
+voice.test.none	لا يوجد صوت مسجّل في هذه النسخة.
+voice.test.cannot	الصوت {name} يقرأ {langs} فقط، فلا يستطيع قول جملة {want}.
+voice.test.tryInstead	{name} يستطيع.
+voice.test.notDownloaded	الصوت {name} لم يُنزَّل بعد.
+voice.test.working	يقول جملة {want} بصوت {name}.
+voice.test.done	قال جملة {want} بصوت {name}. الملف {file}.
+voice.test.failed	لم تجرِ التجربة: {error}

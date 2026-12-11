@@ -59,6 +59,7 @@ public final class TestMain {
         testSpokenText();
         testKnowledgeCitations();
         testPersona();
+        testVoiceCatalog();
         testSpeechQueue();
         testEngineStrings();
         testVadAndWakeWord();
@@ -310,7 +311,7 @@ public final class TestMain {
         }
     }
 
-    /** The six profiles differ by pace, and the pace has to change the sound, not only a label. */
+    /** Pace has to change the sound, not only a label. The voices themselves are eight separate recordings. */
     private static boolean paceChangesLength() {
         try {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-pace-test");
@@ -329,10 +330,8 @@ public final class TestMain {
                 javax.sound.sampled.AudioSystem.write(ais,
                         javax.sound.sampled.AudioFileFormat.Type.WAVE, wav.toFile());
             }
-            double slow = com.ryxo.ai.voice.tts.NamaaSpeechEngine.pace(
-                    com.ryxo.ai.voice.VoiceProfile.byId("deep"));
-            double fast = com.ryxo.ai.voice.tts.NamaaSpeechEngine.pace(
-                    com.ryxo.ai.voice.VoiceProfile.byId("energetic"));
+            double slow = 0.8;
+            double fast = 1.3;
             long atSlow = com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true, slow);
             long atFast = com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true, fast);
             com.ryxo.ai.core.Util.deleteTree(dir);
@@ -898,10 +897,66 @@ public final class TestMain {
 
 
 
+
+    /**
+     * The eight voices are eight different recordings: four women and four men, each with its own file, its own
+     * checksum and its own licence, and at least one woman and one man who read Arabic. A list of eight names that
+     * pointed at one file would pass a glance and fail here.
+     */
+    private static void testVoiceCatalog() {
+        java.util.List<com.ryxo.ai.voice.VoiceProfile> all = com.ryxo.ai.voice.VoiceProfile.ALL;
+        check("there are eight voices", all.size() == 8, String.valueOf(all.size()));
+        int women = com.ryxo.ai.voice.VoiceProfile.women().size();
+        int men = com.ryxo.ai.voice.VoiceProfile.men().size();
+        check("four women and four men", women == 4 && men == 4, women + " women, " + men + " men");
+        boolean complete = true;
+        StringBuilder why = new StringBuilder();
+        java.util.Set<String> models = new java.util.HashSet<String>();
+        for (com.ryxo.ai.voice.VoiceProfile p : all) {
+            boolean ok = p.bytes > 1000000 && p.license != null && !p.license.isEmpty()
+                    && p.languages != null && !p.languages.isEmpty() && p.name != null && !p.name.isEmpty()
+                    && p.nameAr != null && !p.nameAr.isEmpty();
+            if (!ok) { complete = false; why.append(p.id).append(" "); }
+            models.add(p.componentId);
+        }
+        check("every voice carries a size, a licence, a name and a language", complete, why.toString());
+        check("no two voices are the same record", models.size() == all.size(), String.valueOf(models.size()));
+        boolean arabic = com.ryxo.ai.voice.VoiceProfile.firstReading("ar") != null
+                && !com.ryxo.ai.voice.VoiceProfile.firstReading("ar").persona.isEmpty();
+        boolean arabicWoman = false;
+        boolean arabicMan = false;
+        for (com.ryxo.ai.voice.VoiceProfile p : all) {
+            if (p.reads("ar") && p.female()) arabicWoman = true;
+            if (p.reads("ar") && !p.female()) arabicMan = true;
+        }
+        check("a woman and a man both read Arabic", arabic && arabicWoman && arabicMan,
+                "woman=" + arabicWoman + " man=" + arabicMan);
+        // A voice is one language family in this set, so the page has to be able to say which one it reads.
+        boolean labelled = true;
+        for (com.ryxo.ai.voice.VoiceProfile p : all) {
+            if (p.reads("ar") && p.reads("en")) labelled = false;
+            if (p.languagesText().isEmpty()) labelled = false;
+        }
+        check("every voice says which language it reads", labelled, "");
+        // The catalogue the installer reads and the list the page shows are the same record.
+        boolean same = true;
+        com.ryxo.ai.engine.RuntimeCatalog cat = com.ryxo.ai.engine.RuntimeCatalog.load();
+        for (com.ryxo.ai.voice.VoiceProfile p : all) {
+            com.ryxo.ai.engine.RuntimeComponent c = cat.voiceModel(p.componentId);
+            if (c == null || c.sha256.length() != 64 || c.configSha256.length() != 64
+                    || c.configUrl.isEmpty() || c.bytes != p.bytes) same = false;
+        }
+        check("every voice has its own checksummed files in the catalogue", same, "");
+        check("a speech runtime is recorded for both platforms",
+                cat.voiceRuntime("linux-x64") != null && cat.voiceRuntime("windows-x64") != null, "");
+    }
+
     /** The name the assistant carries comes from the voice, and both names exist in both languages. */
     private static void testPersona() {
         String was = com.ryxo.ai.chat.Persona.id();
-        com.ryxo.ai.chat.Persona.useVoiceProfile("natural");
+        com.ryxo.ai.voice.VoiceProfile aWoman = com.ryxo.ai.voice.VoiceProfile.women().isEmpty()
+                ? null : com.ryxo.ai.voice.VoiceProfile.women().get(0);
+        com.ryxo.ai.chat.Persona.useVoiceProfile(aWoman == null ? "" : aWoman.id);
         String female = com.ryxo.ai.chat.Persona.id();
         com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.MALE);
         String male = com.ryxo.ai.chat.Persona.id();
@@ -1250,7 +1305,7 @@ public final class TestMain {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");
             check("a new sentence ends the one before it", speechStopsTheOldSentence(), "");
             check("the chosen output device is the one that opens", chosenDeviceOpens(), "");
-            check("a quicker profile plays the same clip shorter", paceChangesLength(), "");
+            check("a quicker pace plays the same clip shorter", paceChangesLength(), "");
             check("holding speech starts nothing new, and the gap is kept", speechQueueControls(), "");
         } else {
             System.out.println("SKIP voice playback (this machine has no audio output device)");

@@ -65,8 +65,9 @@ public final class Personas {
     public void ensureDefaults() {
         if (file != null && Files.exists(file)) return;
         List<Object> entries = new ArrayList<Object>();
-        entries.add(new Entry("lisa", "ليزا", "natural", "ar-EG").toMap());
-        entries.add(new Entry("alex", "أليكس", "deep", "ar-EG").toMap());
+        entries.add(new Entry("lisa", "ليزا", com.ryxo.ai.voice.VoiceProfile.defaultId(), "ar-EG").toMap());
+        entries.add(new Entry("alex", "أليكس", com.ryxo.ai.voice.VoiceProfile.men().isEmpty()
+                ? com.ryxo.ai.voice.VoiceProfile.defaultId() : com.ryxo.ai.voice.VoiceProfile.men().get(0).id, "ar-EG").toMap());
         List<Object> languages = new ArrayList<Object>();
         languages.add(language("ar-EG", "Egyptian Arabic", "العامية المصرية"));
         languages.add(language("en", "English", "English"));

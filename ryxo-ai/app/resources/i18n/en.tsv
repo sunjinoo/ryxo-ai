@@ -519,3 +519,24 @@ docs.compare	Compare with another document
 docs.compareRun	Compare
 docs.compareEmpty	Nothing to compare: one of the two documents has no readable text.
 docs.compareSummary	What changed: {summary}
+voice.voices	The eight voices
+voice.voices.note	Four women and four men. Each one is a separate recording with its own publisher, size and licence, and nothing is downloaded until you ask for it. Three read Arabic: Salma, Kareem and Zayd. The other five read English, and this page says so instead of letting them make noise over Arabic.
+voice.engine	Speaking with {engine}.
+voice.runtime.line	The speech runtime is Piper {version}, {size}, {licence}. It runs on this machine and needs no account and no service.
+voice.runtime.install	Install the speech runtime
+voice.gender.female	Woman's voice
+voice.gender.male	Man's voice
+voice.use	Use this voice
+voice.using	In use
+voice.test.ar	Say a test sentence in Arabic
+voice.test.en	Say a test sentence in English
+voice.test.note	The test writes a WAV file in the voice folder and logs the voice, the language and the file, so what was heard can be checked afterwards.
+voice.test.arabic	Arabic
+voice.test.english	English
+voice.test.none	No voice is recorded in this build.
+voice.test.cannot	The voice {name} reads {langs} only, so it cannot say the {want} sentence.
+voice.test.tryInstead	{name} can.
+voice.test.notDownloaded	The voice {name} is not downloaded yet.
+voice.test.working	Saying the {want} sentence with {name}.
+voice.test.done	Said the {want} sentence with {name}. The file is {file}.
+voice.test.failed	The test could not run: {error}

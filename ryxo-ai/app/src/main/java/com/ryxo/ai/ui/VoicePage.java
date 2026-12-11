@@ -82,28 +82,6 @@ public final class VoicePage implements Page {
         heard.setWrapText(true);
         mic.getChildren().addAll(micState, tryMic, heard);
 
-        // Who is speaking. One of the two is the voice this copy really has; the other says why it cannot be chosen
-        // instead of offering a button that would change nothing.
-        VBox who = card(I18n.t("voice.who"));
-        String engineVoice = svc().speechPersona();
-        String chosen = App.settings.getString("voice.persona", engineVoice);
-        for (String id : new String[]{com.ryxo.ai.chat.Persona.FEMALE, com.ryxo.ai.chat.Persona.MALE}) {
-            boolean has = id.equals(engineVoice);
-            Button b = new Button(I18n.t("voice.who." + id) + (id.equals(chosen) ? "   " + I18n.t("voice.who.chosen") : ""));
-            b.setMaxWidth(Double.MAX_VALUE);
-            b.setDisable(!has);
-            b.setOnAction(e -> {
-                App.settings.set("voice.persona", id);
-                com.ryxo.ai.chat.Persona.set(id);
-                refresh();
-            });
-            who.getChildren().add(b);
-        }
-        Label whoNote = new Label(I18n.t("voice.who.note"));
-        whoNote.getStyleClass().add("dim");
-        whoNote.setWrapText(true);
-        who.getChildren().add(whoNote);
-
         // Where the sound goes, and a button that proves it: a short tone written here and played through the
         // chosen device, so a switch is heard rather than assumed.
         VBox out = card(I18n.t("voice.device"));
@@ -212,36 +190,105 @@ public final class VoicePage implements Page {
         playingNote.setWrapText(true);
         playing.getChildren().addAll(controls, gapRow, playingNote);
 
-        VBox voices = card(com.ryxo.ai.chat.Persona.t("profiles"));
-        ComboBox<VoiceProfile> pick = new ComboBox<VoiceProfile>();
-        pick.setAccessibleText(I18n.t("voice.choose"));
-        pick.getItems().addAll(VoiceProfile.ALL);
-        String saved = App.settings.getString("voice.profile", VoiceProfile.defaultId());
-        for (VoiceProfile p : VoiceProfile.ALL) if (p.id.equals(saved)) pick.setValue(p);
-        pick.setConverter(new javafx.util.StringConverter<VoiceProfile>() {
-            @Override public String toString(VoiceProfile p) {
-                if (p == null) return "";
-                String desc = I18n.or("voice.profile." + p.id + ".desc", p.description);
-                return I18n.isRtl() ? p.nameAr + "  -  " + desc : p.name + "  (" + p.nameAr + ")  -  " + desc;
-            }
-
-            @Override public VoiceProfile fromString(String s) { return null; }
-        });
-        pick.setMaxWidth(Double.MAX_VALUE);
-        pick.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
-        pick.setOnAction(e -> {
-            VoiceProfile p = pick.getValue();
-            if (p != null) {
-                App.settings.set("voice.profile", p.id);
-                com.ryxo.ai.chat.Persona.useVoiceProfile(p.id);
-                preview(com.ryxo.ai.chat.Persona.t("greetingAr"));
-            }
-        });
-        Label voicesNote = new Label(I18n.t("voice.note"));
+        // The eight voices: four women and four men, each one a separate recording with its own publisher, size and
+        // licence. A voice is downloaded by name, and a voice that cannot read a language says so here rather than
+        // being handed text it would turn into noise.
+        VBox voices = card(I18n.t("voice.voices"));
+        var piper = svc().voices();
+        Label engineLine = new Label(I18n.t("voice.engine", "engine", svc().speech().mechanism()));
+        engineLine.getStyleClass().add("dim");
+        engineLine.setWrapText(true);
+        voices.getChildren().add(engineLine);
+        if (piper.runtime() != null && !piper.runtimeInstalled()) {
+            var rt = piper.runtime();
+            Label rtLine = new Label(I18n.t("voice.runtime.line", "version", rt.version,
+                    "size", Util.humanBytes(rt.bytes), "licence", rt.license));
+            rtLine.getStyleClass().add("dim");
+            rtLine.setWrapText(true);
+            Button getRt = new Button(I18n.t("voice.runtime.install"));
+            getRt.setOnAction(e -> {
+                getRt.setDisable(true);
+                Thread t = new Thread(() -> {
+                    piper.installRuntime((f, done, total, speed) -> Platform.runLater(() ->
+                            getRt.setText(I18n.t("voice.downloading2", "done", Util.humanBytes(done)))));
+                    Platform.runLater(this::refresh);
+                }, "voice-runtime");
+                t.setDaemon(true);
+                t.start();
+            });
+            voices.getChildren().addAll(rtLine, getRt);
+        }
+        // A profile saved by an older build names a voice this build no longer has. It is replaced with the default
+        // here, so the page never shows eight voices and none of them chosen.
+        VoiceProfile chosenVoice = VoiceProfile.byId(App.settings.getString("voice.profile", VoiceProfile.defaultId()));
+        if (chosenVoice == null) chosenVoice = VoiceProfile.byId(VoiceProfile.defaultId());
+        final String chosenId = chosenVoice == null ? "" : chosenVoice.id;
+        if (!chosenId.isEmpty() && !chosenId.equals(App.settings.getString("voice.profile", ""))) {
+            App.settings.set("voice.profile", chosenId);
+            com.ryxo.ai.chat.Persona.useVoiceProfile(chosenId);
+        }
+        for (VoiceProfile p : VoiceProfile.ALL) {
+            boolean installed = piper.voiceInstalled(p);
+            boolean chosen = p.id.equals(chosenId);
+            Label name = new Label(p.name + "  " + p.nameAr);
+            name.setMinWidth(160);
+            name.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+            Label gender = fact(I18n.t(p.female() ? "voice.gender.female" : "voice.gender.male"));
+            gender.setMinWidth(70);
+            Label langs = fact(p.languagesText());
+            langs.setMinWidth(110);
+            Label size = fact(Util.humanBytes(p.bytes) + "  " + p.license);
+            size.setMinWidth(110);
+            Button act = new Button(installed ? (chosen ? I18n.t("voice.using") : I18n.t("voice.use"))
+                    : I18n.t("voice.download"));
+            act.setAccessibleText(p.name + " " + (installed ? I18n.t("voice.use") : I18n.t("voice.download")
+                    + " " + Util.humanBytes(p.bytes) + " " + p.license));
+            act.setDisable(chosen && installed);
+            act.setMaxWidth(Region.USE_PREF_SIZE);
+            final VoiceProfile voice = p;
+            act.setOnAction(e -> {
+                act.setDisable(true);
+                if (piper.voiceInstalled(voice)) {
+                    choose(voice);
+                    return;
+                }
+                Thread t = new Thread(() -> {
+                    boolean ok = piper.installVoice(voice, (f, done, total, speed) -> Platform.runLater(() ->
+                            act.setText(I18n.t("voice.downloading2", "done", Util.humanBytes(done)))));
+                    Platform.runLater(() -> {
+                        if (ok) choose(voice);
+                        else refresh();
+                    });
+                }, "voice-download");
+                t.setDaemon(true);
+                t.start();
+            });
+            HBox row = new HBox(8, name, gender, langs, size, act);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+            voices.getChildren().add(row);
+        }
+        Label voicesNote = new Label(I18n.t("voice.voices.note"));
         voicesNote.getStyleClass().add("dim");
         voicesNote.setWrapText(true);
-        voices.getChildren().addAll(pick, voicesNote);
-
+        Label testState = new Label("");
+        testState.getStyleClass().add("dim");
+        testState.setWrapText(true);
+        Button testAr = new Button(I18n.t("voice.test.ar"));
+        testAr.setDisable(!svc().canSpeak());
+        testAr.setOnAction(e -> testSentence("ar", testState));
+        Button testEn = new Button(I18n.t("voice.test.en"));
+        testEn.setDisable(!svc().canSpeak());
+        testEn.setOnAction(e -> testSentence("en", testState));
+        HBox tests = new HBox(8, testAr, testEn);
+        tests.setAlignment(Pos.CENTER_LEFT);
+        Label testNote = new Label(I18n.t("voice.test.note"));
+        testNote.getStyleClass().add("dim");
+        testNote.setWrapText(true);
+        // The answer to a test is written above the buttons, so it is on screen without scrolling to find it.
+        voices.getChildren().addAll(voicesNote, testState, tests, testNote);
+        // The Egyptian model: a second engine, one voice, kept because it is the only Egyptian one. It is optional and
+        // says what it needs, and the eight voices above work without it.
         VBox speech = card(I18n.t("voice.speech"));
         speech.setAlignment(Pos.TOP_LEFT);
         var models = svc().speechModels();
@@ -252,7 +299,6 @@ public final class VoicePage implements Page {
         stateRow.setMaxWidth(Double.MAX_VALUE);
         Region problems = Paragraph.of(String.join("\n", models.verify()), "dim");
         Region filesRow = pair(I18n.t("voice.filesWord"), Util.humanBytes(models.manifest().totalBytes()));
-        // Both sources named, with the label and the one thing the label cannot tell us.
         Region licenceRow = Paragraph.of(I18n.t("voice.licenceLine", "licence", models.manifest().license,
                 "source", models.manifest().baseModel), "dim");
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
@@ -271,8 +317,6 @@ public final class VoicePage implements Page {
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),
                 "total", Util.humanBytes(models.manifest().totalBytes() + com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES)), "dim");
         Region review = Paragraph.of(I18n.t("voice.engineReview"), "dim");
-        // The licence and its provenance belong with the voice, not with the download, and the download card was
-        // pushing them past its own bottom edge.
         voices.getChildren().add(licenceRow);
         speech.getChildren().addAll(review, stateRow, problems, filesRow, install, speechLimit);
 
@@ -307,8 +351,72 @@ public final class VoicePage implements Page {
         HBox.setHgrow(word, Priority.ALWAYS);
         wake.getChildren().addAll(wakeRow, wakeNote);
 
-        list.getChildren().addAll(mic, who, out, playing, voices, speech, wake);
+        list.getChildren().addAll(mic, out, playing, voices, speech, wake);
         restore(keep);
+    }
+
+    /** Selects a voice: it is what Lisa speaks with, and who she is follows it. */
+    private void choose(VoiceProfile p) {
+        App.settings.set("voice.profile", p.id);
+        com.ryxo.ai.chat.Persona.useVoiceProfile(p.id);
+        com.ryxo.ai.chat.Persona.set(p.persona);
+        refresh();
+        // The greeting is said in a language the chosen voice actually reads: an English voice asked for the Arabic
+        // greeting would refuse it, and a selection that answers with silence looks broken.
+        final VoiceProfile voice = p;
+        final String language = p.reads("ar") ? "ar" : "en";
+        final String line = language.equals("ar") ? "أهلاً بك. أنا ليزا."
+                : "Hello. I am Lisa.";
+        Thread t = new Thread(() -> {
+            try {
+                svc().voices().speak(line, voice, language);
+            } catch (Exception ignored) {
+                // The page already states why a voice cannot speak; a preview never replaces that with a dialog.
+            }
+        }, "ryxo-voice-preview");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /**
+     * Says one known sentence in Arabic or in English with the chosen voice, and states what it did. A voice that does
+     * not read that language is refused in words on the page, with the reason, instead of making noise.
+     */
+    private void testSentence(String language, Label state) {
+        VoiceProfile p = VoiceProfile.byId(App.settings.getString("voice.profile", VoiceProfile.defaultId()));
+        String want = language.equals("ar") ? I18n.t("voice.test.arabic") : I18n.t("voice.test.english");
+        if (p == null) {
+            state.setText(I18n.t("voice.test.none"));
+            return;
+        }
+        if (!p.reads(language)) {
+            VoiceProfile other = VoiceProfile.firstReading(language);
+            state.setText(I18n.t("voice.test.cannot", "name", p.name, "langs", p.languagesText(), "want", want)
+                    + (other == null ? "" : " " + I18n.t("voice.test.tryInstead", "name", other.name)));
+            return;
+        }
+        if (!svc().voices().voiceInstalled(p)) {
+            state.setText(I18n.t("voice.test.notDownloaded", "name", p.name));
+            return;
+        }
+        final String sentence = language.equals("ar")
+                ? "أهلاً بك. أنا ليزا، وهذا اختبار للصوت العربي."
+                : "Hello. I am Lisa, and this is a test of the English voice.";
+        state.setText(I18n.t("voice.test.working", "name", p.name, "want", want));
+        Thread t = new Thread(() -> {
+            String result;
+            try {
+                java.nio.file.Path wav = svc().voices().synthesize(sentence, p, language);
+                result = I18n.t("voice.test.done", "name", p.name, "want", want, "file", wav.getFileName().toString());
+                com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true);
+            } catch (Exception ex) {
+                result = I18n.t("voice.test.failed", "error", String.valueOf(ex.getMessage()));
+            }
+            String line = result;
+            Platform.runLater(() -> state.setText(line));
+        }, "ryxo-voice-test");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void restore(double value) {

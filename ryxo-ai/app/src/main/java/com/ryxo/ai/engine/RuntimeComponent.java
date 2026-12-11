@@ -22,6 +22,16 @@ public final class RuntimeComponent {
     public final String note;
     public final String quality;
     public final String repo;
+    /** A voice's own facts: who it is, whether it is a woman's or a man's voice, and the languages it reads. */
+    public final String displayName;
+    public final String displayNameAr;
+    public final String gender;
+    public final java.util.List<String> languages;
+    public final String locale;
+    public final int sampleRate;
+    public final String configUrl;
+    public final long configBytes;
+    public final String configSha256;
 
     private RuntimeComponent(Map<String, Object> m) {
         this.id = Json.str(m.get("id"), "");
@@ -38,6 +48,32 @@ public final class RuntimeComponent {
         this.note = Json.str(m.get("note"), "");
         this.quality = Json.str(m.get("quality"), "");
         this.repo = Json.str(m.get("repo"), "");
+        this.displayName = Json.str(m.get("name"), "");
+        this.displayNameAr = Json.str(m.get("name_ar"), "");
+        this.gender = Json.str(m.get("gender"), "");
+        this.languages = Json.strList(m.get("languages"));
+        this.locale = Json.str(m.get("locale"), "");
+        this.sampleRate = Json.i(m.get("sample_rate"), 0);
+        this.configUrl = Json.str(m.get("config_url"), "");
+        this.configBytes = Json.lng(m.get("config_bytes"), 0);
+        this.configSha256 = Json.str(m.get("config_sha256"), "");
+    }
+
+    /** True when this voice reads the given language ("ar", "en", or a full code such as "ar_EG"). */
+    public boolean reads(String languageCode) {
+        if (languageCode == null || languageCode.isEmpty()) return !languages.isEmpty();
+        String family = languageCode.toLowerCase(java.util.Locale.ROOT).split("[-_]")[0];
+        for (String l : languages) if (l.equalsIgnoreCase(family)) return true;
+        return false;
+    }
+
+    public String languagesText() {
+        StringBuilder b = new StringBuilder();
+        for (String l : languages) {
+            if (b.length() > 0) b.append(", ");
+            b.append(l.equals("ar") ? "Arabic" : l.equals("en") ? "English" : l);
+        }
+        return b.toString();
     }
 
     public static RuntimeComponent from(Map<String, Object> m) { return new RuntimeComponent(m); }

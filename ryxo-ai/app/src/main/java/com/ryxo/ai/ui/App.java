@@ -55,6 +55,9 @@ public final class App {
 
     public static void boot(String[] args) {
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
+        // The log goes to a file as well as to the ring the interface shows. Without this the application's own
+        // record of what it did - which voice spoke, which runtime it started - existed only until the window closed.
+        Log.init(AppPaths.logs());
         settings = Settings.load(AppPaths.settingsFile());
         // A package knows what it is: the stamp beside the jar decides the edition, so an Infinity package started
         // against a data folder an older Lite run left behind still runs, and says, Infinity.
