@@ -3,11 +3,12 @@ package com.ryxo.ai.voice;
 import java.util.List;
 
 /**
- * The six voices Lisa offers, as the product spec names them.
+ * The six ways Lisa speaks: one Egyptian voice, six paces and pitches.
  *
  * A profile is a set of speech parameters handed to the engine that is actually installed: pace, pitch and the voice
- * the engine should prefer. It is not a recording and it never claims a sound the machine cannot make; the voice page
- * says which engine is speaking.
+ * the engine should prefer. It is not a recording, it is not a different speaker, and it never claims a sound the
+ * machine cannot make. All six are the female Egyptian voice, because that is the one voice this build carries: there
+ * is no male voice and no named third-party voice in it. The voice page says which engine is speaking.
  */
 public final class VoiceProfile {
 

@@ -96,7 +96,7 @@
       "bytes": 37685079,
       "sha256": "1137c49e3e4354eb244109d0b52e4044470722a1ea4fe20b6f7ee40fcee3a89b",
       "archive": "zip",
-      "binary": "sd",
+      "binary": "sd-cli",
       "project": "https://github.com/leejet/stable-diffusion.cpp",
       "license": "MIT",
       "note": "Image generation runtime for x86-64 Linux, published by stable-diffusion.cpp."
@@ -110,7 +110,7 @@
       "bytes": 20504647,
       "sha256": "b4e99e64f7a6abd06f6d830716b522ce4c0ee6fbe824427e61fa3dca1ab19121",
       "archive": "zip",
-      "binary": "sd.exe",
+      "binary": "sd-cli.exe",
       "project": "https://github.com/leejet/stable-diffusion.cpp",
       "license": "MIT",
       "note": "Image generation runtime for x86-64 Windows."
