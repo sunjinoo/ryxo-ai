@@ -90,30 +90,24 @@
       "id": "large-qwen2.5-7b-instruct-q8-0",
       "level": "large",
       "name": "Qwen2.5-7B-Instruct",
-      "quantization": "Q8_0",
+      "quantization": "Q6_K",
       "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
       "repo_revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
       "files": [
         {
-          "name": "qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
-          "bytes": 3980069248,
-          "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0"
+          "name": "qwen2.5-7b-instruct-q6_k-00001-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q6_k-00001-of-00002.gguf",
+          "bytes": 3950642464,
+          "sha256": "156c51f478e073210d2fd3923d0f5840e31b51745cc05f93a65cc416f1191e4f"
         },
         {
-          "name": "qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
-          "bytes": 3942935680,
-          "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d"
-        },
-        {
-          "name": "qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
-          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
-          "bytes": 175520480,
-          "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44"
+          "name": "qwen2.5-7b-instruct-q6_k-00002-of-00002.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q6_k-00002-of-00002.gguf",
+          "bytes": 2303556416,
+          "sha256": "8d1d3fbbe7a4238744d2cbf64fc54bae2ecd65017871de34bca47cb8598b6275"
         }
       ],
-      "total_bytes": 8098525408,
+      "total_bytes": 6254198880,
       "context_tokens": 32768,
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",

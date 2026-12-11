@@ -27,10 +27,9 @@ max on linux-x64
   total 6.51 GB
 
 infinity on linux-x64
-  core  8.71 GB
-    Qwen2.5-7B-Instruct Q8_0 (shard 1 of 3)               3.98 GB    
-    Qwen2.5-7B-Instruct Q8_0 (shard 2 of 3)               3.94 GB    
-    Qwen2.5-7B-Instruct Q8_0 (shard 3 of 3)               176 MB     
+  core  6.86 GB
+    Qwen2.5-7B-Instruct Q6_K (shard 1 of 2)               3.95 GB    
+    Qwen2.5-7B-Instruct Q6_K (shard 2 of 2)               2.30 GB     
     llama-cpp-linux-x64 b13068                            23.8 MB    
     whisper-cpp-linux-x64 b5907                           10.4 MB    
     Speech recognition model                              574 MB     
@@ -44,15 +43,15 @@ infinity on linux-x64
     Egyptian voice: ve.pt                                 5.70 MB    
     Egyptian voice: conds.pt                              107 KB     
     Egyptian voice: grapheme_mtl_merged_expanded_v1.json  70.0 KB    
-  total 12.22 GB plus 1.80 GB optional
+  total 10.38 GB plus 1.80 GB optional
 
 ```
 
 The ladder is now one model at two quantisations: Max installs Qwen2.5-7B-Instruct at Q4_K_M
-(4,683,073,632 bytes) and Infinity installs the same model at Q8_0 (8,098,525,408 bytes), so Max is
-genuinely smaller than Infinity instead of sharing its weights. Max does not carry the speech
-recognition files, because it has no voice at all. Infinity's non-optional total is 12,220,719,039
-bytes; with the optional image generation it is 14,021,982,294, and 13,118,660,608 on disk.
+(4,683,073,632 bytes) and Infinity the same model at Q6_K (6,254,198,880 bytes), so Max is genuinely
+smaller than Infinity instead of sharing its weights, and no two editions carry the same weights. Max does not carry the speech
+recognition files, because it has no voice at all. Infinity's non-optional total is 10,376,392,511
+bytes; with the optional image generation it is 12,177,655,766, and 11,274,334,080 on disk.
 
 The portable Python runtime for the Egyptian voice is listed and measured, but marked as
 not downloadable yet: the tree exists and was measured at 1,977,803,746 bytes, the

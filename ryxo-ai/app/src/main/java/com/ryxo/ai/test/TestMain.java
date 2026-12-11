@@ -737,10 +737,10 @@ public final class TestMain {
                 voiceSteps == 2 && voiceDown == 306_876_399L && voiceInstalled == 1_099_623_419L,
                 voiceSteps + " steps, " + voiceDown + " bytes to download, " + voiceInstalled + " on disk");
         // Infinity keeps the largest quantisation of the same 7B (Q8_0, 8,098,525,408 bytes in three shards).
-        check("Infinity is 12.22 GB to download and 13.12 GB on disk, with nothing left waiting",
-                inf.totalBytes() == 12_220_719_039L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
+        check("Infinity is 10.38 GB to download and 11.27 GB on disk, with nothing left waiting",
+                inf.totalBytes() == 10_376_392_511L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
                         && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
-                        == 13_118_660_608L,
+                        == 11_274_334_080L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
                         + inf.optionalBytes() + " optional");
         boolean maxVoice = false, maxStt = false, maxImages = false;
@@ -755,7 +755,7 @@ public final class TestMain {
         for (InstallPlan.Step s : lite.steps()) if (!"core".equals(s.component)) liteExtra = true;
         check("Lite downloads nothing but the core", !liteExtra, "");
         check("Infinity keeps recognition and the Egyptian voice", inf.bytesFor("voice-output") > 3_000_000_000L
-                && inf.bytesFor("core") == 8_706_811_055L, inf.bytesFor("core") + " core");
+                && inf.bytesFor("core") == 6_862_484_527L, inf.bytesFor("core") + " core");
         int bad = 0, ready = 0;
         for (InstallPlan.Step s : inf.steps()) {
             if (s.available) {
@@ -1315,10 +1315,10 @@ public final class TestMain {
                 compact == null ? "missing" : compact.totalBytes + " bytes");
         check("advanced size matches the record", advanced != null && advanced.totalBytes == 2393232672L,
                 advanced == null ? "missing" : advanced.totalBytes + " bytes");
-        check("large is a shard set", large != null && large.files.size() == 3 && large.sharded, "");
+        check("large is a shard set", large != null && large.files.size() == 2 && large.sharded, "");
         long sum = 0;
         for (ModelFile f : large.files) sum += f.bytes;
-        check("large shard sizes add up", sum == large.totalBytes && sum == 8098525408L, sum + " bytes");
+        check("large shard sizes add up", sum == large.totalBytes && sum == 6254198880L, sum + " bytes");
         long stdSum = 0;
         for (ModelFile f : standard.files) stdSum += f.bytes;
         check("standard is the same model at Q4_K_M", standard != null && stdSum == standard.totalBytes
