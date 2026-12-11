@@ -147,7 +147,11 @@ public final class InstallPlan {
         List<Step> steps = new ArrayList<Step>();
 
         if (edition.components.contains(COMPONENT_CORE)) {
-            String level = "lite".equals(editionId) ? "compact" : "large";
+            // The edition names the model level it installs, so the installer, the Models page and BUILD.txt read one
+            // truth instead of three rules that can drift. The old rule stays as the fallback for a file that predates
+            // the field.
+            String level = edition.modelLevel.isEmpty()
+                    ? ("lite".equals(editionId) ? "compact" : "large") : edition.modelLevel;
             ModelSpec spec = models.byLevel(level);
             if (spec == null) throw new IllegalStateException("the model catalog has no '" + level + "' engine");
             int shard = 0;

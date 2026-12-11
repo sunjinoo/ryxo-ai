@@ -28,9 +28,11 @@ public final class EditionRegistry {
         public final List<String> features;
         public final Set<String> capabilities = new LinkedHashSet<String>();
         public final List<String> components;
+        /** The model level this edition installs, named here so the installer, the page and the build record agree. */
+        public final String modelLevel;
 
         Edition(String id, String name, String tagline, String description, String limit,
-                List<String> features, List<String> components) {
+                List<String> features, List<String> components, String modelLevel) {
             this.id = id;
             this.name = name;
             this.tagline = tagline;
@@ -38,6 +40,7 @@ public final class EditionRegistry {
             this.limit = limit;
             this.features = features;
             this.components = components;
+            this.modelLevel = modelLevel == null ? "" : modelLevel;
         }
 
         public boolean has(String capability) { return capabilities.contains(capability); }
@@ -79,7 +82,8 @@ public final class EditionRegistry {
                     Json.str(m.get("description"), ""),
                     Json.str(m.get("limit"), ""),
                     Json.strList(m.get("features")),
-                    Json.strList(m.get("components")));
+                    Json.strList(m.get("components")),
+                    Json.str(m.get("model_level"), ""));
             if (id.equals(master)) {
                 ed.capabilities.addAll(masterCaps);
             } else {

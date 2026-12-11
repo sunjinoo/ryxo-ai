@@ -43,7 +43,10 @@ public final class ModelsPage implements Page {
         Label sub = new Label(I18n.t("Each engine is downloaded and verified separately. Sizes and hashes come from the publisher."));
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
-        list.getChildren().addAll(title, sub);
+        Label mine = new Label(levelNote());
+        mine.getStyleClass().add("dim");
+        mine.setWrapText(true);
+        list.getChildren().addAll(title, sub, mine);
         list.getChildren().add(importCard());
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
         list.getChildren().add(imageCard());
@@ -61,6 +64,16 @@ public final class ModelsPage implements Page {
      * what they are about to load instead of trusting a file name. Loading starts straight away, because "I put the
      * model on it and it works" is the whole point; if it cannot fit in memory the engine says so in this card.
      */
+    /** Which model level this edition installs, read from editions.json rather than assumed. */
+    private String levelNote() {
+        com.ryxo.ai.editions.EditionRegistry.Edition ed = App.editions.byId(App.editions.activeId());
+        String level = ed == null ? "" : ed.modelLevel;
+        if (level.isEmpty()) return "";
+        ModelSpec spec = App.models.byLevel(level);
+        return I18n.or("models.thisEdition", "This edition installs")
+                + ": " + (spec == null ? level : spec.name + " (" + Util.humanBytes(spec.totalBytes) + ")");
+    }
+
     private Region importCard() {
         VBox box = new VBox(6);
         box.getStyleClass().add("card");

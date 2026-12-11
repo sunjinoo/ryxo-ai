@@ -28,7 +28,8 @@
         "voice-output",
         "image-generation-optional",
         "wake-word-custom"
-      ]
+      ],
+      "model_level": "large"
     },
     {
       "id": "max",
@@ -56,7 +57,8 @@
       "components": [
         "core",
         "image-generation"
-      ]
+      ],
+      "model_level": "large"
     },
     {
       "id": "lite",
@@ -107,7 +109,8 @@
       "capabilities_added": [],
       "components": [
         "core"
-      ]
+      ],
+      "model_level": "compact"
     }
   ],
   "capabilities": {

@@ -33,7 +33,7 @@ public final class InstallRun {
             System.out.println("  " + s.component + " / " + s.kind + "  " + Util.humanBytes(s.bytes)
                     + (s.optional ? "  (optional)" : "") + "  " + s.label);
         }
-        System.out.println("total " + Util.humanBytes(total) + " in " + home);
+        System.out.println("total " + Util.humanBytes(total) + " = " + total + " bytes in " + home);
         if (!go) { System.out.println("RESULT: plan printed only, pass --go to install"); return; }
         Installer installer = new Installer(plan, AppPaths.root());
         Set<String> declined = new LinkedHashSet<String>();
