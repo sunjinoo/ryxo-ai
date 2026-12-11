@@ -47,6 +47,9 @@ public final class ModelsPage implements Page {
         mine.getStyleClass().add("dim");
         mine.setWrapText(true);
         list.getChildren().addAll(title, sub, mine);
+        // The runtime comes first: every model below it needs it, and a person who was told to install it should not
+        // have to scroll past every engine card to find the control.
+        list.getChildren().add(runtimeCard());
         list.getChildren().add(importCard());
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
         list.getChildren().add(imageCard());
@@ -196,6 +199,61 @@ public final class ModelsPage implements Page {
     }
 
     /** The image component: optional, separately downloaded, and its licence is stated plainly. */
+    /**
+     * The llama.cpp runtime itself, with the one control that installs it.
+     *
+     * The Coding page used to tell the person to install this "from Settings, AI models, runtime", and no screen in the
+     * window offered it: a sentence pointing at a step that did not exist. This card is that step. It names the
+     * version, the size and the licence before anything is downloaded, and it works on a fresh install where nothing
+     * has been fetched yet.
+     */
+    private Region runtimeCard() {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("card");
+        com.ryxo.ai.engine.RuntimeComponent rt = App.runtimeManager.catalog()
+                .forPlatform("llm", com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
+        Label name = new Label(I18n.t("models.runtimeTitle"));
+        name.getStyleClass().add("label");
+        Label what = new Label(I18n.t("models.runtimeWhat"));
+        what.getStyleClass().add("dim");
+        what.setWrapText(true);
+        if (rt == null) {
+            Label none = new Label(I18n.t("models.runtimeNoBuild"));
+            none.getStyleClass().add("dim");
+            none.setWrapText(true);
+            box.getChildren().addAll(name, what, none);
+            return box;
+        }
+        boolean installed = App.runtimeManager.installed(rt);
+        Label facts = new Label(I18n.t("models.runtimeFacts", "version", rt.version,
+                "size", Util.humanBytes(rt.bytes), "licence", rt.license));
+        facts.getStyleClass().add("dim");
+        facts.setWrapText(true);
+        Label state = new Label(installed ? I18n.t("models.runtimeInstalled") : I18n.t("models.runtimeMissingHere"));
+        state.getStyleClass().add("label");
+        state.setWrapText(true);
+        Button install = new Button(installed ? I18n.t("models.runtimeVerify") : I18n.t("models.runtimeInstall"));
+        install.setAccessibleText((installed ? I18n.t("models.runtimeVerify") : I18n.t("models.runtimeInstall"))
+                + " llama.cpp " + rt.version);
+        install.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        install.setOnAction(e -> {
+            install.setDisable(true);
+            Thread t = new Thread(() -> {
+                boolean ok = App.runtimeManager.installNow(rt, (f, done, total, speed) -> Platform.runLater(() ->
+                        state.setText(I18n.t("models.downloading", "file", f, "done", Util.humanBytes(done),
+                                "total", Util.humanBytes(total)))));
+                Platform.runLater(() -> {
+                    state.setText(ok ? I18n.t("models.runtimeInstalled") : I18n.t("models.runtimeInstallFailed"));
+                    refresh();
+                });
+            }, "runtime-install");
+            t.setDaemon(true);
+            t.start();
+        });
+        box.getChildren().addAll(name, what, facts, state, install);
+        return box;
+    }
+
     private Region imageCard() {
         VBox box = new VBox(6);
         box.getStyleClass().add("card");
