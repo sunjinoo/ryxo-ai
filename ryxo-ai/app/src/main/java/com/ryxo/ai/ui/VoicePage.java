@@ -408,7 +408,13 @@ public final class VoicePage implements Page {
             try {
                 java.nio.file.Path wav = svc().voices().synthesize(sentence, p, language);
                 result = I18n.t("voice.test.done", "name", p.name, "want", want, "file", wav.getFileName().toString());
-                com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true);
+                // The file is the evidence and it exists by now. Playback is a separate step: a machine with no
+                // speaker must not turn a successful synthesis into "the test could not run".
+                try {
+                    com.ryxo.ai.voice.tts.AudioOut.play(wav, () -> true);
+                } catch (Exception played) {
+                    result = result + " " + I18n.t("voice.test.unplayed", "error", String.valueOf(played.getMessage()));
+                }
             } catch (Exception ex) {
                 result = I18n.t("voice.test.failed", "error", String.valueOf(ex.getMessage()));
             }

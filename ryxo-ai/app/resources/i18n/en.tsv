@@ -540,3 +540,4 @@ voice.test.notDownloaded	The voice {name} is not downloaded yet.
 voice.test.working	Saying the {want} sentence with {name}.
 voice.test.done	Said the {want} sentence with {name}. The file is {file}.
 voice.test.failed	The test could not run: {error}
+voice.test.unplayed	The file is written; this machine could not play it through a speaker: {error}

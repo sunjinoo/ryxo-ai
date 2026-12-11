@@ -540,3 +540,4 @@ voice.test.notDownloaded	الصوت {name} لم يُنزَّل بعد.
 voice.test.working	يقول جملة {want} بصوت {name}.
 voice.test.done	قال جملة {want} بصوت {name}. الملف {file}.
 voice.test.failed	لم تجرِ التجربة: {error}
+voice.test.unplayed	الملف مكتوب، لكن هذا الجهاز لم يستطع تشغيله عبر مكبر صوت: {error}
