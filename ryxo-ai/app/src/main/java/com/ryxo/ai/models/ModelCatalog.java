@@ -60,6 +60,19 @@ public final class ModelCatalog {
         return c;
     }
 
+    /**
+     * Adds a model that did not come from models.json - one the user pointed at on disk.
+     *
+     * The catalogue is a list of models this build knows about, not a list of models it permits: an imported spec goes
+     * in beside the shipped ones and every page treats it the same way. A second import of the same file replaces the
+     * first rather than adding a duplicate.
+     */
+    public void add(ModelSpec spec) {
+        if (spec == null) return;
+        models.removeIf(m -> m.id.equals(spec.id));
+        models.add(spec);
+    }
+
     public List<ModelSpec> all() { return new ArrayList<ModelSpec>(models); }
     public int size() { return models.size(); }
     public String verifiedOn() { return verifiedOn; }

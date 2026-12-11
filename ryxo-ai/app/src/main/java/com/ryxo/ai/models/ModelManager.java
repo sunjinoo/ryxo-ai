@@ -59,6 +59,8 @@ public final class ModelManager {
     private final Path modelsDir;
     private final Path stateFile;
     private final Map<String, Downloader.Control> controls = new ConcurrentHashMap<String, Downloader.Control>();
+    /** Imported models: id -> the file the user pointed at, used in place. */
+    private final Map<String, Path> imported = new ConcurrentHashMap<String, Path>();
     private final Map<String, String> errors = new ConcurrentHashMap<String, String>();
     private final Map<String, Long> speeds = new ConcurrentHashMap<String, Long>();
     private final Map<String, State> states = new ConcurrentHashMap<String, State>();
@@ -76,6 +78,7 @@ public final class ModelManager {
         this.stateFile = modelsDir.resolve(".state.json");
         try { Files.createDirectories(modelsDir); } catch (IOException e) { Log.error("models", "cannot create models dir", e); }
         loadState();
+        loadImported();
     }
 
     /**
@@ -105,6 +108,62 @@ public final class ModelManager {
         }
     }
 
+    /**
+     * Takes a GGUF file the user pointed at, reads it, and puts it in the catalogue as a model that can be loaded.
+     *
+     * This is the "a model is a plug" path: nothing here checks the file against a list of approved models. What is
+     * read is what the file says about itself - architecture, layer count, context length - plus its size and hash, and
+     * the engine is then asked to load it like any other. A file that is not a GGUF is refused before anything is
+     * written, and a second import of the same path replaces the first entry rather than adding another.
+     */
+    public ModelSpec importFile(Path file) throws IOException {
+        if (file == null || !Files.isRegularFile(file)) throw new IOException("no such file: " + file);
+        String fileName = file.getFileName().toString();
+        if (!fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".gguf")) {
+            throw new IOException("this is not a .gguf file: " + fileName);
+        }
+        GgufReader.Meta meta = GgufReader.read(file);
+        if (meta == null || meta.version < 2) throw new IOException("this file is not a GGUF this build can read");
+        long bytes = Files.size(file);
+        String id = "imported-" + Util.safeName(fileName.replaceAll("(?i)\\.gguf$", ""));
+        String quant = "";
+        java.util.regex.Matcher q = java.util.regex.Pattern
+                .compile("(?i)(q[2-8]_[kms0]|q[2-8]_[01]|f16|bf16|f32)").matcher(fileName);
+        if (q.find()) quant = q.group(1).toUpperCase(java.util.Locale.ROOT);
+        String shown = meta.name() == null || meta.name().isEmpty() ? fileName : meta.name();
+        ModelFile f = new ModelFile(fileName, "", bytes, Util.sha256(file));
+        ModelSpec spec = new ModelSpec(id, "custom", shown, quant, "", "", meta.license(), "", "the file itself",
+                java.util.List.of(f), bytes, meta.contextLength() > 0 ? (int) Math.min(32768, meta.contextLength()) : 4096,
+                java.util.List.of(), false, false, "", "read from " + file.toAbsolutePath(), "");
+        catalog.add(spec);
+        imported.put(id, file.toAbsolutePath());
+        saveImported();
+        Log.info("models", "imported " + fileName + " as " + id + " (" + bytes + " bytes, " + meta.architecture() + ")");
+        return spec;
+    }
+
+    /** Imported model id -> the file it came from, kept across restarts. */
+    private void saveImported() {
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        for (Map.Entry<String, Path> e : imported.entrySet()) root.put(e.getKey(), e.getValue().toString());
+        try {
+            Files.writeString(modelsDir.resolve(".imported.json"), Json.write(root), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Log.warn("models", "cannot record imported models: " + e.getMessage());
+        }
+    }
+
+    private void loadImported() {
+        Path f = modelsDir.resolve(".imported.json");
+        if (!Files.isRegularFile(f)) return;
+        try {
+            Map<String, Object> root = Json.parseObject(Files.readString(f, java.nio.charset.StandardCharsets.UTF_8));
+            for (Map.Entry<String, Object> e : root.entrySet()) imported.put(e.getKey(), Path.of(String.valueOf(e.getValue())));
+        } catch (Exception e) {
+            Log.warn("models", "cannot read the imported model list: " + e.getMessage());
+        }
+    }
+
     /** The suffix the decrypted copy keeps, so llama.cpp and the archive tools still see what the file is. */
     private static String suffixOf(String name) {
         int dot = name == null ? -1 : name.lastIndexOf('.');
@@ -122,6 +181,9 @@ public final class ModelManager {
      * exactly as it is. Nothing here decides what is installed: the bytes on disk do.
      */
     public Path filePath(ModelSpec spec, ModelFile f) {
+        // A model the user imported is used where it lies: a 20 GB file must not be copied to be opened.
+        Path importedHere = imported.get(spec.id);
+        if (importedHere != null && Files.isRegularFile(importedHere)) return importedHere;
         Path plain = dir(spec).resolve(f.name);
         if (Files.exists(plain)) return plain;
         Path encrypted = plain.resolveSibling(f.name + ".ryxo");

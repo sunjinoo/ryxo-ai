@@ -44,6 +44,7 @@ public final class ModelsPage implements Page {
         sub.getStyleClass().add("dim");
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub);
+        list.getChildren().add(importCard());
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
         list.getChildren().add(imageCard());
         com.ryxo.ai.install.InstallPlan active = com.ryxo.ai.install.InstallPlan.forEdition(
@@ -51,6 +52,54 @@ public final class ModelsPage implements Page {
         footnote.setText(I18n.t("models.footnote", "edition", active.edition(), "summary", active.summary(),
                 "installed", Util.humanBytes(App.modelManager.installedBytes())));
         list.getChildren().add(footnote);
+    }
+
+    /**
+     * A model is a plug, not a catalogue entry: any GGUF file on disk can be pointed at, read, and used.
+     *
+     * The card says what was read from the file itself - architecture, layers, context length - so the person can see
+     * what they are about to load instead of trusting a file name. Loading starts straight away, because "I put the
+     * model on it and it works" is the whole point; if it cannot fit in memory the engine says so in this card.
+     */
+    private Region importCard() {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("card");
+        Label name = new Label(I18n.or("models.importTitle", "Use a model file you already have"));
+        name.getStyleClass().add("label");
+        Label what = new Label(I18n.or("models.importWhat",
+                "Any .gguf file works: pick it, and RYXO AI reads what it is and loads it. Nothing is copied and "
+                        + "nothing is uploaded."));
+        what.getStyleClass().add("dim");
+        what.setWrapText(true);
+        Label read = new Label("");
+        read.getStyleClass().add("dim");
+        read.setWrapText(true);
+        Button pick = new Button(I18n.or("models.importPick", "Choose a .gguf file"));
+        pick.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.or("models.importPick", "Choose a .gguf file"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("GGUF model", "*.gguf"));
+            java.io.File chosen = fc.showOpenDialog(pick.getScene() == null ? null : pick.getScene().getWindow());
+            if (chosen == null) return;
+            try {
+                ModelSpec imported = App.modelManager.importFile(chosen.toPath());
+                com.ryxo.ai.models.GgufReader.Meta meta = App.modelManager.metadata(imported);
+                read.setText((meta == null ? imported.name : meta.name() + "  |  " + meta.architecture()
+                        + "  |  " + meta.blockCount() + " layers  |  ctx " + meta.contextLength())
+                        + "  |  " + Util.humanBytes(imported.totalBytes) + "  |  " + imported.quantization);
+                App.modelManager.activate(imported);
+                App.engines.refresh();
+                App.engines.prepareAsync(this::refresh, message -> {
+                    read.setText(I18n.or("models.importFailed", "this model did not load") + ": " + message);
+                    refresh();
+                });
+                refresh();
+            } catch (Exception ex) {
+                read.setText(ex.getMessage());
+            }
+        });
+        box.getChildren().addAll(name, what, read, pick);
+        return box;
     }
 
     private Region card(ModelSpec spec) {

@@ -75,6 +75,23 @@ public final class EngineManager {
         ModelSpec active = models.activeSpec();
         if (active == null) throw new IllegalStateException(com.ryxo.ai.core.I18n.t("engine.noModel"));
         if (!engine.available()) throw new IllegalStateException(engine.reason());
+        // Refuse a model that cannot fit, in words a person can act on. Without this a model larger than the machine
+        // dies inside llama.cpp and the app shows a page of server log instead of "this needs 6 GB and you have 2".
+        try {
+            com.ryxo.ai.hw.HardwareProbe.Info hw = com.ryxo.ai.hw.HardwareProbe.probe(
+                    com.ryxo.ai.core.AppPaths.models());
+            com.ryxo.ai.models.ModelRequirements.Assessment need = com.ryxo.ai.models.ModelRequirements.assess(
+                    active, params().contextTokens, hw, null);
+            if (com.ryxo.ai.models.ModelRequirements.INSUFFICIENT.equals(need.verdict)) {
+                throw new IllegalStateException("this model needs about " + need.minRamMb
+                        + " MB of memory and this machine has " + hw.ramTotalMb + " MB, so it will not fit ("
+                        + active.name + ", " + com.ryxo.ai.core.Util.humanBytes(active.totalBytes) + ")");
+            }
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Exception e) {
+            com.ryxo.ai.core.Log.warn("engine", "cannot check memory for " + active.id + ": " + e.getMessage());
+        }
         if (engine.loaded()) return;
         state = State.LOADING;
         message = com.ryxo.ai.core.I18n.t("engine.starting", "name", active.name);
