@@ -60,6 +60,7 @@ public final class TestMain {
         testKnowledgeCitations();
         testPersona();
         testVoiceCatalog();
+        testActivationRecordsItself();
         testSpeechQueue();
         testEngineStrings();
         testVadAndWakeWord();
@@ -949,6 +950,65 @@ public final class TestMain {
         check("every voice has its own checksummed files in the catalogue", same, "");
         check("a speech runtime is recorded for both platforms",
                 cat.voiceRuntime("linux-x64") != null && cat.voiceRuntime("windows-x64") != null, "");
+    }
+
+
+    /**
+     * The press that makes a model the one in use must record it, and the record must be on disk.
+     *
+     * This is the check the suite was missing: 214 checks passed on a build where "Use this engine" left the state
+     * file with an empty active model, so nothing here covered the one press a fresh install depends on.
+     */
+    private static void testActivationRecordsItself() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-activate-test");
+            java.util.Map<String, Object> root = new java.util.LinkedHashMap<String, Object>();
+            java.util.List<Object> models = new java.util.ArrayList<Object>();
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("id", "test-model");
+            m.put("level", "compact");
+            m.put("name", "Test Model");
+            m.put("quantization", "Q4");
+            java.util.List<Object> files = new java.util.ArrayList<Object>();
+            java.util.Map<String, Object> f = new java.util.LinkedHashMap<String, Object>();
+            f.put("name", "test-model.gguf");
+            f.put("url", "https://example.invalid/test-model.gguf");
+            f.put("bytes", 11);
+            f.put("sha256", "");
+            files.add(f);
+            m.put("files", files);
+            models.add(m);
+            root.put("models", models);
+            com.ryxo.ai.models.ModelCatalog catalog = com.ryxo.ai.models.ModelCatalog.fromJson(root);
+            com.ryxo.ai.models.ModelManager manager = new com.ryxo.ai.models.ModelManager(catalog, dir);
+            com.ryxo.ai.models.ModelSpec spec = catalog.byId("test-model");
+            java.nio.file.Path file = manager.filePath(spec, spec.files.get(0));
+            java.nio.file.Files.createDirectories(file.getParent());
+            java.nio.file.Files.write(file, "hello world".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            manager.activate(spec);
+            String written = java.nio.file.Files.readString(dir.resolve(".state.json"),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            boolean recorded = written.contains("\"active\": \"test-model\"");
+            check("activating a model records it in the state file", recorded, written.replace('\n', ' ').substring(0, Math.min(80, written.length())));
+            check("the active model is the one that was pressed", manager.activeSpec() != null
+                    && "test-model".equals(manager.activeSpec().id), String.valueOf(manager.activeId()));
+            // A model whose file is not there must not become active, and must say why.
+            java.nio.file.Files.delete(file);
+            manager.activate(spec);
+            String after = java.nio.file.Files.readString(dir.resolve(".state.json"),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            boolean kept = after.contains("\"active\": \"test-model\"");
+            boolean explained = manager.status(spec).error != null && !manager.status(spec).error.isEmpty();
+            check("a model with no file is refused, and the reason is recorded", kept && explained,
+                    "kept=" + kept + " reason=" + manager.status(spec).error);
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("activating a model records it in the state file", false, String.valueOf(e));
+            if (dir != null) {
+                try { Util.deleteTree(dir); } catch (Exception ignored) { }
+            }
+        }
     }
 
     /** The name the assistant carries comes from the voice, and both names exist in both languages. */
