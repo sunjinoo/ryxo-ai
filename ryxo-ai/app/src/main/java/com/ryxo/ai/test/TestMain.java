@@ -62,6 +62,8 @@ public final class TestMain {
         testVoiceCatalog();
         testActivationRecordsItself();
         testLinkKeepsEdition();
+        testSplitModelKeepsItsShardNames();
+        testVoicePartsFollowThePlatform();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1073,6 +1075,96 @@ public final class TestMain {
         check("ticking one component adds back only its own bytes",
                 com.ryxo.ai.install.SetupDefaults.declinedBytes(plan, oneBack) < optionalBytes
                         || optionalBytes == 0, String.valueOf(optionalBytes));
+    }
+
+
+    /**
+     * A two-shard model must keep its shard names when it is opened from the encrypted cache.
+     *
+     * The cache used to flatten a component into one file named after the component id plus a suffix, so a shard
+     * arrived as "engine<name>.gguf-<hash>.bin" and llama.cpp refused to load it: "invalid split file name". A
+     * single-shard model would never have caught it, which is why this test uses two shards and checks the names.
+     */
+    private static void testSplitModelKeepsItsShardNames() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-split-model");
+            String[] shards = {"test-split-00001-of-00002.gguf", "test-split-00002-of-00002.gguf"};
+            java.util.Map<String, Object> root = new java.util.LinkedHashMap<String, Object>();
+            java.util.List<Object> models = new java.util.ArrayList<Object>();
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("id", "test-split");
+            m.put("level", "large");
+            m.put("name", "Test Split");
+            m.put("quantization", "Q4");
+            java.util.List<Object> files = new java.util.ArrayList<Object>();
+            for (String shard : shards) {
+                java.util.Map<String, Object> f = new java.util.LinkedHashMap<String, Object>();
+                f.put("name", shard);
+                f.put("url", "https://example.invalid/" + shard);
+                f.put("bytes", 32);
+                f.put("sha256", "");
+                files.add(f);
+            }
+            m.put("files", files);
+            models.add(m);
+            root.put("models", models);
+            com.ryxo.ai.models.ModelCatalog catalog = com.ryxo.ai.models.ModelCatalog.fromJson(root);
+            com.ryxo.ai.models.ModelManager manager = new com.ryxo.ai.models.ModelManager(catalog, dir);
+            com.ryxo.ai.models.ModelSpec spec = catalog.byId("test-split");
+            // Install them the way the installer does: encrypted, beside the plain name.
+            java.nio.file.Path plainDir = java.nio.file.Files.createDirectories(manager.dir(spec));
+            com.ryxo.ai.crypto.InstallKey key = com.ryxo.ai.crypto.InstallKey.loadOrCreate();
+            for (String shard : shards) {
+                java.nio.file.Path plain = plainDir.resolve(shard);
+                java.nio.file.Files.write(plain, ("shard bytes of " + shard).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                com.ryxo.ai.crypto.ComponentCipher.encrypt(plain, plainDir.resolve(shard + ".ryxo"), "engine:" + shard, key);
+                java.nio.file.Files.delete(plain);
+            }
+            java.nio.file.Path first = manager.filePath(spec, spec.files.get(0));
+            java.nio.file.Path second = manager.filePath(spec, spec.files.get(1));
+            check("a shard opened from the cache keeps its own name",
+                    first != null && first.getFileName().toString().equals(shards[0]),
+                    String.valueOf(first));
+            check("the first shard still ends in -00001-of-00002.gguf, which llama.cpp requires",
+                    first != null && first.getFileName().toString().endsWith("-00001-of-00002.gguf"), String.valueOf(first));
+            check("both shards sit in the same directory",
+                    first != null && second != null && first.getParent().equals(second.getParent()),
+                    String.valueOf(second));
+            check("the two shards are different files", first != null && second != null && !first.equals(second), "");
+            com.ryxo.ai.crypto.ComponentVault.clearCache();
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("a shard opened from the cache keeps its own name", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+
+    /**
+     * The voice's Python and torch parts are Linux builds and must not be in a Windows plan.
+     *
+     * They were: a Windows install fetched voice-python-linux-x64.tar.gz and voice-torch-linux-x64.tar.gz, 292.8 MB
+     * of files that cannot run there.
+     */
+    private static void testVoicePartsFollowThePlatform() {
+        com.ryxo.ai.install.InstallPlan windows = com.ryxo.ai.install.InstallPlan.forEdition("infinity", "windows-x64", false);
+        com.ryxo.ai.install.InstallPlan linux = com.ryxo.ai.install.InstallPlan.forEdition("infinity", "linux-x64", false);
+        boolean windowsHasVoiceRuntime = false;
+        long windowsVoiceBytes = 0;
+        for (com.ryxo.ai.install.InstallPlan.Step st : windows.steps()) {
+            if ("voice-runtime".equals(st.kind)) {
+                windowsHasVoiceRuntime = true;
+                windowsVoiceBytes += st.bytes;
+            }
+        }
+        check("a Windows plan carries no Linux voice runtime", !windowsHasVoiceRuntime,
+                windowsVoiceBytes + " bytes of voice runtime");
+        boolean linuxHasVoiceRuntime = false;
+        for (com.ryxo.ai.install.InstallPlan.Step st : linux.steps()) {
+            if ("voice-runtime".equals(st.kind)) linuxHasVoiceRuntime = true;
+        }
+        check("a Linux plan still carries the voice runtime", linuxHasVoiceRuntime, "");
     }
 
     /** The name the assistant carries comes from the voice, and both names exist in both languages. */

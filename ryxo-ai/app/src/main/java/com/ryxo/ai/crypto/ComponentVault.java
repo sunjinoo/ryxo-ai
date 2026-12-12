@@ -42,12 +42,29 @@ public final class ComponentVault {
         InstallKey key = InstallKey.loadOrCreate();
         Path cache = AppPaths.cache().resolve("components");
         Files.createDirectories(cache);
+        // The plaintext keeps its original name, in a directory of its own per component.
+        //
+        // It used to be one flat file named after the component id plus a suffix, which rewrote the name: a model
+        // shard arrived as "engine<name>.gguf-<hash>.bin", and llama.cpp refuses a split model whose first shard does
+        // not end in -00001-of-00002.gguf, so a two-shard model could never load from the cache. The hash belongs in
+        // the directory name, where nothing reads it as part of a file name.
         String ext = suffix == null || suffix.isEmpty() ? ".bin" : suffix;
-        Path target = cache.resolve(Util.safeName(componentId) + "-" + key.keyIdHex() + ext);
+        String original = encrypted.getFileName().toString();
+        if (original.toLowerCase(java.util.Locale.ROOT).endsWith(".ryxo")) {
+            original = original.substring(0, original.length() - ".ryxo".length());
+        }
+        if (original.isEmpty()) original = Util.safeName(componentId) + ext;
+        // The directory is named for the family the component belongs to - "engine", "runtime" - so every shard of one
+        // model lands in the same folder, which is where llama.cpp looks for the rest of a split model.
+        String family = componentId;
+        int colon = family.indexOf(':');
+        if (colon > 0) family = family.substring(0, colon);
+        Path target = cache.resolve(Util.safeName(family) + "-" + key.keyIdHex()).resolve(original);
         ComponentCipher.Header header = ComponentCipher.readHeader(encrypted);
         if (!header.componentId.equals(componentId)) {
             throw new IOException("this file holds '" + header.componentId + "', not '" + componentId + "'");
         }
+        Files.createDirectories(target.getParent());
         if (Files.isRegularFile(target) && Files.size(target) == header.plainSize) {
             OPEN.put(componentId, target);
             return target;

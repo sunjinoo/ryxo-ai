@@ -1,6 +1,7 @@
 package com.ryxo.ai.install;
 
 import com.ryxo.ai.core.I18n;
+import com.ryxo.ai.core.Log;
 import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.engine.RuntimeCatalog;
 import com.ryxo.ai.engine.RuntimeComponent;
@@ -190,6 +191,16 @@ public final class InstallPlan {
         }
 
         if (edition.components.contains(COMPONENT_VOICE)) {
+            // The voice's Python and torch parts are Linux builds. On any other platform they were still added to the
+            // plan, so a Windows install fetched 292.8 MB of Linux archives it could never run. A step is added only
+            // where a build for this platform exists; elsewhere the Voice page says the engine is not there.
+            // The platform of the plan, not of the machine building it: a Windows plan must not carry Linux parts.
+            boolean voiceRunsHere = platform != null && platform.startsWith("linux");
+            if (!voiceRunsHere) {
+                Log.info("install", "the Egyptian voice has no build for " + platform
+                        + ", so its Python, torch and model files are not in this plan");
+            }
+            if (voiceRunsHere) {
             steps.add(new Step("voice:python", COMPONENT_VOICE, I18n.t("plan.pythonRuntime"),
                     "voice-runtime", VOICE_PYTHON_PART_BYTES, VOICE_PYTHON_PART_SHA,
                     VOICE_BASE + "voice-python-linux-x64.tar.gz", "Python (PSF), numpy (BSD)",
@@ -205,6 +216,7 @@ public final class InstallPlan {
                 if (!c.required || c.bytes <= 0) continue;
                 steps.add(new Step("voice:" + c.name, COMPONENT_VOICE, I18n.t("plan.voiceModel", "name", c.name), "voice-model",
                         c.bytes, c.sha256, c.url(), voice.license, "voice/model/" + c.name, !c.sha256.isEmpty(), ""));
+            }
             }
         }
         return new InstallPlan(editionId, platform, steps);
