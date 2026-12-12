@@ -14,7 +14,7 @@ import java.util.List;
  */
 public final class EngineManager {
 
-    public enum State { NO_MODEL, MODEL_NOT_INSTALLED, NO_RUNTIME, LOADING, READY, ERROR }
+    public enum State { NO_MODEL, MODEL_NOT_INSTALLED, NO_RUNTIME, IDLE, LOADING, READY, ERROR }
 
     private final ModelManager models;
     private final RuntimeManager runtimes;
@@ -23,6 +23,16 @@ public final class EngineManager {
     private volatile State state = State.NO_MODEL;
     private volatile String message = "";
     private volatile Thread loadThread;
+    /** How many starts have been asked for, so a start that never reaches the log is still visible. */
+    private final java.util.concurrent.atomic.AtomicInteger starts =
+            new java.util.concurrent.atomic.AtomicInteger();
+    /**
+     * True from the moment a start is asked for until it finishes.
+     *
+     * Without this the status line read "is starting" whenever a model was chosen and nothing was running, which is a
+     * sentence about a start that is not happening: the one press a new install depends on did not start anything.
+     */
+    private volatile boolean starting;
 
     public EngineManager(ModelManager models, RuntimeManager runtimes, Settings settings) {
         this.models = models;
@@ -37,6 +47,10 @@ public final class EngineManager {
     public String message() { return message; }
 
     public boolean ready() { return state == State.READY || state == State.LOADING; }
+
+    public int startAttempts() { return starts.get(); }
+
+    public boolean startingNow() { return starting; }
 
     public GenParams params() {
         return new GenParams(
@@ -63,14 +77,22 @@ public final class EngineManager {
             state = State.READY;
             message = com.ryxo.ai.core.I18n.t("engine.ready", "name", active.name, "mechanism", engine.mechanism());
         } else {
-            state = State.LOADING;
-            message = com.ryxo.ai.core.I18n.t("engine.loading", "name", active.name);
+            // A model with no engine is "ready to start", not "starting": only a start in flight may say that.
+            state = starting ? State.LOADING : State.IDLE;
+            message = com.ryxo.ai.core.I18n.t(starting ? "engine.starting" : "engine.loading", "name", active.name);
         }
         EventBus.publish(EventBus.VOICE_STATE, state);
     }
 
     /** Starts the model if it is not running. Blocking; the interface calls it on a worker thread. */
     public synchronized void prepare() throws Exception {
+        starts.incrementAndGet();
+        starting = true;
+        ModelSpec asked = models.activeSpec();
+        // The first line of every start, before anything is checked, decrypted or unpacked. A start that never reaches
+        // the engine's own line is then a step that hung, and not a press that did nothing.
+        Log.info("engine", "start requested for " + (asked == null ? "no model" : asked.id));
+        try {
         refresh();
         ModelSpec active = models.activeSpec();
         if (active == null) throw new IllegalStateException(com.ryxo.ai.core.I18n.t("engine.noModel"));
@@ -82,10 +104,20 @@ public final class EngineManager {
                     com.ryxo.ai.core.AppPaths.models());
             com.ryxo.ai.models.ModelRequirements.Assessment need = com.ryxo.ai.models.ModelRequirements.assess(
                     active, params().contextTokens, hw, null);
+            if (hw == null || hw.ramTotalMb <= 0) {
+                Log.info("engine", "memory check skipped for " + active.id
+                        + ": this platform does not report how much memory the machine has");
+            }
             if (com.ryxo.ai.models.ModelRequirements.INSUFFICIENT.equals(need.verdict)) {
-                throw new IllegalStateException("this model needs about " + need.minRamMb
+                // A refusal is a stop, and a stop that says nothing is what this whole fix is about.
+                String why = "this model needs about " + need.minRamMb
                         + " MB of memory and this machine has " + hw.ramTotalMb + " MB, so it will not fit ("
-                        + active.name + ", " + com.ryxo.ai.core.Util.humanBytes(active.totalBytes) + ")");
+                        + active.name + ", " + com.ryxo.ai.core.Util.humanBytes(active.totalBytes) + ")";
+                Log.warn("engine", "not starting " + active.id + ": " + why);
+                state = State.ERROR;
+                message = why;
+                EventBus.publish(EventBus.VOICE_STATE, state);
+                throw new IllegalStateException(why);
             }
         } catch (IllegalStateException e) {
             throw e;
@@ -108,6 +140,20 @@ public final class EngineManager {
         } finally {
             EventBus.publish(EventBus.VOICE_STATE, state);
         }
+        } finally {
+            starting = false;
+        }
+    }
+
+    /**
+     * The press that chooses a model also starts it.
+     *
+     * Recording the choice alone left the window saying "is starting" with nothing starting: nothing on that screen
+     * asks the engine for anything, so the only starts were the app's own and the setup wizard's.
+     */
+    public void activateAndStart(ModelSpec spec, Runnable onReady, java.util.function.Consumer<String> onError) {
+        models.activate(spec);
+        prepareAsync(onReady, onError);
     }
 
     public void prepareAsync(Runnable onReady, java.util.function.Consumer<String> onError) {

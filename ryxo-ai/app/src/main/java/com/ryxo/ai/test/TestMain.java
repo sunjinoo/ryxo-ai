@@ -65,6 +65,8 @@ public final class TestMain {
         testSplitModelKeepsItsShardNames();
         testVoicePartsFollowThePlatform();
         testEgyptianVoiceIsNotOfferedElsewhere();
+        testAChosenModelWithNothingRunningIsNotStarting();
+        testThePressThatChoosesAModelStartsIt();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1445,6 +1447,123 @@ public final class TestMain {
         check("an engine that has not looked yet is not ready",
                 !com.ryxo.ai.core.AiStatus.map(null, true, "Qwen test", "").ready(), "not ready");
         com.ryxo.ai.core.I18n.load(before);
+    }
+
+
+    /** One model, installed the way the installer writes it, in a directory of its own. */
+    private static com.ryxo.ai.models.ModelSpec installOneModelForEngineTest(java.nio.file.Path dir,
+            com.ryxo.ai.models.ModelManager[] out) throws Exception {
+        java.util.Map<String, Object> root = new java.util.LinkedHashMap<String, Object>();
+        java.util.List<Object> models = new java.util.ArrayList<Object>();
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+        m.put("id", "test-engine");
+        m.put("level", "large");
+        m.put("name", "Test Engine");
+        m.put("quantization", "Q4");
+        java.util.List<Object> files = new java.util.ArrayList<Object>();
+        java.util.Map<String, Object> f = new java.util.LinkedHashMap<String, Object>();
+        f.put("name", "test-engine.gguf");
+        f.put("url", "https://example.invalid/test-engine.gguf");
+        f.put("bytes", 32);
+        f.put("sha256", "");
+        files.add(f);
+        m.put("files", files);
+        models.add(m);
+        root.put("models", models);
+        com.ryxo.ai.models.ModelCatalog catalog = com.ryxo.ai.models.ModelCatalog.fromJson(root);
+        com.ryxo.ai.models.ModelManager manager = new com.ryxo.ai.models.ModelManager(catalog, dir);
+        com.ryxo.ai.models.ModelSpec spec = catalog.byId("test-engine");
+        java.nio.file.Path plainDir = java.nio.file.Files.createDirectories(manager.dir(spec));
+        java.nio.file.Path plain = plainDir.resolve("test-engine.gguf");
+        java.nio.file.Files.write(plain, "0123456789abcdef0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        com.ryxo.ai.crypto.ComponentCipher.encrypt(plain, plainDir.resolve("test-engine.gguf.ryxo"),
+                "engine:test-engine.gguf", com.ryxo.ai.crypto.InstallKey.loadOrCreate());
+        java.nio.file.Files.delete(plain);
+        out[0] = manager;
+        return spec;
+    }
+
+    /**
+     * A model that is chosen but not running must not be reported as starting.
+     *
+     * The status sentence "is starting" came from a refresh that starts nothing, so it stayed on screen for as long as
+     * nothing started the engine - which, on a fresh install, was forever. This fails on the old behaviour: an
+     * available runtime with a chosen model used to report LOADING.
+     */
+    private static void testAChosenModelWithNothingRunningIsNotStarting() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-engine-status");
+            com.ryxo.ai.models.ModelManager[] holder = new com.ryxo.ai.models.ModelManager[1];
+            com.ryxo.ai.models.ModelSpec spec = installOneModelForEngineTest(dir, holder);
+            com.ryxo.ai.models.ModelManager manager = holder[0];
+            java.nio.file.Path rt = java.nio.file.Files.createDirectories(dir.resolve("runtimes"));
+            // A runtime that exists, so the engine could start: this is the state the old code called "starting".
+            java.nio.file.Path fake = rt.resolve("llama-server");
+            java.nio.file.Files.write(fake, "#!/bin/sh\nexit 0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            fake.toFile().setExecutable(true);
+            com.ryxo.ai.engine.EngineManager engines = new com.ryxo.ai.engine.EngineManager(manager,
+                    new com.ryxo.ai.engine.RuntimeManager(com.ryxo.ai.engine.RuntimeCatalog.load(), rt),
+                    com.ryxo.ai.core.Settings.load(dir.resolve("settings.json")));
+            manager.activate(spec);
+            engines.refresh();
+            check("a chosen model with nothing running is idle, not starting",
+                    engines.state() == com.ryxo.ai.engine.EngineManager.State.IDLE, String.valueOf(engines.state()));
+            String before = com.ryxo.ai.core.I18n.lang();
+            com.ryxo.ai.core.I18n.load("en");
+            com.ryxo.ai.core.AiStatus.Status said = com.ryxo.ai.core.AiStatus.of(engines, manager);
+            check("and the status line does not say it is starting",
+                    said.state != com.ryxo.ai.core.AiStatus.State.LOADING
+                            && !said.sentence().toLowerCase(java.util.Locale.ROOT).contains("starting"), said.sentence());
+            com.ryxo.ai.core.I18n.load(before);
+            check("nothing was started by looking", engines.startAttempts() == 0,
+                    engines.startAttempts() + " starts");
+            com.ryxo.ai.crypto.ComponentVault.clearCache();
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("a chosen model with nothing running is idle, not starting", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+    /**
+     * The press that chooses a model must ask the engine to start it.
+     *
+     * It did not: the handler recorded the choice and refreshed, and the only starts in the application were the app's
+     * own and the setup wizard's. A fresh install that then pressed "Use this engine" sat on "is starting" with an
+     * engine that had never been asked to do anything.
+     */
+    private static void testThePressThatChoosesAModelStartsIt() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-start-press");
+            com.ryxo.ai.models.ModelManager[] holder = new com.ryxo.ai.models.ModelManager[1];
+            com.ryxo.ai.models.ModelSpec spec = installOneModelForEngineTest(dir, holder);
+            com.ryxo.ai.models.ModelManager manager = holder[0];
+            java.nio.file.Path rt = java.nio.file.Files.createDirectories(dir.resolve("runtimes"));
+            java.nio.file.Path fake = rt.resolve("llama-server");
+            java.nio.file.Files.write(fake, "#!/bin/sh\nexit 0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            fake.toFile().setExecutable(true);
+            com.ryxo.ai.engine.EngineManager engines = new com.ryxo.ai.engine.EngineManager(manager,
+                    new com.ryxo.ai.engine.RuntimeManager(com.ryxo.ai.engine.RuntimeCatalog.load(), rt),
+                    com.ryxo.ai.core.Settings.load(dir.resolve("settings.json")));
+            final boolean[] refused = {false};
+            engines.activateAndStart(spec, () -> { }, message -> refused[0] = true);
+            for (int i = 0; i < 200 && engines.state() != com.ryxo.ai.engine.EngineManager.State.ERROR; i++) {
+                Thread.sleep(50);
+            }
+            check("choosing a model asks the engine to start it", engines.startAttempts() >= 1,
+                    engines.startAttempts() + " starts");
+            check("the model that was pressed is the active one",
+                    manager.activeSpec() != null && spec.id.equals(manager.activeSpec().id), "");
+            check("a start that cannot finish says why", refused[0]
+                    || engines.state() == com.ryxo.ai.engine.EngineManager.State.ERROR, String.valueOf(engines.state()));
+            com.ryxo.ai.crypto.ComponentVault.clearCache();
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("choosing a model asks the engine to start it", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
     }
 
     /** One value from the shipped English table, by key. Empty when the key is not there. */

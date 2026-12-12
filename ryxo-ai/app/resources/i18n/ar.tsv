@@ -554,3 +554,4 @@ code.compactNote	الموديل المثبّت هنا هو الصغير 0.5B: ي
 models.activateFailed	لم يصبح هذا الموديل هو المستخدم. السبب في السجل.
 settings.release	الإصدار {tag}
 voice.problem.platform	الصوت المصري يحتاج نسخة لينكس من Python وtorch، وهذا الجهاز {platform}. لذلك لا يُعرض هنا. الأصوات الثمانية أعلاه تعمل على هذا الجهاز.
+ai.idle	{name} جاهز، اسأل أي حاجة.

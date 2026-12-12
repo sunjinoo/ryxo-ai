@@ -184,6 +184,14 @@ public final class ModelsPage implements Page {
             }
             App.engines.refresh();
             refresh();
+            // Choosing a model is the moment to start it: this press used to leave the window saying "is starting"
+            // with nothing starting, because no screen on this page asks the engine for anything.
+            App.engines.activateAndStart(spec,
+                    () -> Platform.runLater(this::refresh),
+                    message -> Platform.runLater(() -> {
+                        state.setText(message == null || message.isEmpty() ? I18n.t("models.activateFailed") : message);
+                        refresh();
+                    }));
         });
 
         Button remove = new Button(I18n.t("Delete"));

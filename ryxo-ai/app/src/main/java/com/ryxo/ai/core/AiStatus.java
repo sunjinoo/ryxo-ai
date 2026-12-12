@@ -13,7 +13,7 @@ import com.ryxo.ai.models.ModelSpec;
  */
 public final class AiStatus {
 
-    public enum State { READY, NEEDS_MODEL, NEEDS_RUNTIME, LOADING, FAILED }
+    public enum State { READY, NEEDS_MODEL, NEEDS_RUNTIME, IDLE, LOADING, FAILED }
 
     public static final class Status {
         public final State state;
@@ -60,6 +60,10 @@ public final class AiStatus {
         }
         if (state == EngineManager.State.READY) {
             return new Status(State.READY, "ai.ready", name, "name", name);
+        }
+        if (state == EngineManager.State.IDLE) {
+            // The model is here and nothing is running: say that, so a person is not told a start is under way.
+            return new Status(State.IDLE, "ai.idle", name, "name", name);
         }
         if (state == EngineManager.State.LOADING) {
             return new Status(State.LOADING, "ai.loading", name, "name", name);

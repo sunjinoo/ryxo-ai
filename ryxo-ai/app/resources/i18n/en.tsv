@@ -554,3 +554,4 @@ code.compactNote	The model installed here is the small one, 0.5B: it handles sho
 models.activateFailed	This model was not made active. The reason is in the log.
 settings.release	Release {tag}
 voice.problem.platform	The Egyptian voice needs a Linux build of Python and torch, and this is {platform}. It is not offered here. The eight voices above work on this platform.
+ai.idle	{name} is ready. Ask it anything.
