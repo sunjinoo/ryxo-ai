@@ -29,6 +29,12 @@ public final class VoicePage implements Page {
     /** The scroller, so a rebuild puts the page back where the person left it. */
     private ScrollPane scroller;
     private final Label heard = new Label("");
+    /**
+     * What the last voice test said. Kept here, not only in a label, because the page rebuilds itself when a voice is
+     * chosen: a message written into the label of the previous build was gone by the time anyone looked, which is how
+     * a refusal turned into silence on Windows.
+     */
+    private String testMessage = "";
 
     /** One fact per line: an Arabic label and its value, each in its own direction, never glued with separators. */
     private static Region pair(String label, String value) {
@@ -271,7 +277,7 @@ public final class VoicePage implements Page {
         Label voicesNote = new Label(I18n.t("voice.voices.note"));
         voicesNote.getStyleClass().add("dim");
         voicesNote.setWrapText(true);
-        Label testState = new Label("");
+        Label testState = new Label(testMessage);
         testState.getStyleClass().add("dim");
         testState.setWrapText(true);
         Button testAr = new Button(I18n.t("voice.test.ar"));
@@ -386,23 +392,25 @@ public final class VoicePage implements Page {
         VoiceProfile p = VoiceProfile.byId(App.settings.getString("voice.profile", VoiceProfile.defaultId()));
         String want = language.equals("ar") ? I18n.t("voice.test.arabic") : I18n.t("voice.test.english");
         if (p == null) {
-            state.setText(I18n.t("voice.test.none"));
+            say(I18n.t("voice.test.none"), state);
             return;
         }
         if (!p.reads(language)) {
             VoiceProfile other = VoiceProfile.firstReading(language);
-            state.setText(I18n.t("voice.test.cannot", "name", p.name, "langs", p.languagesText(), "want", want)
-                    + (other == null ? "" : " " + I18n.t("voice.test.tryInstead", "name", other.name)));
+            say(I18n.t("voice.test.cannot", "name", p.name, "langs", p.languagesText(), "want", want)
+                    + (other == null ? "" : " " + I18n.t("voice.test.tryInstead", "name", other.name)), state);
+            com.ryxo.ai.core.Log.info("voice", "test refused: " + p.id + " reads " + p.languagesText()
+                    + " only, the " + language + " sentence was not spoken");
             return;
         }
         if (!svc().voices().voiceInstalled(p)) {
-            state.setText(I18n.t("voice.test.notDownloaded", "name", p.name));
+            say(I18n.t("voice.test.notDownloaded", "name", p.name), state);
             return;
         }
         final String sentence = language.equals("ar")
                 ? "أهلاً بك. أنا ليزا، وهذا اختبار للصوت العربي."
                 : "Hello. I am Lisa, and this is a test of the English voice.";
-        state.setText(I18n.t("voice.test.working", "name", p.name, "want", want));
+        say(I18n.t("voice.test.working", "name", p.name, "want", want), state);
         Thread t = new Thread(() -> {
             String result;
             try {
@@ -419,10 +427,19 @@ public final class VoicePage implements Page {
                 result = I18n.t("voice.test.failed", "error", String.valueOf(ex.getMessage()));
             }
             String line = result;
-            Platform.runLater(() -> state.setText(line));
+            Platform.runLater(() -> say(line, state));
         }, "ryxo-voice-test");
         t.setDaemon(true);
         t.start();
+    }
+
+    /**
+     * Every press of a test button ends with a sentence on the page, whatever happened: it is kept for the next rebuild
+     * as well, so a message cannot be lost because the page redrew under it.
+     */
+    private void say(String message, Label label) {
+        testMessage = message == null ? "" : message;
+        if (label != null) label.setText(testMessage);
     }
 
     private void restore(double value) {
