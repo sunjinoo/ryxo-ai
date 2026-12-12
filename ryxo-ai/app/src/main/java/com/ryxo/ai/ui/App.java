@@ -52,12 +52,26 @@ public final class App {
 
     private App() { }
 
+    /** When the current stage began, so each line carries how long the stage before it took. */
+    private static long bootStart = System.currentTimeMillis();
+
+    private static void stage(String name) {
+        long now = System.currentTimeMillis();
+        Log.info("startup", "stage: " + name + "  (+" + (now - bootStart) + " ms since start)");
+        bootStart = now;
+    }
+
 
     public static void boot(String[] args) {
+        bootStart = System.currentTimeMillis();
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
         // The log goes to a file as well as to the ring the interface shows. Without this the application's own
         // record of what it did - which voice spoke, which runtime it started - existed only until the window closed.
         Log.init(AppPaths.logs());
+        // Every stage of the start-up is written down before it runs. A window that never appears leaves this file
+        // behind, and its last line says which stage the application reached, so a start that fails on a machine
+        // nobody can look at is diagnosed from the file instead of guessed at.
+        stage("settings");
         settings = Settings.load(AppPaths.settingsFile());
         // A package knows what it is: the stamp beside the jar decides the edition, so an Infinity package started
         // against a data folder an older Lite run left behind still runs, and says, Infinity.
@@ -71,8 +85,10 @@ public final class App {
                 && !identity.editionId.equals(editions.activeId())) {
             editions = EditionRegistry.load(identity.editionId);
         }
+        stage("models");
         models = ModelCatalog.load();
         modelManager = new ModelManager(models, AppPaths.models());
+        stage("runtimes");
         runtimes = RuntimeCatalog.load();
         runtimeManager = new RuntimeManager(runtimes, AppPaths.runtimes());
         LlamaCppEngine.resolver = runtimeManager;
@@ -125,6 +141,7 @@ public final class App {
         } catch (Exception e) {
             Log.warn("link", "could not write our own descriptor: " + e.getMessage());
         }
+        stage("ui ready");
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
     }
 }

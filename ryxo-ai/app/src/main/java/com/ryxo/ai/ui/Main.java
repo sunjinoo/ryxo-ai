@@ -95,13 +95,51 @@ public final class Main extends Application {
     @Override
     public void start(Stage stage) {
         this.stage = stage;
+        // A window that never appears used to leave nothing behind: launched through javaw there is no console to
+        // print to, so a start-up failure looked like a program that simply did nothing. The failure is written to a
+        // file beside the log now, and the stage it died in is the last line of the log.
+        try {
+            startUi(stage);
+        } catch (Throwable t) {
+            com.ryxo.ai.core.Log.error("startup", "start-up failed in " + t.getClass().getName() + ": " + t.getMessage(), t);
+            writeStartupFailure(t);
+            throw t;
+        }
+    }
+
+    /** Writes why the window never opened, where a person can find it without a console. */
+    private static void writeStartupFailure(Throwable t) {
+        try {
+            java.io.StringWriter sw = new java.io.StringWriter();
+            t.printStackTrace(new java.io.PrintWriter(sw));
+            java.nio.file.Path dir;
+            try {
+                dir = com.ryxo.ai.core.AppPaths.logs();
+            } catch (Throwable ignored) {
+                dir = java.nio.file.Paths.get(System.getProperty("user.home", "."), "RYXO AI");
+            }
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Files.write(dir.resolve("startup-failure.txt"),
+                    (java.time.LocalDateTime.now() + System.lineSeparator() + sw).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {
+            // Nothing else can be done here: the application is already not starting.
+        }
+    }
+
+    private void startUi(Stage stage) {
         // "--install" is the installer entry point: the setup wizard opens whatever state the profile is in, so a
         // second run of the installer is a real re-install and not a silent no-op.
         installMode = getParameters().getRaw().contains("--install");
+        long t0 = System.currentTimeMillis();
+        com.ryxo.ai.core.Log.info("startup", "stage: boot");
         App.boot(getParameters().getRaw().toArray(new String[0]));
+        com.ryxo.ai.core.Log.info("startup", "boot took " + (System.currentTimeMillis() - t0) + " ms");
         I18n.load(App.settings.getString("language.ui", "ar"));
 
+        t0 = System.currentTimeMillis();
+        com.ryxo.ai.core.Log.info("startup", "stage: buildUi");
         buildUi();
+        com.ryxo.ai.core.Log.info("startup", "buildUi took " + (System.currentTimeMillis() - t0) + " ms");
         App.settings.addListener(() -> javafx.application.Platform.runLater(this::refreshEditionChrome));
 
         scene = new Scene(root, 1180, 760);
@@ -124,7 +162,10 @@ public final class Main extends Application {
         // the last item but would not see it, and a test looking for it would report it outside the window.
         stage.setMinWidth(980);
         stage.setMinHeight(700);
+        long showStart = System.currentTimeMillis();
         stage.show();
+        com.ryxo.ai.core.Log.info("startup", "stage: window shown, show took "
+                + (System.currentTimeMillis() - showStart) + " ms");
         boolean firstRun = installMode
                 || (!App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0);
         if (firstRun) {
