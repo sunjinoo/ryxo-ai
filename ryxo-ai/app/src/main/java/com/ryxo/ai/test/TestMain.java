@@ -61,6 +61,8 @@ public final class TestMain {
         testPersona();
         testVoiceCatalog();
         testActivationRecordsItself();
+        testLinkKeepsEdition();
+        testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
         testVadAndWakeWord();
@@ -1009,6 +1011,68 @@ public final class TestMain {
                 try { Util.deleteTree(dir); } catch (Exception ignored) { }
             }
         }
+    }
+
+
+    /**
+     * The descriptor this app writes about itself must name the edition, whoever writes it.
+     *
+     * It did not: the boot wrote the edition and the settings panel wrote an empty one over it, so the file the other
+     * app reads said the edition was unknown while the window said Infinity.
+     */
+    private static void testLinkKeepsEdition() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-link-edition");
+            com.ryxo.ai.link.DesktopLink.writeOwnForEdition(dir, "1.0.0", "infinity");
+            String first = java.nio.file.Files.readString(dir.resolve("ryxo-link.json"), java.nio.charset.StandardCharsets.UTF_8);
+            check("the link file names the edition the app is running as",
+                    first.contains("\"edition\": \"infinity\""), first.replace('\n', ' ').substring(0, Math.min(120, first.length())));
+            // The second writer is the one that used to erase it. It goes through the same call now.
+            com.ryxo.ai.link.DesktopLink.writeOwnForEdition(dir, "1.0.0", "infinity");
+            String second = java.nio.file.Files.readString(dir.resolve("ryxo-link.json"), java.nio.charset.StandardCharsets.UTF_8);
+            check("writing the descriptor twice keeps the edition", second.contains("\"edition\": \"infinity\""), "");
+            com.ryxo.ai.link.DesktopLink.writeOwnForEdition(dir, "1.0.0", "lite");
+            String third = java.nio.file.Files.readString(dir.resolve("ryxo-link.json"), java.nio.charset.StandardCharsets.UTF_8);
+            check("a different edition is written when the app runs as one", third.contains("\"edition\": \"lite\""), "");
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("the link file names the edition the app is running as", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+    /**
+     * The setup starts with every optional component switched off.
+     *
+     * The screen promises that it downloads only what is agreed to, and the optional image component is 1.78 GB, so a
+     * ticked box that nobody ticked is a download nobody agreed to.
+     */
+    private static void testOptionalComponentsStartOff() {
+        com.ryxo.ai.install.InstallPlan plan = com.ryxo.ai.install.InstallPlan.forEdition(
+                "infinity", com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
+        java.util.Set<String> off = com.ryxo.ai.install.SetupDefaults.initiallyDeclined(plan);
+        int optionalSteps = 0;
+        boolean allOff = true;
+        long optionalBytes = 0;
+        for (com.ryxo.ai.install.InstallPlan.Step st : plan.steps()) {
+            if (!st.optional) continue;
+            optionalSteps++;
+            optionalBytes += st.bytes;
+            if (!off.contains(st.component)) allOff = false;
+        }
+        check("the setup starts with the optional components switched off", optionalSteps > 0 && allOff,
+                optionalSteps + " optional component(s), " + off.size() + " switched off");
+        check("switched off means their bytes are not in the download",
+                com.ryxo.ai.install.SetupDefaults.declinedBytes(plan, off) == optionalBytes,
+                com.ryxo.ai.install.SetupDefaults.declinedBytes(plan, off) + " of " + optionalBytes);
+        // Ticking one takes it back into the download, and only that one.
+        java.util.Set<String> oneBack = new java.util.LinkedHashSet<String>(off);
+        String first = off.isEmpty() ? "" : off.iterator().next();
+        oneBack.remove(first);
+        check("ticking one component adds back only its own bytes",
+                com.ryxo.ai.install.SetupDefaults.declinedBytes(plan, oneBack) < optionalBytes
+                        || optionalBytes == 0, String.valueOf(optionalBytes));
     }
 
     /** The name the assistant carries comes from the voice, and both names exist in both languages. */

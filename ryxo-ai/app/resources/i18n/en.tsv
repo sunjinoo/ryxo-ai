@@ -552,3 +552,4 @@ models.runtimeVerify	Check the runtime files
 models.runtimeInstallFailed	The runtime did not install. The log says why.
 code.compactNote	The model installed here is the small one, 0.5B: it handles short questions and small snippets, and it will get longer code wrong. Max and Infinity install the larger model, and that is the one for real coding work.
 models.activateFailed	This model was not made active. The reason is in the log.
+settings.release	Release {tag}

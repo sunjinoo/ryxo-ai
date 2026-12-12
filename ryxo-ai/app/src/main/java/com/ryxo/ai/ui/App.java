@@ -137,7 +137,7 @@ public final class App {
         // other app would say RYXO AI is not installed on a machine where it is, which is a false statement about
         // the user's machine, and the only cure would be asking the user to press a button to fix our own record.
         try {
-            com.ryxo.ai.link.DesktopLink.writeOwn(AppPaths.root(), VERSION, "", editions.activeId());
+            com.ryxo.ai.link.DesktopLink.writeOwnForEdition(AppPaths.root(), VERSION, editions.activeId());
         } catch (Exception e) {
             Log.warn("link", "could not write our own descriptor: " + e.getMessage());
         }

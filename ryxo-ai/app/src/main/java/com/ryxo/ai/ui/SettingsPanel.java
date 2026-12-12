@@ -237,7 +237,10 @@ public final class SettingsPanel {
 
         // Our own descriptor, so the other app can read us the same way we read it.
         try {
-            DesktopLink.writeOwn(AppPaths.root(), App.VERSION, "");
+            // The edition is passed here too. Without it this write erased the edition App.boot had just recorded,
+            // and the file the other app reads said the edition was unknown.
+            DesktopLink.writeOwnForEdition(AppPaths.root(), App.VERSION,
+                    App.editions == null ? "" : App.editions.activeId());
         } catch (Exception e) {
             com.ryxo.ai.core.Log.warn("link", "could not write our own descriptor: " + e.getMessage());
         }
@@ -274,6 +277,13 @@ public final class SettingsPanel {
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
         Region licence = Paragraph.of(I18n.t("settings.licence"), "dim");
         v.getChildren().addAll(version, edition, maker, licence);
+        // Which download this is. The version above is the application's own and never changes between releases.
+        String release = com.ryxo.ai.core.PackagedEdition.releaseForThisBuild();
+        if (!release.isEmpty()) {
+            Label tag = new Label(I18n.t("settings.release", "tag", release));
+            tag.getStyleClass().add("dim");
+            v.getChildren().add(tag);
+        }
         return v;
     }
 }

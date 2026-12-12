@@ -95,6 +95,7 @@ RYXO AI build record
 product            RYXO AI
 edition            $EDITION
 platform           $PLATFORM
+release_tag        ${RYXO_RELEASE_TAG:-unspecified}
 source_commit      $COMMIT
 working_tree       $TREE
 built_at_utc       $STAMP
@@ -115,6 +116,10 @@ capabilities       see edition.json next to this file: what is in this build, wh
 This record names what this package is. It is not a claim that the product is finished: the capabilities listed in
 edition.json as removed or switched off are exactly the ones this edition does not have.
 REC
+
+# The release this package belongs to, in a file the About panel can read. A folder named nothing in particular
+# should still be able to say which download it came from.
+printf '%s\n' "${RYXO_RELEASE_TAG:-unspecified}" > "$APP/release.txt"
 
 mkdir -p "$OUT"
 if [ "$PLATFORM" = "linux" ]; then

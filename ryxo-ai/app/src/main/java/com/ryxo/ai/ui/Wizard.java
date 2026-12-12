@@ -47,6 +47,8 @@ public final class Wizard {
     private final Button back = new Button(I18n.t("Back"));
     private final Button next = new Button(I18n.t("Get started"));
     private final Set<String> declined = new LinkedHashSet<String>();
+    /** True once the optional components have been switched off, so a later plan() does not switch them back on. */
+    private boolean seeded;
     private String editionId = App.editions.activeId();
     private int step;
     private boolean busy;
@@ -79,7 +81,14 @@ public final class Wizard {
     }
 
     private InstallPlan plan() {
-        return InstallPlan.forEdition(editionId, RuntimeCatalog.platformId(), false);
+        InstallPlan plan = InstallPlan.forEdition(editionId, RuntimeCatalog.platformId(), false);
+        if (!seeded) {
+            // Every optional component starts switched off: the screen promises that only what is agreed to is
+            // downloaded, and the image component alone is 1.78 GB.
+            declined.addAll(com.ryxo.ai.install.SetupDefaults.initiallyDeclined(plan));
+            seeded = true;
+        }
+        return plan;
     }
 
     private void go(int target) {

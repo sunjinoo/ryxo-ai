@@ -340,6 +340,16 @@ public final class DesktopLink {
         return writeOwn(dataRoot, version, sourceCommit, "");
     }
 
+    /**
+     * The descriptor this app writes about itself, with the edition filled in.
+     *
+     * Every writer goes through here. Before, the boot wrote the edition and the settings panel wrote an empty one
+     * over it, so the file the other app reads said the edition was unknown.
+     */
+    public static Path writeOwnForEdition(Path dataRoot, String version, String editionId) throws IOException {
+        return writeOwn(dataRoot, version, "", editionId == null ? "" : editionId);
+    }
+
     /** The same, naming the edition this build is, so the other app can say which one it found. */
     public static Path writeOwn(Path dataRoot, String version, String sourceCommit, String edition) throws IOException {
         Path shared = dataRoot.resolve("shared");

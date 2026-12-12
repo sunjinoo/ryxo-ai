@@ -18,6 +18,29 @@ public final class PackagedEdition {
 
     private PackagedEdition() { }
 
+    /**
+     * The release this package came from, from the release.txt beside it, or "" when there is none.
+     *
+     * The version number is the application's own; the release tag is the download a person actually took, and a
+     * folder cannot otherwise be matched to one.
+     */
+    public static String release(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) return "";
+        Path txt = dir.resolve("release.txt");
+        if (!Files.isRegularFile(txt)) return "";
+        try {
+            String v = Util.readText(txt).trim();
+            return "unspecified".equals(v) ? "" : v;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** The release tag for the running build, or "" when this build has none. */
+    public static String releaseForThisBuild() {
+        return release(installDir());
+    }
+
     /** The edition named by the stamp in {@code dir}, or null when there is no readable stamp there. */
     public static String read(Path dir) {
         if (dir == null || !Files.isDirectory(dir)) return null;

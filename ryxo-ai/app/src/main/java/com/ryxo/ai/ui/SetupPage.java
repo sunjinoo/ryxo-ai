@@ -41,6 +41,8 @@ public final class SetupPage implements Page {
     private final Label progressLabel = new Label();
     private final ProgressBar bar = new ProgressBar(0);
     private final Set<String> declined = new LinkedHashSet<String>();
+    /** True once the optional components have been switched off, so a later plan() does not switch them back on. */
+    private boolean seeded;
     private volatile boolean busy;
     private String editionId = App.editions.activeId();
 
@@ -81,7 +83,14 @@ public final class SetupPage implements Page {
     }
 
     private InstallPlan plan() {
-        return InstallPlan.forEdition(editionId, RuntimeCatalog.platformId(), false);
+        InstallPlan plan = InstallPlan.forEdition(editionId, RuntimeCatalog.platformId(), false);
+        if (!seeded) {
+            // Every optional component starts switched off: the page promises that only what is agreed to is
+            // downloaded, and the image component alone is 1.78 GB.
+            declined.addAll(com.ryxo.ai.install.SetupDefaults.initiallyDeclined(plan));
+            seeded = true;
+        }
+        return plan;
     }
 
     public void refresh() {
