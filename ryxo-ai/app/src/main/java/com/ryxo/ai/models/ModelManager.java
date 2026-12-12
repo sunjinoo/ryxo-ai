@@ -395,6 +395,13 @@ public final class ModelManager {
             if (ok) {
                 states.put(spec.id, State.INSTALLED);
                 errors.remove(spec.id);
+                // A model that was just installed and nothing else active becomes the model in use. The alternative is
+                // what happened on Windows: the model installed, the person pressed "Use this engine", the press was
+                // recorded nowhere, and the app went on saying no model was active.
+                if (activeId.get().isEmpty()) {
+                    Log.info("models", "nothing was active, so the model just installed is now the one in use");
+                    activate(spec);
+                }
             } else if (states.get(spec.id) == State.DOWNLOADING) {
                 states.put(spec.id, State.ERROR);
             }
@@ -451,12 +458,16 @@ public final class ModelManager {
 
     public void activate(ModelSpec spec) {
         if (!allFilesPresent(spec)) {
+            // A press that records nothing must never be silent: the reason goes to the log and to the card.
             errors.put(spec.id, "cannot activate a model that is not installed");
+            Log.warn("models", "activation refused for " + spec.id + ": its files are missing or not the size the "
+                    + "publisher recorded");
             publish(spec);
             return;
         }
         activeId.set(spec.id);
         saveState();
+        Log.info("models", "active model: " + spec.id + " (" + spec.name + "), written to " + stateFile);
         for (ModelSpec s : catalog.all()) publish(s);
     }
 

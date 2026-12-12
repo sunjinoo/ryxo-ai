@@ -177,6 +177,11 @@ public final class ModelsPage implements Page {
         activate.setDisable(st.state != ModelManager.State.INSTALLED || st.active);
         activate.setOnAction(e -> {
             App.modelManager.activate(spec);
+            // If the press did not take, the card says so in words instead of looking like it worked.
+            if (App.modelManager.activeSpec() == null || !spec.id.equals(App.modelManager.activeSpec().id)) {
+                String why = App.modelManager.status(spec).error;
+                state.setText(why == null || why.isEmpty() ? I18n.t("models.activateFailed") : why);
+            }
             App.engines.refresh();
             refresh();
         });
