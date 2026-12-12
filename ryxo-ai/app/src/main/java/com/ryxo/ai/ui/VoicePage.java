@@ -308,6 +308,9 @@ public final class VoicePage implements Page {
         Region licenceRow = Paragraph.of(I18n.t("voice.licenceLine", "licence", models.manifest().license,
                 "source", models.manifest().baseModel), "dim");
         Button install = new Button(models.installed() ? I18n.t("voice.verify") : I18n.t("voice.download"));
+        // No Linux Python and torch on this platform means no Egyptian engine, so the button says so instead of
+        // starting a 292.8 MB download that cannot run.
+        install.setDisable(!models.supportedHere());
         install.setMaxWidth(Region.USE_PREF_SIZE);
         install.setOnAction(e -> {
             Thread t = new Thread(() -> {
@@ -318,6 +321,11 @@ public final class VoicePage implements Page {
             t.setDaemon(true);
             t.start();
         });
+        if (!models.supportedHere()) {
+            Region platformNote = Paragraph.of(I18n.t("voice.problem.platform",
+                    "platform", com.ryxo.ai.engine.RuntimeCatalog.platformId()), "dim");
+            speech.getChildren().add(platformNote);
+        }
         Region speechLimit = Paragraph.of(I18n.t("voice.limit",
                 "files", Util.humanBytes(models.manifest().totalBytes()),
                 "runtime", Util.humanBytes(com.ryxo.ai.install.InstallPlan.PORTABLE_PYTHON_BYTES),

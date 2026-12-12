@@ -18,6 +18,10 @@ public final class NamaaModelManager {
 
     private final TtsModelManifest manifest;
     private final Path modelsRoot;
+    /** Why the last download refused, in words the page can show. */
+    private volatile String lastError = "";
+
+    public String lastError() { return lastError; }
 
     public NamaaModelManager(TtsModelManifest manifest, Path modelsRoot) {
         this.manifest = manifest;
@@ -25,6 +29,21 @@ public final class NamaaModelManager {
     }
 
     public TtsModelManifest manifest() { return manifest; }
+
+    /**
+     * Whether the Egyptian engine can run on this platform at all.
+     *
+     * Its parts are a Linux CPython and a Linux torch, so on any other platform the download would be 292.8 MB of
+     * files that cannot run. The setup plan was gated first; this is the same gate for the Voice page's own button,
+     * which goes down a different road to the same files.
+     */
+    public static boolean supportedOn(String platform) {
+        return platform != null && platform.startsWith("linux");
+    }
+
+    public boolean supportedHere() {
+        return supportedOn(com.ryxo.ai.engine.RuntimeCatalog.platformId());
+    }
 
     public Path folder() { return modelsRoot.resolve(manifest.id); }
 
@@ -71,6 +90,12 @@ public final class NamaaModelManager {
     }
 
     public boolean download(Downloader.Progress cb) {
+        if (!supportedHere()) {
+            lastError = I18n.t("voice.problem.platform", "platform", com.ryxo.ai.engine.RuntimeCatalog.platformId());
+            Log.info("tts", "the Egyptian voice was not downloaded: no build for "
+                    + com.ryxo.ai.engine.RuntimeCatalog.platformId());
+            return false;
+        }
         try {
             Files.createDirectories(folder());
             for (TtsComponent c : manifest.components) {

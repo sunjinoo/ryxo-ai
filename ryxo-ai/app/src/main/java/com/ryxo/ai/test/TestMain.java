@@ -64,6 +64,7 @@ public final class TestMain {
         testLinkKeepsEdition();
         testSplitModelKeepsItsShardNames();
         testVoicePartsFollowThePlatform();
+        testEgyptianVoiceIsNotOfferedElsewhere();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1165,6 +1166,22 @@ public final class TestMain {
             if ("voice-runtime".equals(st.kind)) linuxHasVoiceRuntime = true;
         }
         check("a Linux plan still carries the voice runtime", linuxHasVoiceRuntime, "");
+    }
+
+
+    /**
+     * The Voice page's own download of the Egyptian engine must refuse on a platform it cannot run on.
+     *
+     * The setup plan was gated first; the page's button went down a different road to the same 292.8 MB of Linux
+     * files. Same gate, same rule: no build for this platform, no download.
+     */
+    private static void testEgyptianVoiceIsNotOfferedElsewhere() {
+        check("the Egyptian voice is offered on Linux",
+                com.ryxo.ai.voice.tts.NamaaModelManager.supportedOn("linux-x64"), "");
+        check("the Egyptian voice is not offered on Windows",
+                !com.ryxo.ai.voice.tts.NamaaModelManager.supportedOn("windows-x64"), "");
+        check("the Egyptian voice is not offered on macOS either",
+                !com.ryxo.ai.voice.tts.NamaaModelManager.supportedOn("macos-arm64"), "");
     }
 
     /** The name the assistant carries comes from the voice, and both names exist in both languages. */
