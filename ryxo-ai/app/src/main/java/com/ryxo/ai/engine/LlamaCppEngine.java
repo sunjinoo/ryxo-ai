@@ -209,6 +209,7 @@ public final class LlamaCppEngine implements InferenceEngine {
     @Override
     public void generate(List<ChatMessage> messages, GenParams params, TokenListener listener) {
         cancelled.set(false);
+        long askedAt = System.currentTimeMillis();
         if (!loaded()) {
             listener.onError(reason());
             return;
@@ -271,11 +272,15 @@ public final class LlamaCppEngine implements InferenceEngine {
                     }
                 }
             }
-            if (cancelled.get()) {
-                listener.onDone(full.toString());
-            } else {
-                listener.onDone(full.toString());
-            }
+            // One line per answer, naming the model that gave it. Until now the log recorded the start and the load
+            // and then nothing, so the only evidence that a question was answered was the transcript on screen.
+            String answer = full.toString();
+            Log.info("engine", "answer from " + (loadedSpec == null ? "an unknown model"
+                    : loadedSpec.name + " (" + loadedSpec.id + ")")
+                    + ": " + answer.length() + " characters in "
+                    + (System.currentTimeMillis() - askedAt) + " ms"
+                    + (cancelled.get() ? ", stopped before it finished" : ""));
+            listener.onDone(answer);
         } catch (IOException e) {
             if (cancelled.get()) listener.onDone("");
             else listener.onError("the local model stopped responding: " + e.getMessage());

@@ -67,6 +67,7 @@ public final class TestMain {
         testEgyptianVoiceIsNotOfferedElsewhere();
         testAChosenModelWithNothingRunningIsNotStarting();
         testThePressThatChoosesAModelStartsIt();
+        testAnAnswerIsLoggedWithTheModelThatGaveIt();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1564,6 +1565,70 @@ public final class TestMain {
             check("choosing a model asks the engine to start it", false, String.valueOf(e));
             if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
         }
+    }
+
+
+    /**
+     * An answer must leave a line in the log naming the model that gave it.
+     *
+     * The log recorded the start and the load and then nothing, so a person reading it could not tell a question that
+     * was answered from one that was never asked. The engine is pointed at a stub server here: the request goes over
+     * the same HTTP path the real one uses, and the line is read back from the log's own ring.
+     */
+    private static void testAnAnswerIsLoggedWithTheModelThatGaveIt() {
+        java.nio.file.Path dir = null;
+        Process sleeper = null;
+        com.sun.net.httpserver.HttpServer server = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-answer-log");
+            server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/v1/chat/completions", exchange -> {
+                byte[] body = ("data: {\"choices\":[{\"delta\":{\"content\":\"17 times 3 is 51.\"}}]}\n\n"
+                        + "data: [DONE]\n\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
+                exchange.sendResponseHeaders(200, body.length);
+                try (java.io.OutputStream o = exchange.getResponseBody()) { o.write(body); }
+            });
+            server.start();
+            com.ryxo.ai.models.ModelManager[] holder = new com.ryxo.ai.models.ModelManager[1];
+            com.ryxo.ai.models.ModelSpec spec = installOneModelForEngineTest(dir, holder);
+            com.ryxo.ai.engine.LlamaCppEngine engine = new com.ryxo.ai.engine.LlamaCppEngine(dir);
+            // A live process stands in for llama-server: loaded() only asks that it is alive.
+            sleeper = new ProcessBuilder("sleep", "30").start();
+            setField(engine, "server", sleeper);
+            setField(engine, "loadedSpec", spec);
+            setField(engine, "port", server.getAddress().getPort());
+            final StringBuilder got = new StringBuilder();
+            final boolean[] done = {false};
+            engine.generate(java.util.List.of(new com.ryxo.ai.engine.ChatMessage("user", "What is 17 times 3?")),
+                    new com.ryxo.ai.engine.GenParams(64, 0.2, 512, 1, 0), new com.ryxo.ai.engine.TokenListener() {
+                        @Override public void onToken(String piece) { got.append(piece); }
+                        @Override public void onDone(String full) { done[0] = true; }
+                        @Override public void onError(String message) { done[0] = false; }
+                    });
+            check("the stub server's answer reaches the caller", done[0] && got.toString().contains("51"), got.toString());
+            boolean logged = false;
+            for (String line : com.ryxo.ai.core.Log.recent(400)) {
+                if (line.contains("answer from") && line.contains("Test Engine") && line.contains("characters in")) {
+                    logged = true;
+                }
+            }
+            check("the answer leaves a log line naming the model that gave it", logged, "");
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("the answer leaves a log line naming the model that gave it", false, String.valueOf(e));
+        } finally {
+            if (server != null) server.stop(0);
+            if (sleeper != null) sleeper.destroyForcibly();
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+    /** Set a private field on an object, for the tests that stand a stub in for a running server. */
+    private static void setField(Object target, String name, Object value) throws Exception {
+        java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(target, value);
     }
 
     /** One value from the shipped English table, by key. Empty when the key is not there. */
