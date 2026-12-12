@@ -550,3 +550,4 @@ models.runtimeMissingHere	Not installed.
 models.runtimeInstall	Install the llama.cpp runtime
 models.runtimeVerify	Check the runtime files
 models.runtimeInstallFailed	The runtime did not install. The log says why.
+code.compactNote	The model installed here is the small one, 0.5B: it handles short questions and small snippets, and it will get longer code wrong. Max and Infinity install the larger model, and that is the one for real coding work.

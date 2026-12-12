@@ -142,6 +142,8 @@ public final class Main extends Application {
         com.ryxo.ai.core.Log.info("startup", "buildUi took " + (System.currentTimeMillis() - t0) + " ms");
         App.settings.addListener(() -> javafx.application.Platform.runLater(this::refreshEditionChrome));
 
+        followModelState();
+        refreshShellStatus();
         scene = new Scene(root, 1180, 760);
         Theme.apply(scene, skin(), accent());
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
@@ -592,6 +594,26 @@ public final class Main extends Application {
         BorderPane area = new BorderPane(scroll);
         area.setBottom(new VBox(speechRow, row));
         return area;
+    }
+
+    /**
+     * The bottom line says what the machine is doing, so it has to follow the machine. It used to be written once and
+     * left: a model could be installed and answering on the Coding page while this line still said no model was
+     * active, and two sentences on one window disagreed about whether the app worked.
+     */
+    private void followModelState() {
+        com.ryxo.ai.core.EventBus.on(com.ryxo.ai.core.EventBus.MODEL_STATE, ignored ->
+                Platform.runLater(this::refreshShellStatus));
+        com.ryxo.ai.core.EventBus.on(com.ryxo.ai.core.EventBus.VOICE_STATE, ignored ->
+                Platform.runLater(this::refreshShellStatus));
+    }
+
+    private void refreshShellStatus() {
+        if (status == null) return;
+        String sentence = com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager).sentence();
+        status.setText(sentence);
+        // Written down as well, so the line that is on screen can be checked against the log afterwards.
+        com.ryxo.ai.core.Log.info("ui", "status line: " + sentence);
     }
 
     private Region statusBar() {

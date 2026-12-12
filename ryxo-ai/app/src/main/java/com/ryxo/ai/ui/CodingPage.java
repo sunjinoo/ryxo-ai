@@ -45,6 +45,8 @@ public final class CodingPage implements Page {
         language.setAccessibleText(I18n.t("code.language"));
     }
     private final Label status = new Label();
+    /** What the model in use can actually do, when it is the small one. */
+    private final Label modelNote = new Label();
     private final List<Button> actions = new ArrayList<Button>();
     private boolean running;
 
@@ -82,6 +84,11 @@ public final class CodingPage implements Page {
         status.getStyleClass().add("dim");
         status.setWrapText(true);
         page.getChildren().add(status);
+        modelNote.getStyleClass().add("dim");
+        modelNote.setWrapText(true);
+        modelNote.setVisible(false);
+        modelNote.setManaged(false);
+        page.getChildren().add(modelNote);
 
         output.setPromptText(I18n.t("code.outputPrompt"));
         output.setPrefRowCount(12);
@@ -130,6 +137,13 @@ public final class CodingPage implements Page {
         }
         status.setText(I18n.t("code.ready", "name",
                 App.modelManager.activeSpec() == null ? "" : App.modelManager.activeSpec().name));
+        // The small engine can be installed on any edition, and it is not a coding model. Saying so here is the
+        // difference between a page that oversells and a page that tells the person what they have.
+        com.ryxo.ai.models.ModelSpec active = App.modelManager.activeSpec();
+        boolean compact = active != null && "compact".equals(active.level);
+        modelNote.setText(compact ? I18n.t("code.compactNote") : "");
+        modelNote.setVisible(compact);
+        modelNote.setManaged(compact);
     }
 
     private void run(Task task) {
