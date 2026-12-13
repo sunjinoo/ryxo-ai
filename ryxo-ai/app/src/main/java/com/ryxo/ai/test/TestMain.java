@@ -1586,7 +1586,10 @@ public final class TestMain {
         try {
             dir = java.nio.file.Files.createTempDirectory("ryxo-answer-log");
             server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            final StringBuilder requestBody = new StringBuilder();
             server.createContext("/v1/chat/completions", exchange -> {
+                requestBody.append(new String(exchange.getRequestBody().readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8));
                 byte[] body = ("data: {\"choices\":[{\"delta\":{\"content\":\"17 times 3 is 51.\"}}]}\n\n"
                         + "data: [DONE]\n\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
@@ -1618,6 +1621,29 @@ public final class TestMain {
                 }
             }
             check("the answer leaves a log line naming the model that gave it", logged, "");
+            // The temperature a measurement changes must actually reach the request, or a table of answers would be
+            // measuring nothing but the default.
+            String sent = requestBody.toString();
+            check("the request carries the app's sampling settings",
+                    sent.contains("\"top_p\":0.9") && sent.contains("\"repeat_penalty\":1.1")
+                            && sent.contains("\"temperature\":"), sent.length() + " characters");
+            final StringBuilder steady = new StringBuilder();
+            engine.generate(java.util.List.of(new com.ryxo.ai.engine.ChatMessage("user", "again")),
+                    new com.ryxo.ai.engine.GenParams(64, 0.2, 512, 1, 0), new com.ryxo.ai.engine.TokenListener() {
+                        @Override public void onToken(String piece) { }
+                        @Override public void onDone(String full) { }
+                        @Override public void onError(String message) { }
+                    });
+            requestBody.setLength(0);
+            engine.generate(java.util.List.of(new com.ryxo.ai.engine.ChatMessage("user", "once more")),
+                    new com.ryxo.ai.engine.GenParams(64, 0.0, 512, 1, 0), new com.ryxo.ai.engine.TokenListener() {
+                        @Override public void onToken(String piece) { }
+                        @Override public void onDone(String full) { }
+                        @Override public void onError(String message) { }
+                    });
+            String zero = requestBody.toString();
+            check("a temperature of 0 is sent as 0, not as the default",
+                    zero.contains("\"temperature\":0.0") || zero.contains("\"temperature\":0,"), zero.length() + " characters");
             Util.deleteTree(dir);
         } catch (Exception e) {
             check("the answer leaves a log line naming the model that gave it", false, String.valueOf(e));
