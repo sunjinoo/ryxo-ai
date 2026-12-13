@@ -2135,8 +2135,6 @@ public final class TestMain {
                     c, "What is 100 minus 37?", 2048, null, new java.util.ArrayList<String>(), null);
             check("and the context built for it carries no source line", ctx.usedSources.isEmpty(),
                     String.valueOf(ctx.usedSources));
-            check("so the app draws no source line under the answer",
-                    com.ryxo.ai.chat.ContextBuilder.sourcesSentence(ctx.usedSources).isEmpty(), "");
             com.ryxo.ai.chat.ContextBuilder.historyLookup = saved;
             Util.deleteTree(dir);
         } catch (Exception e) {
@@ -2164,15 +2162,28 @@ public final class TestMain {
             check("a real match is still given to the model", system.contains("Bakery receipts"), "");
             check("the instructions no longer ask the model to name the conversation",
                     !system.contains("name the conversation"), "");
-            String line = com.ryxo.ai.chat.ContextBuilder.sourcesSentence(ctx.usedSources);
-            check("the app draws the source line itself, from what it injected",
-                    line.contains("Bakery receipts") && line.contains("58mm wide receipt"), line);
-            check("and nothing is drawn when nothing was injected",
-                    com.ryxo.ai.chat.ContextBuilder.sourcesSentence(java.util.Collections.emptyList()).isEmpty(), "");
+            // The app adds nothing under an answer. A sentence about our plumbing under his answer is not what a
+            // finished app looks like, and every wording that says the model used a source is a claim we cannot check.
+            check("neither language table carries a line for the app to draw",
+                    !enTable().contains("chat.sources") && !arTable().contains("chat.sources"), "");
         } catch (Exception e) {
             check("the instructions no longer ask the model to name the conversation", false, String.valueOf(e));
         } finally {
             com.ryxo.ai.chat.ContextBuilder.historyLookup = saved;
+        }
+    }
+
+    /** The shipped English table as one string, so a key that must not exist can be checked for. */
+    private static String enTable() { return table("/i18n/en.tsv"); }
+
+    private static String arTable() { return table("/i18n/ar.tsv"); }
+
+    private static String table(String resource) {
+        try (java.io.InputStream in = TestMain.class.getResourceAsStream(resource)) {
+            if (in == null) return "";
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
         }
     }
 

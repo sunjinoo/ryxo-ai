@@ -63,18 +63,6 @@ public final class ContextBuilder {
 
     private ContextBuilder() {}
 
-    /**
-     * The source line the app draws under an answer, from the lines it actually injected.
-     *
-     * Empty when nothing was injected, because an answer that was given no source must not look as if it had one. The
-     * app never asks the model to write this: the model's own attributions could not be checked, and one of them named
-     * a conversation that never existed.
-     */
-    public static String sourcesSentence(java.util.List<String> usedSources) {
-        if (usedSources == null || usedSources.isEmpty()) return "";
-        return com.ryxo.ai.core.I18n.t("chat.sources", "list", String.join(" ", usedSources));
-    }
-
     public static Context build(Conversation c, String userText, int budgetTokens, MemoryStore memory,
                                 List<String> kbSnippets, String personaOverride) {
         List<ChatMessage> out = new ArrayList<ChatMessage>();

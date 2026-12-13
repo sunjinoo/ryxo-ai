@@ -558,4 +558,3 @@ ai.idle	{name} جاهز، اسأل أي حاجة.
 link.bridge.listening	RYXO Desktop يقدر يسأل التطبيق ده على 127.0.0.1:{port}.
 link.bridge.portTaken	برنامج تاني واخد البورت {port}، وRYXO Desktop بيطلب البورت ده وبس، فمش هيوصل للتطبيق لحد ما البورت يفضى. {reason}
 link.bridge.none	الإصدار ده مفيهوش جسر للديسكتوب.
-chat.sources	المصادر اللي اتقالت للموديل: {list}

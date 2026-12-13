@@ -558,4 +558,3 @@ ai.idle	{name} is ready. Ask it anything.
 link.bridge.listening	RYXO Desktop can ask this app on 127.0.0.1:{port}.
 link.bridge.portTaken	Another program holds port {port}, and RYXO Desktop dials that port and no other, so it cannot reach this app until the port is free. {reason}
 link.bridge.none	This edition carries no desktop bridge.
-chat.sources	Sources given to the model: {list}
