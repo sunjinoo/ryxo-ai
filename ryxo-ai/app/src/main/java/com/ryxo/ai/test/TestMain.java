@@ -70,6 +70,8 @@ public final class TestMain {
         testAnAnswerIsLoggedWithTheModelThatGaveIt();
         testThePairTokenMatchesTheDesktopsDerivation();
         testShortNumericAnswersSurviveTheEnginePath();
+        testAConversationCannotCiteItself();
+        testTheModelIsNoLongerAskedToNameTheSource();
         testTheDesktopBridgeSpeaksDesktopsBytes();
         testTheMembershipEntryOpensUnderTheSharedCode();
         testTwoThreadsDoNotFightOverTheRuntimeFolder();
@@ -444,7 +446,7 @@ public final class TestMain {
     /** The recalled passage must actually appear in the instructions sent to the model, with its source named. */
     private static boolean recallReachesContext() {
         try {
-            com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> java.util.Arrays.asList(
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> java.util.Arrays.asList(
                     "From the conversation \"Bakery receipts\" (2026-12-01): \"58mm wide receipt\"");
             com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("t");
             com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
@@ -2102,6 +2104,75 @@ public final class TestMain {
             if (server != null) server.stop(0);
             if (sleeper != null) sleeper.destroyForcibly();
             if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+
+    /**
+     * A conversation must not be cited to itself.
+     *
+     * ChatService saves the conversation and titles it before the context is built, so a brand-new conversation was a
+     * candidate for its own history search - and the newest conversation wins ties. The runner saw a fresh chat answer
+     * a sum and then attribute it to "the conversation" whose title was the question it had just been asked.
+     */
+    private static void testAConversationCannotCiteItself() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-self-citation");
+            com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
+            com.ryxo.ai.chat.Conversation c = store.create("m");
+            c.messages.add(com.ryxo.ai.chat.Message.user("What is 100 minus 37?"));
+            store.save(c);
+            com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
+            java.util.List<String> withoutExclusion = index.recall("What is 100 minus 37?", 3);
+            java.util.List<String> withExclusion = index.recall("What is 100 minus 37?", 3, c.id);
+            check("a conversation is findable when nothing is excluded", !withoutExclusion.isEmpty(),
+                    String.valueOf(withoutExclusion));
+            check("a conversation cannot cite itself", withExclusion.isEmpty(), String.valueOf(withExclusion));
+            com.ryxo.ai.chat.ContextBuilder.HistoryLookup saved = com.ryxo.ai.chat.ContextBuilder.historyLookup;
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> index.recall(q, 3, except);
+            com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
+                    c, "What is 100 minus 37?", 2048, null, new java.util.ArrayList<String>(), null);
+            check("and the context built for it carries no source line", ctx.usedSources.isEmpty(),
+                    String.valueOf(ctx.usedSources));
+            check("so the app draws no source line under the answer",
+                    com.ryxo.ai.chat.ContextBuilder.sourcesSentence(ctx.usedSources).isEmpty(), "");
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = saved;
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("a conversation cannot cite itself", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+    /**
+     * The model is not asked to name the conversation, and the app draws the line from what it injected.
+     *
+     * A model-written attribution cannot be checked: the runner read one that named a conversation created seconds
+     * earlier. The instruction now stops at "use them", and the sentence under the answer is built from the injected
+     * lines themselves.
+     */
+    private static void testTheModelIsNoLongerAskedToNameTheSource() {
+        com.ryxo.ai.chat.ContextBuilder.HistoryLookup saved = com.ryxo.ai.chat.ContextBuilder.historyLookup;
+        try {
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> java.util.Arrays.asList(
+                    "From the conversation \"Bakery receipts\" (2026-12-01): \"58mm wide receipt\"");
+            com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("other-conversation");
+            com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
+                    c, "what did we decide about receipts", 2048, null, new java.util.ArrayList<String>(), null);
+            String system = ctx.messages.get(0).content;
+            check("a real match is still given to the model", system.contains("Bakery receipts"), "");
+            check("the instructions no longer ask the model to name the conversation",
+                    !system.contains("name the conversation"), "");
+            String line = com.ryxo.ai.chat.ContextBuilder.sourcesSentence(ctx.usedSources);
+            check("the app draws the source line itself, from what it injected",
+                    line.contains("Bakery receipts") && line.contains("58mm wide receipt"), line);
+            check("and nothing is drawn when nothing was injected",
+                    com.ryxo.ai.chat.ContextBuilder.sourcesSentence(java.util.Collections.emptyList()).isEmpty(), "");
+        } catch (Exception e) {
+            check("the instructions no longer ask the model to name the conversation", false, String.valueOf(e));
+        } finally {
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = saved;
         }
     }
 

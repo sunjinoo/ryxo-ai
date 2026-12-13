@@ -105,7 +105,7 @@ public final class App {
         knowledge = new KnowledgeBase(AppPaths.knowledge(), documents);
         com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());
         final com.ryxo.ai.chat.ConversationIndex history = new com.ryxo.ai.chat.ConversationIndex(conversations);
-        com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> history.recall(q, 3);
+        com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> history.recall(q, 3, except);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
         tools = new com.ryxo.ai.tools.ToolRegistry(documents, engines);
         workflows = new com.ryxo.ai.workflow.WorkflowEngine(AppPaths.workflows(), tools);

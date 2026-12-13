@@ -64,12 +64,18 @@ public final class ConversationIndex {
 
     /** Best passages for a question, most relevant first. Empty when nothing in the history matches. */
     public List<Hit> search(String query, int max) {
+        return search(query, max, "");
+    }
+
+    /** The same, leaving one conversation out: the one being answered can never be its own source. */
+    public List<Hit> search(String query, int max, String exceptConversationId) {
         List<String> terms = terms(query);
         List<Conversation> all = store.list(true);
         List<Hit> hits = new ArrayList<Hit>();
         if (terms.isEmpty()) return hits;
         int rank = 0;
         for (Conversation c : all) {
+            if (exceptConversationId != null && !exceptConversationId.isEmpty() && exceptConversationId.equals(c.id)) continue;
             rank++;
             double recency = 1.0 / (1.0 + 0.05 * rank);
             double titleScore = 0;
@@ -98,8 +104,12 @@ public final class ConversationIndex {
 
     /** The same list, ready to be quoted into the instructions sent with a conversation. */
     public List<String> recall(String query, int max) {
+        return recall(query, max, "");
+    }
+
+    public List<String> recall(String query, int max, String exceptConversationId) {
         List<String> out = new ArrayList<String>();
-        for (Hit h : search(query, max)) out.add(h.citation());
+        for (Hit h : search(query, max, exceptConversationId)) out.add(h.citation());
         return out;
     }
 

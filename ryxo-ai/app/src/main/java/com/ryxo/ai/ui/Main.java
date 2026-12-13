@@ -1097,6 +1097,15 @@ public final class Main extends Application {
                     }
                     transcript.getChildren().remove(pending);
                     transcript.getChildren().add(bubble(assistant));
+                    // The sources are drawn by the app from what it injected, never written by the model.
+                    String sources = com.ryxo.ai.chat.ContextBuilder.sourcesSentence(
+                            context == null ? null : context.usedSources);
+                    if (!sources.isEmpty()) {
+                        javafx.scene.control.Label line = new javafx.scene.control.Label(sources);
+                        line.setWrapText(true);
+                        line.getStyleClass().add("dim");
+                        transcript.getChildren().add(line);
+                    }
                     status.setText(I18n.t("chat.ready"));
                     refreshList();
                 });

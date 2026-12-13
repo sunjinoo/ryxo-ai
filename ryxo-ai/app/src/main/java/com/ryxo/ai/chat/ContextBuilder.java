@@ -15,8 +15,17 @@ public final class ContextBuilder {
     /** Set once at start-up from the active edition's topic policy; the chat code itself never filters anything. */
     public static volatile String topicPolicy = "";
 
-    /** Looks up what was said in the other conversations. Set at start-up; never reaches the network. */
-    public static volatile java.util.function.Function<String, java.util.List<String>> historyLookup;
+    /**
+     * Looks up what was said in the other conversations. Set at start-up; never reaches the network.
+     *
+     * The conversation being answered is passed in so it can be left out: a conversation cannot be its own source, and
+     * a brand-new one used to be cited to itself because it was saved, and titled, before the context was built.
+     */
+    public interface HistoryLookup {
+        java.util.List<String> recall(String query, String exceptConversationId);
+    }
+
+    public static volatile HistoryLookup historyLookup;
 
     public static final class Context {
         public final List<ChatMessage> messages;
@@ -54,6 +63,18 @@ public final class ContextBuilder {
 
     private ContextBuilder() {}
 
+    /**
+     * The source line the app draws under an answer, from the lines it actually injected.
+     *
+     * Empty when nothing was injected, because an answer that was given no source must not look as if it had one. The
+     * app never asks the model to write this: the model's own attributions could not be checked, and one of them named
+     * a conversation that never existed.
+     */
+    public static String sourcesSentence(java.util.List<String> usedSources) {
+        if (usedSources == null || usedSources.isEmpty()) return "";
+        return com.ryxo.ai.core.I18n.t("chat.sources", "list", String.join(" ", usedSources));
+    }
+
     public static Context build(Conversation c, String userText, int budgetTokens, MemoryStore memory,
                                 List<String> kbSnippets, String personaOverride) {
         List<ChatMessage> out = new ArrayList<ChatMessage>();
@@ -80,14 +101,21 @@ public final class ContextBuilder {
             }
         }
         if (historyLookup != null) {
-            java.util.List<String> earlier = historyLookup.apply(userText);
+            java.util.List<String> earlier = historyLookup.recall(userText, c == null ? "" : c.id);
             if (earlier != null && !earlier.isEmpty()) {
+                // The model is not asked to name the conversation. A citation written by the model is one the app
+                // cannot check, and one of them named a conversation that had been created seconds earlier. The app
+                // draws the source line itself, from the lines it actually put here.
                 system.append("\n\nFrom the user's other conversations on this machine. Use them when they answer "
-                        + "the question, and name the conversation you took each one from:\n");
+                        + "the question:\n");
                 for (String e : earlier) {
                     system.append("- ").append(e).append("\n");
                     usedSources.add(e);
                 }
+                // One line, for us and not for the screen: the next time an answer looks odd, what was put in front of
+                // the model is a fact rather than an argument.
+                com.ryxo.ai.core.Log.info("chat", "injected " + usedSources.size() + " source line(s) into the request"
+                        + (c == null ? "" : " for conversation " + c.id) + ": " + String.join(" | ", usedSources));
             }
         }
         boolean usedSummary = false;
