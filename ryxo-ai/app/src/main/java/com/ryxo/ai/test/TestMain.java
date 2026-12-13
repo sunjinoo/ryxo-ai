@@ -69,6 +69,7 @@ public final class TestMain {
         testThePressThatChoosesAModelStartsIt();
         testAnAnswerIsLoggedWithTheModelThatGaveIt();
         testThePairTokenMatchesTheDesktopsDerivation();
+        testShortNumericAnswersSurviveTheEnginePath();
         testTheDesktopBridgeSpeaksDesktopsBytes();
         testTheMembershipEntryOpensUnderTheSharedCode();
         testTwoThreadsDoNotFightOverTheRuntimeFolder();
@@ -2031,6 +2032,76 @@ public final class TestMain {
         } finally {
             if (prop.isEmpty()) System.clearProperty("ryxo.ecosystemCode");
             else System.setProperty("ryxo.ecosystemCode", prop);
+        }
+    }
+
+
+    /**
+     * A bare number from the model must arrive as that number.
+     *
+     * The runner's table showed wrong sums whose answers were bare two-digit numbers, so this walks the exact path the
+     * app uses - the same HTTP request, the same stream reader, the same token callback - and feeds it answers that
+     * are bare numbers, sentences, Arabic digits and an empty string. If anything in that path rewrote a short numeric
+     * string, this is where it would show.
+     */
+    private static void testShortNumericAnswersSurviveTheEnginePath() {
+        java.nio.file.Path dir = null;
+        Process sleeper = null;
+        com.sun.net.httpserver.HttpServer server = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-numeric-path");
+            final java.util.concurrent.LinkedBlockingQueue<String> replies = new java.util.concurrent.LinkedBlockingQueue<String>();
+            server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/v1/chat/completions", exchange -> {
+                exchange.getRequestBody().readAllBytes();
+                String text = replies.isEmpty() ? "" : replies.poll();
+                StringBuilder sse = new StringBuilder();
+                // One delta per character, which is the shape a real stream arrives in for a short answer.
+                for (int i = 0; i < text.length(); i++) {
+                    sse.append("data: ").append(com.ryxo.ai.core.Json.write(
+                            java.util.Map.of("choices", java.util.List.of(java.util.Map.of("delta",
+                                    java.util.Map.of("content", String.valueOf(text.charAt(i)))))))).append("\n\n");
+                }
+                sse.append("data: [DONE]\n\n");
+                byte[] body = sse.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
+                exchange.sendResponseHeaders(200, body.length);
+                try (java.io.OutputStream o = exchange.getResponseBody()) { o.write(body); }
+            });
+            server.start();
+            com.ryxo.ai.models.ModelManager[] holder = new com.ryxo.ai.models.ModelManager[1];
+            com.ryxo.ai.models.ModelSpec spec = installOneModelForEngineTest(dir, holder);
+            com.ryxo.ai.engine.LlamaCppEngine engine = new com.ryxo.ai.engine.LlamaCppEngine(dir);
+            sleeper = new ProcessBuilder("sleep", "60").start();
+            setField(engine, "server", sleeper);
+            setField(engine, "loadedSpec", spec);
+            setField(engine, "port", server.getAddress().getPort());
+            String[] answers = {"42", "51", "63", "72", "156", "17 times 3 is 51.",
+                    "\u0664\u0662", " 42 "};
+            boolean allExact = true;
+            StringBuilder seen = new StringBuilder();
+            for (String expected : answers) {
+                replies.add(expected);
+                final StringBuilder got = new StringBuilder();
+                engine.generate(java.util.List.of(new com.ryxo.ai.engine.ChatMessage("user", "q")),
+                        new com.ryxo.ai.engine.GenParams(64, 0.2, 512, 1, 0), new com.ryxo.ai.engine.TokenListener() {
+                            @Override public void onToken(String piece) { got.append(piece); }
+                            @Override public void onDone(String full) { }
+                            @Override public void onError(String message) { got.append("ERROR ").append(message); }
+                        });
+                if (!expected.equals(got.toString())) {
+                    allExact = false;
+                    seen.append('[').append(expected).append(" -> ").append(got).append("] ");
+                }
+            }
+            check("a bare number reaches the caller exactly as the model sent it", allExact, seen.toString());
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("a bare number reaches the caller exactly as the model sent it", false, String.valueOf(e));
+        } finally {
+            if (server != null) server.stop(0);
+            if (sleeper != null) sleeper.destroyForcibly();
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
         }
     }
 

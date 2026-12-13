@@ -86,9 +86,20 @@ public final class TemperatureProbe {
             System.err.println("the engine is not ready, so there is nothing to measure");
             System.exit(1);
         }
+        // The table goes to a file in UTF-8 as well as to the console: a Windows console writes in its own codepage
+        // and turned every Arabic answer into question marks, which made nine rows unreadable.
+        java.io.PrintStream table;
+        try {
+            table = new java.io.PrintStream(java.nio.file.Files.newOutputStream(
+                    Path.of("temperature-table.md")), true, java.nio.charset.StandardCharsets.UTF_8);
+            System.out.println("writing temperature-table.md in UTF-8");
+        } catch (Exception e) {
+            table = System.out;
+            System.out.println("cannot write temperature-table.md, printing only: " + e.getMessage());
+        }
         System.out.println();
-        System.out.println("| temperature | question | expected | answer | ms | right |");
-        System.out.println("| --- | --- | --- | --- | --- | --- |");
+        table.println("| temperature | question | expected | answer | ms | right |");
+        table.println("| --- | --- | --- | --- | --- | --- |");
         List<String[]> rows = new ArrayList<String[]>();
         for (double t : TEMPERATURES) {
             for (String[] q : QUESTIONS) {
@@ -108,6 +119,8 @@ public final class TemperatureProbe {
                 String row = "| " + t + " | " + q[0] + " | " + q[1] + " | " + text + " | " + ms + " | "
                         + (right ? "yes" : "no") + " |";
                 rows.add(new String[]{String.valueOf(t), q[0], q[1], text, String.valueOf(ms), right ? "yes" : "no"});
+                table.println(row);
+                table.flush();
                 System.out.println(row);
                 System.out.flush();
             }
@@ -123,17 +136,45 @@ public final class TemperatureProbe {
                 totalMs += Long.parseLong(r[4]);
                 if ("yes".equals(r[5])) right++;
             }
+            table.println();
+            table.println("temperature " + t + ": " + right + " of " + n + " right, average " + (totalMs / Math.max(1, n)) + " ms");
             System.out.println("temperature " + t + ": " + right + " of " + n + " right, average " + (totalMs / Math.max(1, n)) + " ms");
         }
     }
 
-    /** Whether the answer contains the expected number as a number of its own, or the expected word. */
+    /** The English word for a number this probe asks about, so "seven" counts as 7. */
+    private static final String[][] WORDS = {
+            {"0", "zero"}, {"1", "one"}, {"2", "two"}, {"3", "three"}, {"4", "four"}, {"5", "five"},
+            {"6", "six"}, {"7", "seven"}, {"8", "eight"}, {"9", "nine"}, {"10", "ten"}, {"11", "eleven"},
+            {"12", "twelve"}, {"13", "thirteen"}, {"14", "fourteen"}, {"15", "fifteen"}, {"16", "sixteen"},
+            {"17", "seventeen"}, {"18", "eighteen"}, {"19", "nineteen"}, {"20", "twenty"}, {"26", "twenty-six"},
+            {"42", "forty-two"}, {"51", "fifty-one"}, {"56", "fifty-six"}, {"63", "sixty-three"},
+            {"81", "eighty-one"}, {"85", "eighty-five"}, {"100", "one hundred"}, {"156", "one hundred fifty-six"},
+    };
+
+    /**
+     * Whether the answer carries the expected value.
+     *
+     * Arabic-Indic and Persian digits are read as the same numbers, and a number written as an English word counts,
+     * because "Seven days are in a week." is a right answer and was being marked wrong.
+     */
     private static boolean containsNumberOrWord(String text, String expected) {
-        String lower = text.toLowerCase(java.util.Locale.ROOT);
-        if (!expected.matches("-?\\d+")) return lower.contains(expected.toLowerCase(java.util.Locale.ROOT));
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("-?\\d+").matcher(text);
+        String answer = text.toLowerCase(java.util.Locale.ROOT);
+        StringBuilder ascii = new StringBuilder(answer.length());
+        for (int i = 0; i < answer.length(); i++) {
+            char c = answer.charAt(i);
+            if (c >= '\u0660' && c <= '\u0669') ascii.append((char) ('0' + (c - '\u0660')));
+            else if (c >= '\u06F0' && c <= '\u06F9') ascii.append((char) ('0' + (c - '\u06F0')));
+            else ascii.append(c);
+        }
+        String plain = ascii.toString();
+        if (!expected.matches("-?\\d+")) return plain.contains(expected.toLowerCase(java.util.Locale.ROOT));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("-?\\d+").matcher(plain);
         while (m.find()) {
             if (m.group().equals(expected)) return true;
+        }
+        for (String[] w : WORDS) {
+            if (w[0].equals(expected) && plain.contains(w[1])) return true;
         }
         return false;
     }
