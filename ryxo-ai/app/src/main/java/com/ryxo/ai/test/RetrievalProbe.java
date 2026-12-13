@@ -72,7 +72,13 @@ public final class RetrievalProbe {
             for (String[] row : FIXTURE) {
                 Conversation c = store.create("probe");
                 c.title = row[0];
-                for (int i = 1; i < row.length; i++) c.messages.add(Message.user(row[i]));
+                // Every row is a question and its answer: a conversation with no answer is not a source, so a
+                // fixture of questions alone would measure nothing.
+                for (int i = 1; i < row.length; i++) {
+                    c.messages.add(Message.user(i == 1 ? "Tell me about " + row[0].toLowerCase() + "."
+                            : "And anything else about " + row[0].toLowerCase() + "?"));
+                    c.messages.add(Message.assistant(row[i], "probe"));
+                }
                 store.save(c);
             }
             ConversationIndex index = new ConversationIndex(store);

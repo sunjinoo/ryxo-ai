@@ -106,6 +106,10 @@ public final class App {
         com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());
         final com.ryxo.ai.chat.ConversationIndex history = new com.ryxo.ai.chat.ConversationIndex(conversations);
         com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> history.recall(q, 3, except);
+        // Off in this release: what it injected was the question back, not the answer, and a small model continued
+        // the transcript instead of answering. The key exists so it can be switched on without a build; there is
+        // deliberately no control for it on any screen.
+        com.ryxo.ai.chat.ContextBuilder.historyInjection = settings.getBool("chat.historyInjection", false);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);
         tools = new com.ryxo.ai.tools.ToolRegistry(documents, engines);
         workflows = new com.ryxo.ai.workflow.WorkflowEngine(AppPaths.workflows(), tools);

@@ -206,6 +206,48 @@ public final class LlamaCppEngine implements InferenceEngine {
         }
     }
 
+    /**
+     * Where an answer has to stop, whatever it was about to write next.
+     *
+     * A captured run printed the chat template's own role word into the middle of an answer - a line reading
+     * "assistant", and another reading "user" in quotes - because the model was continuing a transcript instead of
+     * finishing a reply. The server suppresses special tokens in the text it returns, so what reached the screen was
+     * the plain word after the marker. A stop sequence ends the answer at the marker, so the person sees the answer
+     * and not the next turn of a conversation that is not happening.
+     *
+     * Both forms of each are listed: on its own line, which is how a role marker is written, and bare, which is what
+     * survives when the marker's special token is dropped. The cost of the bare words is real and known: an answer
+     * that uses the word "user" or "assistant" in a sentence is cut there. It is listed because a truncated answer is
+     * a smaller fault than a bubble with a role word in it.
+     */
+    public static List<String> stopSequences() {
+        String[] words = {"assistant", "Assistant", "user", "User", "Lisa:",
+                "<|im_start|>", "<|im_end|>", "<|endoftext|>"};
+        List<String> out = new ArrayList<String>();
+        for (String w : words) {
+            out.add("\n" + w);
+            out.add(w);
+        }
+        return out;
+    }
+
+    /** The body sent to the local server, in one place so a test can read exactly what goes out. */
+    public static Map<String, Object> requestBody(List<ChatMessage> messages, GenParams params) {
+        List<Object> msgs = new ArrayList<Object>();
+        for (ChatMessage m : messages) msgs.add(Json.map("role", m.role, "content", m.content));
+        return Json.map(
+                "model", "local",
+                "messages", msgs,
+                "stream", Boolean.TRUE,
+                "max_tokens", params.maxTokens,
+                "temperature", params.temperature,
+                // A guard against the small model settling into a loop. It does not fix a bad prompt on its own;
+                // with the persona below it keeps a long answer from repeating one word to the token limit.
+                "repeat_penalty", 1.1,
+                "top_p", 0.9,
+                "stop", stopSequences());
+    }
+
     @Override
     public void generate(List<ChatMessage> messages, GenParams params, TokenListener listener) {
         cancelled.set(false);
@@ -216,19 +258,7 @@ public final class LlamaCppEngine implements InferenceEngine {
         }
         HttpURLConnection conn = null;
         try {
-            List<Object> msgs = new ArrayList<Object>();
-            for (ChatMessage m : messages) msgs.add(Json.map("role", m.role, "content", m.content));
-            Map<String, Object> body = Json.map(
-                    "model", "local",
-                    "messages", msgs,
-                    "stream", Boolean.TRUE,
-                    "max_tokens", params.maxTokens,
-                    "temperature", params.temperature,
-                    // A guard against the small model settling into a loop. It does not fix a bad prompt on its own;
-                    // with the persona below it keeps a long answer from repeating one word to the token limit.
-                    "repeat_penalty", 1.1,
-                    "top_p", 0.9);
-            byte[] payload = Json.write(body).getBytes(StandardCharsets.UTF_8);
+            byte[] payload = Json.write(requestBody(messages, params)).getBytes(StandardCharsets.UTF_8);
             conn = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/v1/chat/completions").openConnection();
             activeConnection = conn;
             conn.setRequestMethod("POST");

@@ -97,15 +97,14 @@ public final class ConversationIndex {
             String title = c.displayTitle().toLowerCase();
             for (String t : matched) if (matchesWord(title, t)) titleScore += 3;
             double score = titleScore + matched.size() + recency;
-            String bestText = null;
-            double best = 0;
-            for (Message m : c.messages) {
-                if (m.text == null) continue;
-                double n = 0;
-                for (String t : matched) if (matchesWord(m.text.toLowerCase(), t)) n += 1;
-                if (n > best) { best = n; bestText = m.text; }
-            }
-            String snippet = snippetAround(bestText == null ? c.displayTitle() : bestText, matched);
+            // A source has to be an answer. Choosing the best-matching message handed the model the question back,
+            // because the question is the message that contains the question, and a 7B shown a quoted duplicate of
+            // the question it is about to answer continues the transcript instead of answering. So the snippet is the
+            // assistant's reply that followed the matched question, and a conversation that has not been answered yet
+            // is not a source at all.
+            String answer = answerAfter(c, matched);
+            if (answer == null) continue;
+            String snippet = snippetAround(answer, matched);
             hits.add(new Hit(c.id, c.displayTitle(), shortDate(c.updated), snippet, score));
         }
         hits.sort(Comparator.comparingDouble((Hit h) -> h.score).reversed());
@@ -134,6 +133,35 @@ public final class ConversationIndex {
      */
     static boolean isEvidence(List<String> matched) {
         return matched.size() >= 2;
+    }
+
+    /**
+     * The assistant message that follows the first question matching one of the terms, or null when there is none.
+     *
+     * This is the rule that makes a source worth reading: a question on its own is not knowledge, and an answer is
+     * only about the question it replied to.
+     */
+    public static String answerAfter(Conversation c, List<String> terms) {
+        boolean asked = false;
+        for (Message m : c.messages) {
+            if (m.text == null) continue;
+            if ("user".equals(m.role)) {
+                for (String t : terms) {
+                    if (matchesWord(m.text.toLowerCase(), t)) { asked = true; break; }
+                }
+            } else if (asked) {
+                return m.text;
+            }
+        }
+        // The answer itself can be the message that matched, when the question did not use the same words ("which
+        // hotel are we staying in" against an answer about the Cecil hotel). An answer is still an answer.
+        for (Message m : c.messages) {
+            if (m.text == null || !"assistant".equals(m.role)) continue;
+            for (String t : terms) {
+                if (matchesWord(m.text.toLowerCase(), t)) return m.text;
+            }
+        }
+        return null;
     }
 
     /** Whether any word of the text matches the term on its boundaries. */

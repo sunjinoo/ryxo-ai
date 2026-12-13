@@ -154,6 +154,73 @@ public final class TestMain {
 
 
     /**
+     * History injection is off unless something switches it on, and when it is on a source has to be an answer.
+     *
+     * The switch is the whole of this: a captured run showed the injected line quoting the question back, because
+     * the snippet was chosen by which message matched best and the question is the message with the question in it.
+     * The model read that as a transcript and printed a role word into the answer.
+     */
+    private static boolean historyInjectionIsOff() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-inject-test");
+            com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
+            com.ryxo.ai.chat.Conversation earlier = store.create("");
+            earlier.messages.add(com.ryxo.ai.chat.Message.user("What is the capital of France?"));
+            earlier.messages.add(com.ryxo.ai.chat.Message.assistant("The capital of France is Paris.", "test"));
+            store.save(earlier);
+            com.ryxo.ai.chat.Conversation unanswered = store.create("");
+            unanswered.messages.add(com.ryxo.ai.chat.Message.user("What is the capital of Belgium?"));
+            store.save(unanswered);
+            com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
+            com.ryxo.ai.chat.ContextBuilder.HistoryLookup old = com.ryxo.ai.chat.ContextBuilder.historyLookup;
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> index.recall(q, 3, except);
+            com.ryxo.ai.chat.Conversation now = new com.ryxo.ai.chat.Conversation("now");
+            now.messages.add(com.ryxo.ai.chat.Message.user("What is the capital of France?"));
+
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = false;
+            com.ryxo.ai.chat.ContextBuilder.Context off =
+                    com.ryxo.ai.chat.ContextBuilder.build(now, "What is the capital of France?", 3584, null, null, null);
+            boolean ok = off.usedSources.isEmpty()
+                    && !off.messages.get(0).content.contains("From the user's other conversations");
+
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = true;
+            com.ryxo.ai.chat.ContextBuilder.Context on =
+                    com.ryxo.ai.chat.ContextBuilder.build(now, "What is the capital of France?", 3584, null, null, null);
+            ok &= !on.usedSources.isEmpty()
+                    && on.messages.get(0).content.contains("The capital of France is Paris.")
+                    && !on.messages.get(0).content.contains(": \"What is the capital of France?\"");
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = false;
+            com.ryxo.ai.chat.ContextBuilder.historyLookup = old;
+
+            // A conversation that has not been answered is not a source, however well it matches.
+            ok &= index.search("capital belgium", 3).isEmpty();
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+    /** The request that goes to the local server carries the stop sequences, so an answer ends instead of wandering. */
+    private static boolean requestCarriesStops() {
+        java.util.List<com.ryxo.ai.engine.ChatMessage> msgs = new java.util.ArrayList<com.ryxo.ai.engine.ChatMessage>();
+        msgs.add(com.ryxo.ai.engine.ChatMessage.system("persona"));
+        msgs.add(com.ryxo.ai.engine.ChatMessage.user("What is 26 plus 16?"));
+        com.ryxo.ai.engine.GenParams params = com.ryxo.ai.engine.GenParams.defaults();
+        java.util.Map<String, Object> body = com.ryxo.ai.engine.LlamaCppEngine.requestBody(msgs, params);
+        java.util.List<String> stop = com.ryxo.ai.core.Json.strList(body.get("stop"));
+        boolean ok = stop.contains("\nassistant") && stop.contains("assistant")
+                && stop.contains("\nuser") && stop.contains("user")
+                && stop.contains("Lisa:") && stop.contains("<|im_start|>") && stop.contains("<|im_end|>");
+        java.util.List<Object> sent = com.ryxo.ai.core.Json.arr(body.get("messages"));
+        ok &= sent.size() == 2 && "system".equals(com.ryxo.ai.core.Json.str(
+                com.ryxo.ai.core.Json.obj(sent.get(0)).get("role"), ""));
+        return ok;
+    }
+
+
+    /**
      * Rename, pin, folder, archive and delete must survive a restart, which is a new store reading the same folder.
      * The row menu in the sidebar writes exactly these fields, so this fails if one of them stops being written, if
      * a deliberate title is renamed over, or if delete leaves the file behind.
@@ -488,6 +555,8 @@ public final class TestMain {
         try {
             com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> java.util.Arrays.asList(
                     "From the conversation \"Bakery receipts\" (2026-12-01): \"58mm wide receipt\"");
+            // The mechanism, not the default: injection ships off, so a test of what it does has to switch it on.
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = true;
             com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("t");
             com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
                     c, "what did we decide about receipts", 2048, null, new java.util.ArrayList<String>(), null);
@@ -495,6 +564,7 @@ public final class TestMain {
             boolean ok = system.contains("Bakery receipts") && system.contains("58mm wide receipt")
                     && ctx.usedSources.size() > 0;
             com.ryxo.ai.chat.ContextBuilder.historyLookup = null;
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = false;
             return ok;
         } catch (Exception e) {
             return false;
@@ -519,19 +589,22 @@ public final class TestMain {
             store.save(bakery);
             com.ryxo.ai.chat.Conversation trip = store.create("m1");
             trip.messages.add(com.ryxo.ai.chat.Message.user("Plan the trip to Alexandria next month"));
-            trip.messages.add(com.ryxo.ai.chat.Message.user("We booked the Cecil hotel in Alexandria for the weekend."));
+            trip.messages.add(com.ryxo.ai.chat.Message.assistant("We booked the Cecil hotel in Alexandria for the weekend.", "m1"));
             trip.title = "Alexandria trip";
             store.save(trip);
             com.ryxo.ai.chat.Conversation car = store.create("m1");
-            car.messages.add(com.ryxo.ai.chat.Message.user("The garage said the brakes need replacing before winter."));
+            car.messages.add(com.ryxo.ai.chat.Message.user("What did the garage say about the car?"));
+            car.messages.add(com.ryxo.ai.chat.Message.assistant("The garage said the brakes need replacing before winter.", "m1"));
             car.title = "Car service";
             store.save(car);
             com.ryxo.ai.chat.Conversation cat = store.create("m1");
-            cat.messages.add(com.ryxo.ai.chat.Message.user("She takes half a tablet every morning with food."));
+            cat.messages.add(com.ryxo.ai.chat.Message.user("When does the cat take her medicine?"));
+            cat.messages.add(com.ryxo.ai.chat.Message.assistant("She takes half a tablet every morning with food.", "m1"));
             cat.title = "The cat's medicine";
             store.save(cat);
             com.ryxo.ai.chat.Conversation factory = store.create("m1");
-            factory.messages.add(com.ryxo.ai.chat.Message.user("\u0627\u0644\u0645\u0635\u0646\u0639 \u062c\u0627\u0647\u0632 \u0648\u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0634\u0647\u0631\u064a \u064a\u0648\u0645 \u0627\u0644\u062e\u0645\u064a\u0633."));
+            factory.messages.add(com.ryxo.ai.chat.Message.user("\u0627\u0645\u062a\u0649 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0634\u0647\u0631\u064a\u061f"));
+            factory.messages.add(com.ryxo.ai.chat.Message.assistant("\u0627\u0644\u0645\u0635\u0646\u0639 \u062c\u0627\u0647\u0632 \u0648\u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0634\u0647\u0631\u064a \u064a\u0648\u0645 \u0627\u0644\u062e\u0645\u064a\u0633.", "m1"));
             factory.title = "\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0645\u0635\u0646\u0639";
             store.save(factory);
             com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
@@ -542,7 +615,7 @@ public final class TestMain {
                     index.search("what width did we pick for the bakery receipt", 3);
             // The citation names the conversation the way the sidebar does now, and quotes the line that matched.
             ok &= !hits.isEmpty() && hits.get(0).conversationId.equals(bakery.id)
-                    && hits.get(0).citation().contains("thermal printer");
+                    && hits.get(0).citation().contains("58mm wide");
 
             // One word is not evidence, even when it is the right word: this question names the car but matches only
             // "brakes", and injecting the passage on that alone is how a small model ends up answering about brakes.
@@ -2208,6 +2281,7 @@ public final class TestMain {
             com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
             com.ryxo.ai.chat.Conversation c = store.create("m");
             c.messages.add(com.ryxo.ai.chat.Message.user("What is 100 minus 37?"));
+            c.messages.add(com.ryxo.ai.chat.Message.assistant("100 minus 37 is 63.", "test"));
             store.save(c);
             com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
             java.util.List<String> withoutExclusion = index.recall("What is 100 minus 37?", 3);
@@ -2241,6 +2315,7 @@ public final class TestMain {
         try {
             com.ryxo.ai.chat.ContextBuilder.historyLookup = (q, except) -> java.util.Arrays.asList(
                     "From the conversation \"Bakery receipts\" (2026-12-01): \"58mm wide receipt\"");
+            com.ryxo.ai.chat.ContextBuilder.historyInjection = true;
             com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("other-conversation");
             com.ryxo.ai.chat.ContextBuilder.Context ctx = com.ryxo.ai.chat.ContextBuilder.build(
                     c, "what did we decide about receipts", 2048, null, new java.util.ArrayList<String>(), null);
@@ -2360,6 +2435,8 @@ public final class TestMain {
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
         check("a conversation is named with the question as asked", conversationName(), "");
         check("the reply language rule names both languages and both directions", replyLanguageRule(), "");
+        check("history injection is off, and a source has to be an answer", historyInjectionIsOff(), "");
+        check("the engine request carries stop sequences", requestCarriesStops(), "");
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");

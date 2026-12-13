@@ -27,6 +27,20 @@ public final class ContextBuilder {
 
     public static volatile HistoryLookup historyLookup;
 
+    /**
+     * Whether earlier conversations are put in front of the model at all. Off, and the search is never run.
+     *
+     * It is off because a captured run showed what it was feeding a 7B: the snippet was chosen by which message
+     * matched best, and the question is the message that contains the question, so the model was handed a quoted
+     * duplicate of the question it was about to answer, labelled as an earlier conversation, with no answer in it.
+     * The model continued the transcript and printed a role word into the answer.
+     *
+     * The code stays behind this switch. When it comes back, a source must be an answer - the assistant message that
+     * followed the matched question - and a conversation with no answer is not a source. That rule lives in
+     * ConversationIndex, and the tests hold it there whether or not this switch is on.
+     */
+    public static volatile boolean historyInjection = false;
+
     public static final class Context {
         public final List<ChatMessage> messages;
         public final int tokens;
@@ -91,7 +105,7 @@ public final class ContextBuilder {
                 usedSources.add(s);
             }
         }
-        if (historyLookup != null) {
+        if (historyInjection && historyLookup != null) {
             java.util.List<String> earlier = historyLookup.recall(userText, c == null ? "" : c.id);
             if (earlier != null && !earlier.isEmpty()) {
                 // The model is not asked to name the conversation. A citation written by the model is one the app
