@@ -202,6 +202,32 @@ public final class TestMain {
     }
 
 
+    /**
+     * An answer with nothing in it is recognised, asked for once more, and then said in words.
+     *
+     * The classifier is what is tested here: the retry itself needs a running engine, and this machine has neither an
+     * engine nor a model. What the test can prove is that the three shapes that draw an empty bubble are caught, that a
+     * real answer is not caught, and that the sentence shown in their place exists in both languages.
+     */
+    private static boolean emptyAnswerIsHandled() {
+        boolean ok = com.ryxo.ai.chat.ChatService.isEmptyAnswer("", "")
+                && com.ryxo.ai.chat.ChatService.isEmptyAnswer("   \n\t ", "")
+                && com.ryxo.ai.chat.ChatService.isEmptyAnswer("```\n```", "")
+                && com.ryxo.ai.chat.ChatService.isEmptyAnswer("```", "")
+                && com.ryxo.ai.chat.ChatService.isEmptyAnswer(null, " \n ");
+        ok &= !com.ryxo.ai.chat.ChatService.isEmptyAnswer("The answer is 42.", "")
+                && !com.ryxo.ai.chat.ChatService.isEmptyAnswer("", "42")
+                && !com.ryxo.ai.chat.ChatService.isEmptyAnswer("```\nint x = 1;\n```", "");
+        // Read the two tables from the classpath rather than switching the interface language: another test reads
+        // Persona names straight out of the English table and depends on the catalogue not being loaded.
+        String en = tableWord("/i18n/en.tsv", "chat.modelStopped");
+        String ar = tableWord("/i18n/ar.tsv", "chat.modelStopped");
+        ok &= !en.isEmpty() && !ar.isEmpty() && !en.equals(ar)
+                && ar.codePoints().anyMatch(ch -> ch >= 0x0600 && ch <= 0x06FF);
+        return ok;
+    }
+
+
     /** The request that goes to the local server carries the stop sequences, so an answer ends instead of wandering. */
     private static boolean requestCarriesStops() {
         java.util.List<com.ryxo.ai.engine.ChatMessage> msgs = new java.util.ArrayList<com.ryxo.ai.engine.ChatMessage>();
@@ -2353,6 +2379,17 @@ public final class TestMain {
     }
 
     /** One value from the shipped English table, by key. Empty when the key is not there. */
+    private static String tableWord(String resource, String key) {
+        try (java.io.InputStream in = TestMain.class.getResourceAsStream(resource)) {
+            if (in == null) return "";
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                int tab = line.indexOf('\t');
+                if (tab > 0 && line.substring(0, tab).equals(key)) return line.substring(tab + 1).trim();
+            }
+        } catch (Exception ignored) { }
+        return "";
+    }
+
     private static String englishWord(String key) {
         try (java.io.InputStream in = TestMain.class.getResourceAsStream("/i18n/en.tsv")) {
             if (in == null) return "";
@@ -2441,6 +2478,7 @@ public final class TestMain {
         check("the reply language rule names both languages and both directions", replyLanguageRule(), "");
         check("history injection is off, and a source has to be an answer", historyInjectionIsOff(), "");
         check("the engine request carries stop sequences", requestCarriesStops(), "");
+        check("an empty answer is recognised and has a sentence of its own", emptyAnswerIsHandled(), "");
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");

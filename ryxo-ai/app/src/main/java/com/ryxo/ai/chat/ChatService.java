@@ -32,6 +32,8 @@ public final class ChatService {
     private final Settings settings;
     private Supplier<List<String>> knowledgeSnippets = ArrayList::new;
     private volatile boolean busy;
+    /** True from a Stop press until the next turn starts: a stopped answer is not an empty answer to ask again. */
+    private volatile boolean stopped;
 
     public ChatService(ConversationStore store, MemoryStore memory, EngineManager engines, ModelManager models,
                        Settings settings) {
@@ -78,44 +80,22 @@ public final class ChatService {
         run(c, cb);
     }
 
-    public void stop() { engines.cancel(); }
+    public void stop() { stopped = true; engines.cancel(); }
 
     private void run(Conversation c, Stream cb) {
         if (busy) {
             cb.onError(com.ryxo.ai.chat.Persona.t("busy"));
             return;
         }
-        ModelSpec active = activeModel();
+        stopped = false;
+        final ModelSpec active = activeModel();
         int budget = Math.max(512, settings.getInt("models.contextTokens", 4096) - settings.getInt("models.maxTokens", 512));
-        ContextBuilder.Context ctx = ContextBuilder.build(c, lastUserText(c), budget, memory,
+        final ContextBuilder.Context ctx = ContextBuilder.build(c, lastUserText(c), budget, memory,
                 knowledgeSnippets == null ? new ArrayList<String>() : knowledgeSnippets.get(), null);
-        StringBuilder out = new StringBuilder();
         busy = true;
         Thread worker = new Thread(() -> {
             try {
-                engines.generate(ctx.messages, new TokenListener() {
-                    @Override public void onToken(String piece) {
-                        out.append(piece);
-                        cb.onToken(piece);
-                    }
-
-                    @Override public void onDone(String full) {
-                        String text = full == null || full.isEmpty() ? out.toString() : full;
-                        Message assistant = Message.assistant(text.trim(), active == null ? "" : active.name);
-                        if (!assistant.text.isEmpty()) {
-                            c.messages.add(assistant);
-                            store.save(c);
-                            EventBus.publish(EventBus.CONVERSATION, c);
-                        }
-                        busy = false;
-                        cb.onDone(assistant, ctx);
-                    }
-
-                    @Override public void onError(String message) {
-                        busy = false;
-                        cb.onError(message);
-                    }
-                });
+                ask(c, active, ctx, cb, 1);
             } catch (RuntimeException e) {
                 busy = false;
                 Log.error("chat", "turn failed", e);
@@ -124,6 +104,82 @@ public final class ChatService {
         }, "ryxo-chat-turn");
         worker.setDaemon(true);
         worker.start();
+    }
+
+    /**
+     * One ask, and what to do when the model comes back with nothing.
+     *
+     * Nothing is a real answer a model gives: it can produce only whitespace, or a pair of code fences with nothing
+     * between them, or be stopped on its first token by the stop sequences the request carries. The screen showed an
+     * empty bubble for that - the log counted the characters before trimming, so it said 21 while the person saw
+     * nothing. So an empty answer is asked once more, the identical request; if the second one is empty too, the
+     * bubble says so in one plain sentence and that sentence is saved, so the transcript never holds an empty bubble
+     * and the log and the screen agree.
+     *
+     * The retry is the same mechanism the language check will use: one more ask, no loop, and every retry writes a
+     * line to the log so the count is a fact rather than an impression.
+     */
+    private void ask(Conversation c, ModelSpec active, ContextBuilder.Context ctx, Stream cb, int attempt) {
+        final StringBuilder out = new StringBuilder();
+        engines.generate(ctx.messages, new TokenListener() {
+            @Override public void onToken(String piece) {
+                out.append(piece);
+                cb.onToken(piece);
+            }
+
+            @Override public void onDone(String full) {
+                String answer = full == null || full.isEmpty() ? out.toString() : full;
+                if (stopped) {
+                    // The person pressed Stop. Nothing is asked again, and an answer that never started leaves no
+                    // empty bubble behind: the pending bubble goes away and no message is saved.
+                    busy = false;
+                    if (answer.trim().isEmpty()) cb.onError("");
+                    else finish(c, active, ctx, cb, answer);
+                    return;
+                }
+                if (isEmptyAnswer(full, out.toString())) {
+                    if (attempt == 1) {
+                        Log.info("chat", "the model returned nothing, asking once more (conversation " + c.id + ")");
+                        ask(c, active, ctx, cb, 2);
+                        return;
+                    }
+                    Log.warn("chat", "the model returned nothing twice; the bubble says so (conversation " + c.id + ")");
+                    answer = com.ryxo.ai.core.I18n.t("chat.modelStopped");
+                }
+                finish(c, active, ctx, cb, answer);
+            }
+
+            @Override public void onError(String message) {
+                busy = false;
+                cb.onError(message);
+            }
+        });
+    }
+
+    /** Saves the answer and hands it to the screen, which is the one place a turn ends. */
+    private void finish(Conversation c, ModelSpec active, ContextBuilder.Context ctx, Stream cb, String text) {
+        Message assistant = Message.assistant(text.trim(), active == null ? "" : active.name);
+        c.messages.add(assistant);
+        store.save(c);
+        EventBus.publish(EventBus.CONVERSATION, c);
+        busy = false;
+        cb.onDone(assistant, ctx);
+    }
+
+    /**
+     * Whether the model's reply has nothing in it that a bubble can show.
+     *
+     * Three shapes look like an answer and draw nothing: nothing at all, whitespace only, and code fences with nothing
+     * between them - the bubble splits on the fences and finds no text. The stop sequences the request carries can
+     * produce the first of those on their own, by ending an answer on its first token, which is why this is checked
+     * rather than assumed.
+     */
+    public static boolean isEmptyAnswer(String full, String streamed) {
+        String text = full == null || full.isEmpty() ? streamed : full;
+        if (text == null) return true;
+        String t = text.trim();
+        if (t.isEmpty()) return true;
+        return t.replace("```", "").trim().isEmpty();
     }
 
     private ModelSpec activeModel() {

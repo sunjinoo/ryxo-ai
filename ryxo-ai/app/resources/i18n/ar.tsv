@@ -349,6 +349,7 @@ chat.droppedFile	الملف اللي وقعته اتضاف للرسالة
 chat.copied	اتنقل {n} حرف
 chat.thinking	ليزا بتفكر
 chat.ready	جاهز
+chat.modelStopped	الموديل وقف قبل ما يجاوب.
 engine.noModel	مفيش موديل شغال
 image.msgNoRuntime	توليد الصور يحتاج بيئة stable-diffusion.cpp، وهي غير منصّبة. ثبّتها من صفحة الموديلات، قسم توليد الصور.
 image.msgNoModel	توليد الصور يحتاج موديل صور مرخّصاً، وهو غير منصّب. ثبّته من صفحة الموديلات، قسم توليد الصور.
