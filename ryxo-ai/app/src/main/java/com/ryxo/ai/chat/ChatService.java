@@ -4,6 +4,7 @@ import com.ryxo.ai.core.EventBus;
 import com.ryxo.ai.core.Log;
 import com.ryxo.ai.core.Settings;
 import com.ryxo.ai.core.Util;
+import com.ryxo.ai.engine.ChatMessage;
 import com.ryxo.ai.engine.EngineManager;
 import com.ryxo.ai.engine.TokenListener;
 import com.ryxo.ai.memory.MemoryStore;
@@ -137,6 +138,16 @@ public final class ChatService {
                     else finish(c, active, ctx, cb, answer);
                     return;
                 }
+                // The language net: a single sentence in the instructions held English in every captured answer, but
+                // the same sentence once produced a Russian answer, so a wrong script is asked for once more with a
+                // single sentence naming one language. A deliberate cancel never reaches here, and an answer with no
+                // letters in it - a bare number - is not a wrong language.
+                if (!isEmptyAnswer(full, out.toString()) && attempt == 1 && wrongLanguage(lastUserText(c), answer)) {
+                    Log.info("chat", "retry kind=language: the answer came back in another script, asking once more "
+                            + "(conversation " + c.id + ")");
+                    ask(c, active, onlyLanguage(ctx, scriptOf(lastUserText(c))), cb, 2);
+                    return;
+                }
                 if (isEmptyAnswer(full, out.toString())) {
                     if (attempt == 1) {
                         Log.info("chat", "retry kind=empty: the model returned nothing, asking once more (conversation " + c.id + ")");
@@ -170,6 +181,46 @@ public final class ChatService {
                 finish(c, active, ctx, cb, keptPartial(partial));
             }
         });
+    }
+
+    /** The script a text is written in: "ar", "latin", or "" when it has no letters at all (a bare number). */
+    public static String scriptOf(String text) {
+        if (text == null) return "";
+        int arabic = 0;
+        int latin = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch >= '\u0600' && ch <= '\u06FF') arabic++;
+            else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) latin++;
+        }
+        if (arabic == 0 && latin == 0) return "";
+        return arabic >= latin ? "ar" : "latin";
+    }
+
+    /**
+     * Whether the answer came back in a different script from the question.
+     *
+     * Nothing is claimed when either side has no letters: "42" is not an English answer or an Arabic one, and asking
+     * again because a number has no letters would double every bare number the model gives.
+     */
+    public static boolean wrongLanguage(String question, String answer) {
+        String q = scriptOf(question);
+        String a = scriptOf(answer);
+        return !q.isEmpty() && !a.isEmpty() && !q.equals(a);
+    }
+
+    /** The same context with one sentence added to the instructions, naming the one language to answer in. */
+    private ContextBuilder.Context onlyLanguage(ContextBuilder.Context ctx, String script) {
+        String line = "ar".equals(script)
+                ? "\n\nReply only in Arabic."
+                : "\n\nReply only in English.";
+        List<ChatMessage> messages = new ArrayList<ChatMessage>(ctx.messages);
+        if (!messages.isEmpty() && "system".equals(messages.get(0).role)) {
+            messages.set(0, ChatMessage.system(messages.get(0).content + line));
+        } else {
+            messages.add(0, ChatMessage.system(line.trim()));
+        }
+        return new ContextBuilder.Context(messages, ctx.tokens, ctx.usedMemory, ctx.usedSources, ctx.usedSummary);
     }
 
     /** Saves the answer and hands it to the screen, which is the one place a turn ends. */

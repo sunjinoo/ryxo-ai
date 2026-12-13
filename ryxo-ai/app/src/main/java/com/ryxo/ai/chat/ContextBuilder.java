@@ -71,10 +71,11 @@ public final class ContextBuilder {
             + "Your name in Arabic is ليزا, always written exactly that way and never ليث, "
             + "ليسا or any other spelling. If the user asks your name, answer ليزا. "
             + "When the male voice is selected the voice is called أليكس, spelled exactly that way. "
-            // The reply language drifted in a captured run: the same sum was answered in Russian on one ask and in
-            // English on the next. Naming both languages and both directions is what holds a small model to it.
-            + "Answer in the language of the user's last message and never in another language: Arabic in, Arabic out; "
-            + "English in, English out. Be direct and useful. "
+            // One sentence, and it stays one sentence. A version that named both languages and both directions
+            // ("Arabic in, Arabic out; English in, English out") measured worse on the same eleven asks: two answers
+            // in the wrong script where this one had none, and 26 plus 16 answered 72 twice where this one answered
+            // 42 twice. Naming a list of languages invites a model to walk through them.
+            + "Answer in the language the user writes in. Be direct and useful. "
             + "Never invent facts, file contents, numbers or sources. When you do not know something, say so plainly. "
             + "Egyptian Arabic should read the way people speak it, not formal written Arabic.";
 

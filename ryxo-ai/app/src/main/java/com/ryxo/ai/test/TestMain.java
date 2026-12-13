@@ -144,12 +144,12 @@ public final class TestMain {
      * forbids a third language. The Russian reply came from a build whose only rule was one clause long.
      */
     private static boolean replyLanguageRule() {
-        String p = com.ryxo.ai.chat.ContextBuilder.PERSONA;
-        String lower = p.toLowerCase();
-        return lower.contains("language of the user's last message")
-                && lower.contains("arabic in, arabic out")
-                && lower.contains("english in, english out")
-                && lower.contains("never in another language");
+        String p = com.ryxo.ai.chat.ContextBuilder.PERSONA.toLowerCase();
+        // One sentence, and not the one that named a list of languages: measured on the same eleven asks, the
+        // enumerated version produced two answers in the wrong script and turned 26 plus 16 into 72 twice.
+        return p.contains("answer in the language the user writes in")
+                && !p.contains("arabic in, arabic out")
+                && !p.contains("english in, english out");
     }
 
 
@@ -229,6 +229,12 @@ public final class TestMain {
         ok &= kept != null && kept.startsWith("The answer is 4") && kept.length() > "The answer is 4".length();
         ok &= com.ryxo.ai.chat.ChatService.keptPartial("   ") == null
                 && com.ryxo.ai.chat.ChatService.keptPartial(null) == null;
+        // The language net: a wrong script is caught, and a bare number is not a wrong script.
+        ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("What is 17 times 3?", "\u0661\u0667 \u0636\u0631\u0628 \u0663 \u064A\u0633\u0627\u0648\u064A \u0665\u0661");
+        ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("\u0625\u064A\u0647 \u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631\u061F", "Cairo is the capital.");
+        ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("What is 26 plus 16?", "42");
+        ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("What is 26 plus 16?", "26 plus 16 is 42.");
+        ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("\u0625\u064A\u0647 \u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631\u061F", "\u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631 \u0647\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629.");
         String cutEn = tableWord("/i18n/en.tsv", "chat.cutShort");
         String cutAr = tableWord("/i18n/ar.tsv", "chat.cutShort");
         ok &= !cutEn.isEmpty() && !cutAr.isEmpty() && !cutEn.equals(cutAr)
@@ -2484,7 +2490,7 @@ public final class TestMain {
                         "my name is Mohamed. Then say hello in one short sentence.")));
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
         check("a conversation is named with the question as asked", conversationName(), "");
-        check("the reply language rule names both languages and both directions", replyLanguageRule(), "");
+        check("the instructions hold one language, and the list of languages is gone", replyLanguageRule(), "");
         check("history injection is off, and a source has to be an answer", historyInjectionIsOff(), "");
         check("the engine request carries stop sequences", requestCarriesStops(), "");
         check("an empty answer is recognised and has a sentence of its own", emptyAnswerIsHandled(), "");
