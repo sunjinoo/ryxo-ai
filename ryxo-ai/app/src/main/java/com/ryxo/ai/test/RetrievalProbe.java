@@ -99,7 +99,7 @@ public final class RetrievalProbe {
 
     private static double[] row(ConversationIndex index, String group, String question) {
         List<String> terms = ConversationIndex.terms(question);
-        List<ConversationIndex.Hit> hits = index.search(question, 3);
+        List<ConversationIndex.Hit> hits = index.search(question, 3, "");
         double best = hits.isEmpty() ? 0 : hits.get(0).score;
         String title = hits.isEmpty() ? "" : hits.get(0).title;
         System.out.println("| " + group + " | " + question + " | " + String.join(" ", terms) + " | " + best + " | "

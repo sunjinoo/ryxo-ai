@@ -5,15 +5,16 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Gives a conversation a name a person would recognise: what the conversation was about, in a few words, rather than
- * the first thirty characters of the first message.
+ * Names a conversation the way the person would say it: the question they asked, shortened if it is long.
+ *
+ * This used to take the small words out and join the five that were left, which turned "how many legs does a spider
+ * have" into "Many legs spider have". That is a machine's idea of a title, and the owner reads that list every time
+ * he opens the app, so the name is now his own words and nothing clever is done to them.
  */
 public final class ConversationNaming {
 
-    private static final List<String> FILLER = Arrays.asList(
-            "please", "can", "could", "would", "you", "i", "want", "need", "help", "me", "my", "the", "a", "an",
-            "to", "for", "with", "about", "how", "do", "does", "is", "are", "it", "this", "that", "and",
-            "ممكن", "عايز", "عاوز", "عايزة", "محتاج", "محتاجة", "ساعدني", "لو", "سمحت", "ازاي", "إزاي", "في", "من");
+    /** Long enough for a real question, short enough for the sidebar. */
+    private static final int TITLE_MAX = 42;
 
     private ConversationNaming() { }
 
@@ -26,44 +27,22 @@ public final class ConversationNaming {
             }
         }
         if (first == null) return com.ryxo.ai.core.I18n.t("chat.conversationTitle", "date", shortDate(c.created));
-        String subject = first.trim();
-        for (String marker : new String[]{"remember that ", "remember: ", "remember ", "note that ", "keep in mind that ",
-                "افتكر إن ", "افتكر ان ", "افتكر ", "خلي بالك إن ", "خلي بالك ان ", "خلي بالك ", "فاكر إن ", "فاكر "}) {
-            if (subject.toLowerCase().startsWith(marker)) {
-                subject = subject.substring(marker.length()).trim();
-                break;
-            }
+        String subject = first.replaceAll("\\s+", " ").trim();
+        if (subject.isEmpty()) return com.ryxo.ai.core.I18n.t("chat.conversationTitle", "date", shortDate(c.created));
+        if (subject.length() > TITLE_MAX) {
+            String cut = subject.substring(0, TITLE_MAX - 1);
+            int space = cut.lastIndexOf(' ');
+            if (space > TITLE_MAX / 2) cut = cut.substring(0, space);
+            subject = cut.trim() + "\u2026";
         }
-        String cleaned = ChatService.extractFact(subject);
-        if (cleaned.isEmpty()) cleaned = first;
-        cleaned = cleaned.replaceAll("\\s+", " ").trim();
-
-        List<String> words = new ArrayList<String>();
-        for (String w : cleaned.split(" ")) {
-            if (w.isEmpty()) continue;
-            if (FILLER.contains(w.toLowerCase())) continue;
-            words.add(w);
-            if (words.size() == 5) break;
-        }
-        String name = String.join(" ", words).trim();
-        if (name.isEmpty()) name = cleaned;
-        if (name.length() > 40) name = name.substring(0, 40).trim();
-        if (name.isEmpty()) return com.ryxo.ai.core.I18n.t("chat.conversationTitle", "date", shortDate(c.created));
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        return subject;
     }
 
-    /** True when the stored title is a raw truncation of the first message rather than a name. */
+    /** True when the stored title is not the name this conversation would get now. */
     public static boolean needsRenaming(Conversation c) {
         if (c.renamed) return false;
         if (c.title == null || c.title.trim().isEmpty()) return true;
-        if (c.title.length() > 42 || c.title.endsWith("...")) return true;
-        String lower = c.title.toLowerCase();
-        if (lower.startsWith("remember ") || lower.startsWith("note that ") || lower.startsWith("keep in mind ")
-                || c.title.startsWith("افتكر") || c.title.startsWith("خلي بالك")) return true;
-        for (Message m : c.messages) {
-            if (m.text != null && m.text.trim().startsWith(c.title.trim())) return true;
-        }
-        return false;
+        return !c.title.equals(name(c));
     }
 
     private static String shortDate(String iso) {

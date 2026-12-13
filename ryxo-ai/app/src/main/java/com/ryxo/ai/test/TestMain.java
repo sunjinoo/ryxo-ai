@@ -100,16 +100,56 @@ public final class TestMain {
         if (!failures.isEmpty()) System.exit(1);
     }
 
-    /** The sidebar name comes from the subject, not from the first thirty characters of the message. */
+    /**
+     * The sidebar name is the question as it was asked, shortened if it is long.
+     *
+     * The build before this one took the small words out and joined five of the rest, and the owner's list read
+     * "Many legs spider have" and "What capital of France". The last check here is that a title written by that build
+     * reads correctly now, without the conversation being saved again.
+     */
     private static boolean conversationName() {
         com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("n1");
         c.messages.add(com.ryxo.ai.chat.Message.user("Please can you help me build a bakery app that prints receipts"));
         String name = com.ryxo.ai.chat.ConversationNaming.name(c);
-        boolean ok = !name.startsWith("Please can you help me") && name.length() <= 42 && name.contains("bakery");
+        boolean ok = name.startsWith("Please can you help me build a bakery")
+                && name.length() <= 42 && name.endsWith("\u2026");
         com.ryxo.ai.chat.Conversation arabic = new com.ryxo.ai.chat.Conversation("n2");
-        arabic.messages.add(com.ryxo.ai.chat.Message.user("ممكن تساعدني أعمل تطبيق مخبز"));
+        arabic.messages.add(com.ryxo.ai.chat.Message.user("\u0645\u0645\u0643\u0646 \u062a\u0633\u0627\u0639\u062f\u0646\u064a \u0623\u0639\u0645\u0644 \u062a\u0637\u0628\u064a\u0642 \u0645\u062e\u0628\u0632"));
         String arName = com.ryxo.ai.chat.ConversationNaming.name(arabic);
-        return ok && arName.length() > 0 && arName.length() <= 42;
+        ok &= arName.equals("\u0645\u0645\u0643\u0646 \u062a\u0633\u0627\u0639\u062f\u0646\u064a \u0623\u0639\u0645\u0644 \u062a\u0637\u0628\u064a\u0642 \u0645\u062e\u0628\u0632");
+        // A short question is the title whole, with no words taken out.
+        com.ryxo.ai.chat.Conversation shortQ = new com.ryxo.ai.chat.Conversation("n3");
+        shortQ.messages.add(com.ryxo.ai.chat.Message.user("What is the capital of France?"));
+        ok &= "What is the capital of France?".equals(com.ryxo.ai.chat.ConversationNaming.name(shortQ));
+        // A title an older build wrote is not shown as it is, and nothing has to be rewritten on disk for that.
+        com.ryxo.ai.chat.Conversation legacy = new com.ryxo.ai.chat.Conversation("n4");
+        legacy.messages.add(com.ryxo.ai.chat.Message.user("how many legs does a spider have"));
+        legacy.title = "Many legs spider have";
+        ok &= "how many legs does a spider have".equals(legacy.displayTitle());
+        ok &= com.ryxo.ai.chat.ConversationNaming.needsRenaming(legacy);
+        // A title the owner typed wins over anything worked out from the message.
+        legacy.renamed = true;
+        legacy.title = "Spider question";
+        ok &= "Spider question".equals(legacy.displayTitle());
+        ok &= !com.ryxo.ai.chat.ConversationNaming.needsRenaming(legacy);
+        return ok;
+    }
+
+
+    /**
+     * The persona holds a reply to the language of the question, both ways round.
+     *
+     * This cannot prove what a model does - the smallest engine the app ships needs more memory than this machine
+     * has - so it proves the rule is in the instructions the model is sent, for Arabic and for English, and that it
+     * forbids a third language. The Russian reply came from a build whose only rule was one clause long.
+     */
+    private static boolean replyLanguageRule() {
+        String p = com.ryxo.ai.chat.ContextBuilder.PERSONA;
+        String lower = p.toLowerCase();
+        return lower.contains("language of the user's last message")
+                && lower.contains("arabic in, arabic out")
+                && lower.contains("english in, english out")
+                && lower.contains("never in another language");
     }
 
 
@@ -462,23 +502,69 @@ public final class TestMain {
     }
 
     /** Builds two conversations in a temp store and asks the index about one of them. */
+    /**
+     * What the history search offers as a source, on a fixture built here rather than a real conversation.
+     *
+     * The fixture is small on purpose: the rule under test is "two distinct words, matched on their boundaries",
+     * and it has to hold the same way on a machine with six conversations and on one with six hundred.
+     */
     private static boolean historyIndexWorks() {
         try {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-index-test");
             com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
-            com.ryxo.ai.chat.Conversation a = store.create("m1");
-            a.messages.add(com.ryxo.ai.chat.Message.user("I want the bakery app to print receipts on a thermal printer"));
-            a.messages.add(com.ryxo.ai.chat.Message.assistant("Then the receipt layout should be 58mm wide.", "m1"));
-            a.title = "Bakery receipts";
-            store.save(a);
-            com.ryxo.ai.chat.Conversation b = store.create("m1");
-            b.messages.add(com.ryxo.ai.chat.Message.user("Plan the trip to Alexandria next month"));
-            b.title = "Alexandria trip";
-            store.save(b);
+            com.ryxo.ai.chat.Conversation bakery = store.create("m1");
+            bakery.messages.add(com.ryxo.ai.chat.Message.user("I want the bakery app to print receipts on a thermal printer"));
+            bakery.messages.add(com.ryxo.ai.chat.Message.assistant("Then the receipt layout should be 58mm wide.", "m1"));
+            bakery.title = "Bakery receipts";
+            store.save(bakery);
+            com.ryxo.ai.chat.Conversation trip = store.create("m1");
+            trip.messages.add(com.ryxo.ai.chat.Message.user("Plan the trip to Alexandria next month"));
+            trip.messages.add(com.ryxo.ai.chat.Message.user("We booked the Cecil hotel in Alexandria for the weekend."));
+            trip.title = "Alexandria trip";
+            store.save(trip);
+            com.ryxo.ai.chat.Conversation car = store.create("m1");
+            car.messages.add(com.ryxo.ai.chat.Message.user("The garage said the brakes need replacing before winter."));
+            car.title = "Car service";
+            store.save(car);
+            com.ryxo.ai.chat.Conversation cat = store.create("m1");
+            cat.messages.add(com.ryxo.ai.chat.Message.user("She takes half a tablet every morning with food."));
+            cat.title = "The cat's medicine";
+            store.save(cat);
+            com.ryxo.ai.chat.Conversation factory = store.create("m1");
+            factory.messages.add(com.ryxo.ai.chat.Message.user("\u0627\u0644\u0645\u0635\u0646\u0639 \u062c\u0627\u0647\u0632 \u0648\u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0634\u0647\u0631\u064a \u064a\u0648\u0645 \u0627\u0644\u062e\u0645\u064a\u0633."));
+            factory.title = "\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0645\u0635\u0646\u0639";
+            store.save(factory);
             com.ryxo.ai.chat.ConversationIndex index = new com.ryxo.ai.chat.ConversationIndex(store);
-            java.util.List<com.ryxo.ai.chat.ConversationIndex.Hit> hits = index.search("what did we say about receipts", 3);
-            boolean ok = !hits.isEmpty() && hits.get(0).conversationId.equals(a.id)
-                    && hits.get(0).citation().contains("Bakery receipts");
+
+            boolean ok = true;
+
+            java.util.List<com.ryxo.ai.chat.ConversationIndex.Hit> hits =
+                    index.search("what width did we pick for the bakery receipt", 3);
+            // The citation names the conversation the way the sidebar does now, and quotes the line that matched.
+            ok &= !hits.isEmpty() && hits.get(0).conversationId.equals(bakery.id)
+                    && hits.get(0).citation().contains("thermal printer");
+
+            // One word is not evidence, even when it is the right word: this question names the car but matches only
+            // "brakes", and injecting the passage on that alone is how a small model ends up answering about brakes.
+            ok &= index.search("when do the brakes get replaced?", 3).isEmpty();
+            ok &= index.search("translate good morning into French", 3).isEmpty();
+            // "book" is inside "booked" as letters, not as a word.
+            ok &= index.search("recommend a book about the sea", 3).isEmpty();
+            ok &= !com.ryxo.ai.chat.ConversationIndex.matchesWord("we booked the cecil hotel", "book");
+            ok &= com.ryxo.ai.chat.ConversationIndex.matchesWord("two books about the sea", "book");
+
+            // Arabic: the article on the front of the word is the same word, and a different word is not.
+            ok &= com.ryxo.ai.chat.ConversationIndex.matchesWord(
+                    "\u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0634\u0647\u0631\u064a", "\u062a\u0642\u0631\u064a\u0631");
+            ok &= com.ryxo.ai.chat.ConversationIndex.matchesWord(
+                    "\u0643\u062a\u0627\u0628\u0647 \u0639\u0644\u0649 \u0627\u0644\u0637\u0627\u0648\u0644\u0629", "\u0643\u062a\u0627\u0628");
+            ok &= !com.ryxo.ai.chat.ConversationIndex.matchesWord("\u0628\u064a\u0636 \u0641\u064a \u0627\u0644\u062b\u0644\u0627\u062c\u0629", "\u0628\u064a\u062a");
+            java.util.List<com.ryxo.ai.chat.ConversationIndex.Hit> arabic =
+                    index.search("\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0645\u0635\u0646\u0639 \u062e\u0644\u0635\u061f", 3);
+            ok &= !arabic.isEmpty() && arabic.get(0).conversationId.equals(factory.id);
+            // The conversation being answered is never its own source.
+            ok &= index.search("\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0645\u0635\u0646\u0639 \u062e\u0644\u0635\u061f", 3, factory.id).isEmpty();
+
             com.ryxo.ai.core.Util.deleteTree(dir);
             return ok;
         } catch (Exception e) {
@@ -2272,7 +2358,8 @@ public final class TestMain {
                 String.valueOf(com.ryxo.ai.chat.ChatService.extractFact(
                         "my name is Mohamed. Then say hello in one short sentence.")));
         check("the same fact is stored once", duplicateMemoryIsOne(), "");
-        check("a conversation gets a readable name", conversationName(), "");
+        check("a conversation is named with the question as asked", conversationName(), "");
+        check("the reply language rule names both languages and both directions", replyLanguageRule(), "");
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");

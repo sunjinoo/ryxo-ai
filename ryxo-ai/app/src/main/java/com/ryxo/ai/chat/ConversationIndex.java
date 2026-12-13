@@ -67,35 +67,45 @@ public final class ConversationIndex {
         return search(query, max, "");
     }
 
-    /** The same, leaving one conversation out: the one being answered can never be its own source. */
+    /**
+     * Best passages for a question, most relevant first. Empty when nothing in the history matches.
+     *
+     * A conversation is offered as a source only when the match is evidence. Two things were wrong before: a term
+     * matched inside a longer word ("book" inside "booked"), which is an accident of letters rather than meaning, and
+     * a single common word was enough to inject a passage, which a small model will then try to use. Words are now
+     * compared on their boundaries, and one term has to be distinctive on this machine to count on its own.
+     */
     public List<Hit> search(String query, int max, String exceptConversationId) {
         List<String> terms = terms(query);
-        List<Conversation> all = store.list(true);
         List<Hit> hits = new ArrayList<Hit>();
         if (terms.isEmpty()) return hits;
+        List<Conversation> all = new ArrayList<Conversation>();
+        for (Conversation c : store.list(true)) {
+            if (exceptConversationId != null && !exceptConversationId.isEmpty() && exceptConversationId.equals(c.id)) continue;
+            all.add(c);
+        }
+        if (all.isEmpty()) return hits;
         int rank = 0;
         for (Conversation c : all) {
-            if (exceptConversationId != null && !exceptConversationId.isEmpty() && exceptConversationId.equals(c.id)) continue;
             rank++;
             double recency = 1.0 / (1.0 + 0.05 * rank);
+            List<String> matched = new ArrayList<String>();
+            for (String t : terms) if (matches(c, t)) matched.add(t);
+            if (matched.isEmpty()) continue;
+            if (!isEvidence(matched)) continue;
             double titleScore = 0;
             String title = c.displayTitle().toLowerCase();
-            for (String t : terms) if (title.contains(t)) titleScore += 3;
-            double best = 0;
+            for (String t : matched) if (matchesWord(title, t)) titleScore += 3;
+            double score = titleScore + matched.size() + recency;
             String bestText = null;
+            double best = 0;
             for (Message m : c.messages) {
                 if (m.text == null) continue;
-                String lower = m.text.toLowerCase();
-                double s = 0;
-                for (String t : terms) if (lower.contains(t)) s += 1;
-                if (s > best) {
-                    best = s;
-                    bestText = m.text;
-                }
+                double n = 0;
+                for (String t : matched) if (matchesWord(m.text.toLowerCase(), t)) n += 1;
+                if (n > best) { best = n; bestText = m.text; }
             }
-            double score = titleScore + best + (best > 0 ? recency : 0);
-            if (score <= 0) continue;
-            String snippet = snippetAround(bestText == null ? c.displayTitle() : bestText, terms);
+            String snippet = snippetAround(bestText == null ? c.displayTitle() : bestText, matched);
             hits.add(new Hit(c.id, c.displayTitle(), shortDate(c.updated), snippet, score));
         }
         hits.sort(Comparator.comparingDouble((Hit h) -> h.score).reversed());
@@ -107,10 +117,86 @@ public final class ConversationIndex {
         return recall(query, max, "");
     }
 
+    /** The same, leaving one conversation out: the one being answered can never be its own source. */
     public List<String> recall(String query, int max, String exceptConversationId) {
         List<String> out = new ArrayList<String>();
         for (Hit h : search(query, max, exceptConversationId)) out.add(h.citation());
         return out;
+    }
+
+    /**
+     * Whether the words that matched are evidence, rather than one word that happens to be common.
+     *
+     * Two distinct terms are the bar. One term is not evidence on its own, however rare it looks: rarity on a machine
+     * with six conversations is not rarity on a machine with six hundred, and a rule that leans on it behaves one way
+     * for a new user and another way after a month. A missed passage means the model answers from what it knows; a
+     * passage injected on a single common word is text the model will try to use for a question it does not answer.
+     */
+    static boolean isEvidence(List<String> matched) {
+        return matched.size() >= 2;
+    }
+
+    /** Whether any word of the text matches the term on its boundaries. */
+    static boolean matches(Conversation c, String term) {
+        if (matchesWord(c.displayTitle().toLowerCase(), term)) return true;
+        for (Message m : c.messages) {
+            if (m.text != null && matchesWord(m.text.toLowerCase(), term)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether the term appears in the text as a word of its own.
+     *
+     * Comparing whole words is the point: "book" is not in "booked", and "time" is not in "times". Two kinds of ending
+     * are allowed because they are the same word with a plural or a possessive, and in Arabic a prefix or a suffix is
+     * the same word with a particle attached: "تقرير" is in "التقرير", and "كتاب" is in "كتابه".
+     */
+    public static boolean matchesWord(String text, String term) {
+        String t = normalize(term);
+        if (t.isEmpty()) return false;
+        for (String word : text.split("[^\\p{L}\\p{N}_]+")) {
+            if (word.isEmpty()) continue;
+            String w = normalize(word);
+            if (w.equals(t)) return true;
+            for (String suffix : ENGLISH_SUFFIXES) {
+                if (w.length() > suffix.length() && w.equals(t + suffix)) return true;
+            }
+            for (String prefix : ARABIC_PREFIXES) {
+                if (w.length() > prefix.length() && w.equals(prefix + t)) return true;
+                for (String suffix : ARABIC_SUFFIXES) {
+                    if (w.length() > prefix.length() + suffix.length() && w.equals(prefix + t + suffix)) return true;
+                }
+            }
+            for (String suffix : ARABIC_SUFFIXES) {
+                if (w.length() > suffix.length() && w.equals(t + suffix)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Plural and possessive only: a verb ending is a different word, which is why "booked" is not "book". */
+    private static final String[] ENGLISH_SUFFIXES = {"s", "es", "'s"};
+
+    /** The particles Arabic attaches to the front of a word: the article, and the one-letter conjunctions. */
+    private static final String[] ARABIC_PREFIXES = {"ال", "وال", "بال", "كال", "ول", "فل", "و", "ف", "ب", "ك", "ل"};
+
+    /** The pronouns and plurals Arabic attaches to the end of a word. */
+    private static final String[] ARABIC_SUFFIXES = {"ها", "هم", "هن", "نا", "كم", "ات", "ون", "ين", "ه", "ك", "ي"};
+
+    /** Lower case, Arabic letters folded to one form, and the marks that are not letters removed. */
+    static String normalize(String word) {
+        StringBuilder b = new StringBuilder(word.length());
+        for (int i = 0; i < word.length(); i++) {
+            char ch = word.charAt(i);
+            if (ch >= '\u064B' && ch <= '\u0652') continue;          // short vowels and shadda
+            if (ch == '\u0640') continue;                              // tatweel
+            if (ch == '\u0623' || ch == '\u0625' || ch == '\u0622') ch = '\u0627';  // alef forms
+            if (ch == '\u0649') ch = '\u064A';                        // alef maqsura
+            if (ch == '\u0629') ch = '\u0647';                        // taa marbuta
+            b.append(Character.toLowerCase(ch));
+        }
+        return b.toString();
     }
 
     private static String snippetAround(String text, List<String> terms) {

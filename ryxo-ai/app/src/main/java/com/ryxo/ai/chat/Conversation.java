@@ -54,11 +54,22 @@ public final class Conversation {
         return null;
     }
 
+    /**
+     * The name in the sidebar: the title the owner gave it, or the question as he asked it.
+     *
+     * A title he typed is the only thing stored that wins. Everything else is worked out from the first message, so a
+     * conversation named by an older build - with the small words taken out - reads correctly without a rewrite of the
+     * files, and stays correct however many times it is opened.
+     */
     public String displayTitle() {
-        if (title != null && !title.isEmpty()) return title;
-        Message first = null;
-        for (Message m : messages) if ("user".equals(m.role)) { first = m; break; }
-        return first == null ? com.ryxo.ai.core.I18n.t("shell.newConversation") : Util.ellipsis(first.text, 48);
+        if (renamed && title != null && !title.isEmpty()) return title;
+        boolean any = false;
+        for (Message m : messages) if ("user".equals(m.role) && m.text != null && !m.text.trim().isEmpty()) { any = true; break; }
+        if (!any) {
+            if (title != null && !title.isEmpty()) return title;
+            return com.ryxo.ai.core.I18n.t("shell.newConversation");
+        }
+        return ConversationNaming.name(this);
     }
 
     public void touch() { updated = Util.nowIso(); }
