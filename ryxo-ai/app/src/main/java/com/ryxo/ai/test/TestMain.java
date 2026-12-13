@@ -229,6 +229,17 @@ public final class TestMain {
         ok &= kept != null && kept.startsWith("The answer is 4") && kept.length() > "The answer is 4".length();
         ok &= com.ryxo.ai.chat.ChatService.keptPartial("   ") == null
                 && com.ryxo.ai.chat.ChatService.keptPartial(null) == null;
+        // The start rule: an answer that does not open in the question's script is caught even when most of it is.
+        ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("Write a short paragraph about Cairo.",
+                "\u0642\u0631\u064a\u0648 \u0628\u0633 \u062d\u064a\u0643\u0648\u0646 \u0641\u064a \u062c\u0645\u0644\u0629\u060c \u064a\u0639\u0646\u064a \u0639\u0634\u0627\u0646 \u0646\u062e\u0644\u064a\u0647\u0627 \u0642\u0635\u064a\u0631\u0629. "
+                        + "Cairo is a large city on the Nile, and it has been the centre of the country for centuries.");
+        // The third-script run: an answer that opens correctly and then wanders into Chinese.
+        ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("Write a short paragraph about Cairo.",
+                "Cairo is a large city on the Nile. \u5f00\u7f57\u662f\u57c3\u53ca\u7684\u9996\u90fd\u548c\u6700\u5927\u57ce\u5e02\uff0c\u4e5f\u662f\u975e\u6d32\u6700\u5927\u7684\u57ce\u5e02\u4e4b\u4e00\u3002");
+        ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("Write a short paragraph about Cairo.",
+                "Cairo is a large city on the Nile, and it has been the centre of the country for centuries.");
+        ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("\u0627\u0643\u062a\u0628 \u0641\u0642\u0631\u0629 \u0639\u0646 \u0627\u0644\u0642\u0627\u0647\u0631\u0629",
+                "\u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0645\u062f\u064a\u0646\u0629 \u0643\u0628\u064a\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0646\u064a\u0644.");
         // The language net: a wrong script is caught, and a bare number is not a wrong script.
         ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("What is 17 times 3?", "\u0661\u0667 \u0636\u0631\u0628 \u0663 \u064A\u0633\u0627\u0648\u064A \u0665\u0661");
         ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("\u0625\u064A\u0647 \u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631\u061F", "Cairo is the capital.");

@@ -210,16 +210,71 @@ public final class ChatService {
         return arabic >= latin ? "ar" : "latin";
     }
 
+    /** How many letters at the start of an answer decide the language it opened in. */
+    static final int OPENING_LETTERS = 40;
+
+    /** How many letters in a row in a third script make an answer wander. */
+    static final int THIRD_SCRIPT_RUN = 20;
+
     /**
-     * Whether the answer came back in a different script from the question.
+     * The script the answer opened in, from its first letters.
      *
-     * Nothing is claimed when either side has no letters: "42" is not an English answer or an Arabic one, and asking
-     * again because a number has no letters would double every bare number the model gives.
+     * The whole-answer count could not see the failure that actually happens: an answer that starts in Arabic to an
+     * English question, breaks into Chinese, and ends with English sentences. Pooling the whole answer made that a
+     * coin toss on which script had more letters, and Chinese was not counted at all. Where a language appears is the
+     * thing that matters, so the opening is judged on its own.
+     */
+    public static String openingScriptOf(String text) {
+        if (text == null) return "";
+        int arabic = 0;
+        int latin = 0;
+        int counted = 0;
+        for (int i = 0; i < text.length() && counted < OPENING_LETTERS; i++) {
+            char ch = text.charAt(i);
+            if (ch >= '\u0600' && ch <= '\u06FF') { arabic++; counted++; }
+            else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) { latin++; counted++; }
+        }
+        if (arabic == 0 && latin == 0) return "";
+        return arabic >= latin ? "ar" : "latin";
+    }
+
+    /**
+     * Whether the answer wanders into a script that is neither Arabic nor Latin - Chinese, Cyrillic, anything else.
+     *
+     * Nothing else in the app can produce those letters, and a run of them in the middle of an answer is the shape
+     * that was captured: six lines of Arabic, then Chinese, then English.
+     */
+    public static boolean hasThirdScriptRun(String text) {
+        if (text == null) return false;
+        int run = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            boolean arabic = ch >= '\u0600' && ch <= '\u06FF';
+            boolean latin = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+            if (Character.isLetter(ch) && !arabic && !latin) {
+                if (++run >= THIRD_SCRIPT_RUN) return true;
+            } else if (arabic || latin) {
+                // Punctuation, spaces and digits do not break a stretch of Chinese; a return to Arabic or Latin does,
+                // because that is the answer coming back to a language the person asked in.
+                run = 0;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the answer came back in a different language from the question.
+     *
+     * Two conditions, both cheap: the answer did not open in the question's script, or it wandered into a third
+     * script somewhere. Nothing is claimed when either side has no letters: "42" is not an English answer or an
+     * Arabic one, and asking again because a number has no letters would double every bare number the model gives.
      */
     public static boolean wrongLanguage(String question, String answer) {
         String q = scriptOf(question);
-        String a = scriptOf(answer);
-        return !q.isEmpty() && !a.isEmpty() && !q.equals(a);
+        if (q.isEmpty() || answer == null) return false;
+        String opening = openingScriptOf(answer);
+        if (!opening.isEmpty() && !opening.equals(q)) return true;
+        return hasThirdScriptRun(answer);
     }
 
     /** The same context with one sentence added to the instructions, naming the one language to answer in. */
