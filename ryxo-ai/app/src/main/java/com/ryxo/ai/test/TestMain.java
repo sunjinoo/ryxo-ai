@@ -68,6 +68,8 @@ public final class TestMain {
         testAChosenModelWithNothingRunningIsNotStarting();
         testThePressThatChoosesAModelStartsIt();
         testAnAnswerIsLoggedWithTheModelThatGaveIt();
+        testTheDesktopBridgeSpeaksDesktopsBytes();
+        testTheMembershipEntryOpensUnderTheSharedCode();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1629,6 +1631,187 @@ public final class TestMain {
         java.lang.reflect.Field f = target.getClass().getDeclaredField(name);
         f.setAccessible(true);
         f.set(target, value);
+    }
+
+
+    /** One connection to the bridge: a line out, a line back, and the socket closed. */
+    private static String bridgeLine(int port, String line) throws Exception {
+        try (java.net.Socket s = new java.net.Socket()) {
+            s.connect(new java.net.InetSocketAddress("127.0.0.1", port), 4000);
+            s.setSoTimeout(15000);
+            java.io.OutputStream out = s.getOutputStream();
+            out.write((line + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.flush();
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+            return r.readLine();
+        }
+    }
+
+    /** Two lines on one connection, the way Desktop uses it: pair, then ask on the same socket. */
+    private static String[] bridgePairThenAsk(int port, String pair, String ask) throws Exception {
+        try (java.net.Socket s = new java.net.Socket()) {
+            s.connect(new java.net.InetSocketAddress("127.0.0.1", port), 4000);
+            s.setSoTimeout(15000);
+            java.io.OutputStream out = s.getOutputStream();
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+            out.write((pair + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.flush();
+            String first = r.readLine();
+            out.write((ask + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.flush();
+            String second = r.readLine();
+            return new String[]{first, second};
+        }
+    }
+
+    /**
+     * The listener must speak the bytes RYXO Desktop actually sends, not a shape invented here.
+     *
+     * Every line below is the line Desktop's own AiLink builds: the pair with product, edition, scope, a 64-hex nonce
+     * and listen_port, then an ask carrying an id. The reply has to be one JSON line, echo the id, and carry the text
+     * under both "answer" and "text", because Desktop's reader takes one and the contract document names the other.
+     */
+    private static void testTheDesktopBridgeSpeaksDesktopsBytes() {
+        com.ryxo.ai.link.BridgeServer server = null;
+        com.ryxo.ai.link.BridgeServer dry = null;
+        try {
+            int port = freePortForTest();
+            server = new com.ryxo.ai.link.BridgeServer(port, "infinity", "1.0.0", "bf98a25965a8",
+                    question -> com.ryxo.ai.link.BridgeServer.Result.ok("17 times 3 is 51.", "Test Engine"),
+                    () -> true);
+            String problem = server.start();
+            check("the bridge listens on the port Desktop dials", problem.isEmpty() && server.listening(), problem);
+            String nonce = "a".repeat(64);
+            String pair = "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\","
+                    + "\"scope\":\"control\",\"nonce\":\"" + nonce + "\",\"listen_port\":47211}";
+            String ask = "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-1234\",\"text\":\"What is 17 times 3?\","
+                    + "\"edition\":\"desktop\",\"fingerprint\":\"\"}";
+            String[] two = bridgePairThenAsk(port, pair, ask);
+            java.util.Map<String, Object> pairReply = com.ryxo.ai.core.Json.parseObject(two[0]);
+            check("a pair line is answered with ok and the AI's own name",
+                    com.ryxo.ai.core.Json.bool(pairReply.get("ok"), false)
+                            && "RYXO AI".equals(com.ryxo.ai.core.Json.str(pairReply.get("product"), "")), two[0]);
+            check("the pair reply says which edition answered",
+                    "infinity".equals(com.ryxo.ai.core.Json.str(pairReply.get("edition"), "")), two[0]);
+            check("the pair reply never claims machine control",
+                    !com.ryxo.ai.core.Json.bool(pairReply.get("control"), true), two[0]);
+            java.util.Map<String, Object> askReply = com.ryxo.ai.core.Json.parseObject(two[1]);
+            check("an ask is answered with the id it sent",
+                    "ask-1234".equals(com.ryxo.ai.core.Json.str(askReply.get("id"), "")), two[1]);
+            check("the answer travels under both keys Desktop and the contract name",
+                    "17 times 3 is 51.".equals(com.ryxo.ai.core.Json.str(askReply.get("answer"), ""))
+                            && "17 times 3 is 51.".equals(com.ryxo.ai.core.Json.str(askReply.get("text"), "")), two[1]);
+            String malformed = bridgeLine(port, "this is not json");
+            check("a line that is not JSON is answered with a reason, not left hanging",
+                    malformed != null && malformed.contains("malformed"), String.valueOf(malformed));
+            String wrongProduct = bridgeLine(port, "{\"v\":1,\"kind\":\"pair\",\"product\":\"Something Else\",\"edition\":\"x\"}");
+            check("a pair from something that is not Desktop is refused by name",
+                    wrongProduct != null && wrongProduct.contains("wrong-product"), String.valueOf(wrongProduct));
+            String control = bridgeLine(port, "{\"v\":1,\"kind\":\"control\",\"id\":\"c-1\",\"action\":\"open\",\"target\":\"x\"}");
+            check("machine control is refused by name rather than pretended",
+                    control != null && control.contains("no-control"), String.valueOf(control));
+            // No engine wired: the ask must say so instead of inventing an answer.
+            int dryPort = freePortForTest();
+            dry = new com.ryxo.ai.link.BridgeServer(dryPort, "infinity", "1.0.0", "",
+                    question -> com.ryxo.ai.link.BridgeServer.Result.no("the model is not loaded yet"),
+                    () -> false);
+            dry.start();
+            String dryReply = bridgeLine(dryPort, ask);
+            java.util.Map<String, Object> dryMap = com.ryxo.ai.core.Json.parseObject(dryReply);
+            String coldPair = bridgeLine(dryPort, pair);
+            check("a pair over an app with no model loaded says assisted, not full",
+                    coldPair != null && coldPair.contains("\"assisted\"") && !coldPair.contains("\"full\""), String.valueOf(coldPair));
+            check("an ask with no model loaded is answered honestly",
+                    !com.ryxo.ai.core.Json.bool(dryMap.get("ok"), true)
+                            && com.ryxo.ai.core.Json.str(dryMap.get("answer"), "x").isEmpty()
+                            && "no-model".equals(com.ryxo.ai.core.Json.str(dryMap.get("state"), "")), dryReply);
+            check("every exchange was counted", server.exchanges() >= 5, server.exchanges() + " exchanges");
+            server.stop();
+            dry.stop();
+        } catch (Exception e) {
+            check("the bridge listens on the port Desktop dials", false, String.valueOf(e));
+            if (server != null) server.stop();
+            if (dry != null) dry.stop();
+        }
+    }
+
+    /**
+     * The membership entry Desktop's gate reads: in the shared directory, under this app's own name, opening only with
+     * the provisioned code.
+     *
+     * Desktop lists ${XDG_DATA_HOME:-~/.local/share}/ryxo-ecosystem/link/*.link and opens every entry that is not its
+     * own, deriving the key from the app name inside the file. An entry written anywhere else leaves the gate shut, so
+     * this checks the path as well as the bytes.
+     */
+    private static void testTheMembershipEntryOpensUnderTheSharedCode() {
+        java.nio.file.Path dir = null;
+        String codeProp = System.getProperty("ryxo.ecosystemCode", "");
+        String dirProp = System.getProperty("ryxo.sharedDir", "");
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-membership");
+            byte[] code = new byte[32];
+            new java.security.SecureRandom().nextBytes(code);
+            System.setProperty("ryxo.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+            System.setProperty("ryxo.sharedDir", dir.toString());
+            com.ryxo.ai.link.EcosystemLink.Pair alone = com.ryxo.ai.link.EcosystemLink.sync("infinity", "1.0.0");
+            java.nio.file.Path entry = dir.resolve("link").resolve("RYXO AI.link");
+            check("the entry lands in the shared directory under this app's own name",
+                    java.nio.file.Files.isRegularFile(entry) && !alone.linked, String.valueOf(entry));
+            com.ryxo.ai.link.EcosystemLink.Peer read = com.ryxo.ai.link.EcosystemLink.readEntry(entry, code);
+            check("the entry opens with the provisioned code", read.linked && "RYXO AI".equals(read.app), read.problem);
+            // The envelope is checked here by its own derivation, not by the class that wrote it: info carries the
+            // writer's app name and the associated data is version, app and edition.
+            String text = java.nio.file.Files.readString(entry, java.nio.charset.StandardCharsets.UTF_8).trim();
+            java.util.Map<String, Object> m = com.ryxo.ai.core.Json.parseObject(text);
+            byte[] salt = java.util.Base64.getDecoder().decode(com.ryxo.ai.core.Json.str(m.get("salt"), ""));
+            byte[] nonce = java.util.Base64.getDecoder().decode(com.ryxo.ai.core.Json.str(m.get("nonce"), ""));
+            byte[] ct = java.util.Base64.getDecoder().decode(com.ryxo.ai.core.Json.str(m.get("ct"), ""));
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(salt, "HmacSHA256"));
+            byte[] prk = mac.doFinal(code);
+            mac.init(new javax.crypto.spec.SecretKeySpec(prk, "HmacSHA256"));
+            mac.update("ryxo-link-v1:RYXO AI".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            mac.update((byte) 1);
+            byte[] okm = java.util.Arrays.copyOf(mac.doFinal(), 32);
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(okm, "AES"),
+                    new javax.crypto.spec.GCMParameterSpec(128, nonce));
+            c.updateAAD("1|RYXO AI|infinity".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String payload = new String(c.doFinal(ct), java.nio.charset.StandardCharsets.UTF_8);
+            check("the payload is the code itself, sealed the way the desktop half opens it",
+                    payload.contains("\"code\"") && payload.contains(java.util.Base64.getEncoder().encodeToString(code)), "");
+            // A desktop entry written with the same code makes a pair; one written with another code does not.
+            byte[] other = new byte[32];
+            new java.security.SecureRandom().nextBytes(other);
+            com.ryxo.ai.link.EcosystemLink.writeEntry(dir.resolve("link").resolve("RYXO Desktop.link"),
+                    code, "RYXO Desktop", "infinity");
+            com.ryxo.ai.link.EcosystemLink.Pair paired = com.ryxo.ai.link.EcosystemLink.sync("infinity", "1.0.0");
+            check("a desktop entry under the same code makes a pair",
+                    paired.linked && java.nio.file.Files.isRegularFile(dir.resolve("pair.json")), paired.problem);
+            java.nio.file.Files.deleteIfExists(dir.resolve("pair.json"));
+            com.ryxo.ai.link.EcosystemLink.writeEntry(dir.resolve("link").resolve("RYXO Desktop.link"),
+                    other, "RYXO Desktop", "infinity");
+            com.ryxo.ai.link.EcosystemLink.Pair stranger = com.ryxo.ai.link.EcosystemLink.sync("infinity", "1.0.0");
+            check("an entry written with another code is not a peer", !stranger.linked, stranger.problem);
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("the entry lands in the shared directory under this app's own name", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        } finally {
+            if (codeProp.isEmpty()) System.clearProperty("ryxo.ecosystemCode");
+            else System.setProperty("ryxo.ecosystemCode", codeProp);
+            if (dirProp.isEmpty()) System.clearProperty("ryxo.sharedDir");
+            else System.setProperty("ryxo.sharedDir", dirProp);
+        }
+    }
+
+    /** A port nothing is listening on, so the bridge test does not fight the real app for 47211. */
+    private static int freePortForTest() throws java.io.IOException {
+        try (java.net.ServerSocket s = new java.net.ServerSocket(0)) {
+            return s.getLocalPort();
+        }
     }
 
     /** One value from the shipped English table, by key. Empty when the key is not there. */

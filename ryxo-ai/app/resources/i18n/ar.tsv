@@ -555,3 +555,6 @@ models.activateFailed	لم يصبح هذا الموديل هو المستخدم.
 settings.release	الإصدار {tag}
 voice.problem.platform	الصوت المصري يحتاج نسخة لينكس من Python وtorch، وهذا الجهاز {platform}. لذلك لا يُعرض هنا. الأصوات الثمانية أعلاه تعمل على هذا الجهاز.
 ai.idle	{name} جاهز، اسأل أي حاجة.
+link.bridge.listening	RYXO Desktop يقدر يسأل التطبيق ده على 127.0.0.1:{port}.
+link.bridge.portTaken	برنامج تاني واخد البورت {port}، وRYXO Desktop بيطلب البورت ده وبس، فمش هيوصل للتطبيق لحد ما البورت يفضى. {reason}
+link.bridge.none	الإصدار ده مفيهوش جسر للديسكتوب.

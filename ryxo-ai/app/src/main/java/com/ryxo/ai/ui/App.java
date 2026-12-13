@@ -23,6 +23,8 @@ public final class App {
 
     /** Kept in step with app/version.txt. */
     public static final String VERSION = "1.0.0";
+    /** The listener RYXO Desktop dials, or null when this edition does not carry one. */
+    public static com.ryxo.ai.link.BridgeServer bridge;
 
     public static Settings settings;
     public static EditionRegistry editions;
@@ -141,7 +143,66 @@ public final class App {
         } catch (Exception e) {
             Log.warn("link", "could not write our own descriptor: " + e.getMessage());
         }
+        // Desktop's gate reads the shared membership directory, not our own folder, so the entry goes there. A Lite
+        // build carries no code and writes nothing: an entry it cannot open would read as a member that cannot answer.
+        if (!"lite".equals(editions.activeId())) {
+            try {
+                com.ryxo.ai.link.EcosystemLink.Pair pair =
+                        com.ryxo.ai.link.EcosystemLink.sync(editions.activeId(), VERSION);
+                if (pair.linked) Log.info("link", "membership entry written; pair with " + pair.peer);
+                else Log.info("link", "membership entry written; " + pair.problem);
+            } catch (Exception e) {
+                Log.warn("link", "could not write the membership entry: " + e.getMessage());
+            }
+            try {
+                bridge = new com.ryxo.ai.link.BridgeServer(com.ryxo.ai.link.BridgeServer.PORT,
+                        editions.activeId(), VERSION, commitOrEmpty(), App::answerForDesktop,
+                        () -> engines != null && engines.ready());
+                bridge.start();
+            } catch (Exception e) {
+                Log.warn("link", "could not start the desktop bridge: " + e.getMessage());
+            }
+        }
         stage("ui ready");
         Log.info("ui", "started, edition " + editions.activeId() + ", root " + AppPaths.root());
+    }
+
+    /** One question from RYXO Desktop, answered by the model this app has loaded. */
+    static com.ryxo.ai.link.BridgeServer.Result answerForDesktop(String question) {
+        if (engines == null || modelManager == null) {
+            return com.ryxo.ai.link.BridgeServer.Result.no("this app has not finished starting");
+        }
+        try {
+            if (!engines.ready() || engines.state() == com.ryxo.ai.engine.EngineManager.State.IDLE) engines.prepare();
+        } catch (Exception e) {
+            String why = e.getMessage() == null ? e.toString() : e.getMessage();
+            Log.warn("link", "cannot answer RYXO Desktop: " + why);
+            return com.ryxo.ai.link.BridgeServer.Result.no(why);
+        }
+        com.ryxo.ai.models.ModelSpec active = modelManager.activeSpec();
+        String model = active == null ? "" : active.name;
+        StringBuilder answer = new StringBuilder();
+        java.util.List<com.ryxo.ai.engine.ChatMessage> messages = new java.util.ArrayList<com.ryxo.ai.engine.ChatMessage>();
+        messages.add(new com.ryxo.ai.engine.ChatMessage("system", com.ryxo.ai.chat.ContextBuilder.PERSONA));
+        messages.add(new com.ryxo.ai.engine.ChatMessage("user", question));
+        final String[] failure = {""};
+        engines.generate(messages, new com.ryxo.ai.engine.TokenListener() {
+            @Override public void onToken(String piece) { answer.append(piece); }
+            @Override public void onDone(String full) { }
+            @Override public void onError(String message) { failure[0] = message; }
+        });
+        if (!failure[0].isEmpty()) return com.ryxo.ai.link.BridgeServer.Result.no(failure[0]);
+        String text = answer.toString().trim();
+        if (text.isEmpty()) return com.ryxo.ai.link.BridgeServer.Result.no("the model returned nothing");
+        return com.ryxo.ai.link.BridgeServer.Result.ok(text, model);
+    }
+
+    /** The commit this build came from, when the package records one. */
+    static String commitOrEmpty() {
+        try {
+            return com.ryxo.ai.core.PackagedEdition.releaseForThisBuild();
+        } catch (Exception e) {
+            return "";
+        }
     }
 }

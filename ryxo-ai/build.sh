@@ -35,6 +35,14 @@ printf '%s' "$CP" > build/classpath.txt
 printf -- '-cp\n%s\n--release\n17\n-encoding\nUTF-8\n' "$CP" > build/javac.args
 "$JH/bin/javac" @build/javac.args -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
+# The linking code is a provisioned secret, never a file in this repository: a build that is handed one bakes it in,
+# and a build that is not carries none and writes no membership entry.
+if [ "${RYXO_EDITION:-}" = "lite" ]; then
+  :   # Lite carries no linking code by design, so nothing is baked into it even when one is supplied
+elif [ -n "${RYXO_ECOSYSTEM_CODE_FILE:-}" ] && [ -f "$RYXO_ECOSYSTEM_CODE_FILE" ]; then
+  cp "$RYXO_ECOSYSTEM_CODE_FILE" build/classes/ecosystem-code.txt
+  echo "baked the linking code from $RYXO_ECOSYSTEM_CODE_FILE"
+fi
 # The self-test is a development tool, not part of the product: it leaves the jar so the shipped application carries
 # no test code, and the jar stops pulling in what only the tests need (an http server, for one).
 rm -rf build/test-classes && mkdir -p build/test-classes/com/ryxo/ai

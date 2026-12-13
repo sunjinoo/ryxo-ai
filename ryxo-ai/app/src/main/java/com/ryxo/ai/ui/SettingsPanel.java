@@ -152,6 +152,14 @@ public final class SettingsPanel {
         }
         Label state = new Label(linkSentence(r));
         state.setWrapText(true);
+        // Whether RYXO Desktop can actually reach this app right now, and if not, why not.
+        Label bridgeLine = new Label(App.bridge == null
+                ? I18n.t("link.bridge.none")
+                : App.bridge.listening()
+                        ? I18n.t("link.bridge.listening", "port", String.valueOf(com.ryxo.ai.link.BridgeServer.PORT))
+                        : App.bridge.problem());
+        bridgeLine.setWrapText(true);
+        bridgeLine.getStyleClass().add("dim");
         Button search = new Button(I18n.t("link.search"));
         search.getStyleClass().add("button");
         search.setOnAction(e -> {
@@ -161,7 +169,7 @@ public final class SettingsPanel {
             }
             refresh();
         });
-        v.getChildren().addAll(search, state);
+        v.getChildren().addAll(search, state, bridgeLine);
 
         if (r != null && r.peer != null) {
             Label where = new Label(I18n.t("link.path", "path", r.peer.descriptor.toString()));
