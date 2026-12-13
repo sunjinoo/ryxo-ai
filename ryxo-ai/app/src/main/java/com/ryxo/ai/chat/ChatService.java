@@ -155,9 +155,10 @@ public final class ChatService {
                 // the same sentence once produced a Russian answer, so a wrong script is asked for once more with a
                 // single sentence naming one language. A deliberate cancel never reaches here, and an answer with no
                 // letters in it - a bare number - is not a wrong language.
-                if (!isEmptyAnswer(full, out.toString()) && attempt == 1 && wrongLanguage(lastUserText(c), answer)) {
-                    Log.info("chat", "retry kind=language: the answer came back in another script, asking once more "
-                            + "(conversation " + c.id + ")");
+                String language = languageProblem(lastUserText(c), answer);
+                if (!isEmptyAnswer(full, out.toString()) && attempt == 1 && !language.isEmpty()) {
+                    Log.info("chat", "retry kind=language (" + language + "): asking once more (conversation "
+                            + c.id + ")");
                     ask(c, active, onlyLanguage(ctx, scriptOf(lastUserText(c))), cb, 2);
                     return;
                 }
@@ -220,8 +221,21 @@ public final class ChatService {
             "what", "when", "there", "their", "one", "all", "has", "can", "will", "would", "about", "into", "more",
             "than", "other", "some", "such", "its", "also", "been", "these", "those", "if", "then", "so", "no"));
 
-    /** Fewer words than this in an answer and the share means nothing. */
-    static final int ENGLISH_JUDGE_MIN_WORDS = 8;
+    /**
+     * Fewer words than this in an answer and the share means nothing. Fifteen rather than eight so that a legitimate
+     * English answer which is a list of names - "Cairo, Giza, Helwan, Shubra, Nasr City, Maadi, Zamalek" - is never
+     * judged at all, while every wandering paragraph in the record is far longer.
+     */
+    static final int ENGLISH_JUDGE_MIN_WORDS = 15;
+
+    /**
+     * Below this share of English function words, a Latin-script answer to an English question is not English.
+     *
+     * Measured on the fourteen recorded paragraphs: the eleven clean ones run from 0.325 to 0.412, the Arabizi one is
+     * 0.000, and the two Arabic-opening ones are 0.190 and 0.258 - they are caught by the start rule instead. A floor
+     * of 0.15 leaves 0.175 of daylight under the cleanest clean answer and 0.15 above the Arabizi one.
+     */
+    public static final double ENGLISH_FLOOR = 0.15;
 
     /** A question is short by nature - "write a paragraph about Cairo" is five words - so it is judged sooner. */
     static final int ENGLISH_QUESTION_MIN_WORDS = 3;
@@ -321,11 +335,23 @@ public final class ChatService {
      * Arabic one, and asking again because a number has no letters would double every bare number the model gives.
      */
     public static boolean wrongLanguage(String question, String answer) {
+        return !languageProblem(question, answer).isEmpty();
+    }
+
+    /**
+     * What is wrong with the answer's language, named so a count can be kept: "start", "third-script", "not-english",
+     * or empty when there is nothing to say. One method, so the retry has one trigger and the log one vocabulary.
+     */
+    public static String languageProblem(String question, String answer) {
+        if (question == null || answer == null) return "";
         String q = scriptOf(question);
-        if (q.isEmpty() || answer == null) return false;
-        String opening = openingScriptOf(answer);
-        if (!opening.isEmpty() && !opening.equals(q)) return true;
-        return hasThirdScriptRun(answer);
+        if (!q.isEmpty()) {
+            String opening = openingScriptOf(answer);
+            if (!opening.isEmpty() && !opening.equals(q)) return "start";
+            if (hasThirdScriptRun(answer)) return "third-script";
+        }
+        if (latinButNotEnglish(question, answer, ENGLISH_FLOOR)) return "not-english";
+        return "";
     }
 
     /** The same context with one sentence added to the instructions, naming the one language to answer in. */
