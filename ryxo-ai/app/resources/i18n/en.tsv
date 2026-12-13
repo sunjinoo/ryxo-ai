@@ -350,6 +350,7 @@ chat.copied	Copied {n} characters
 chat.thinking	Lisa is thinking
 chat.ready	Ready
 chat.modelStopped	The model stopped before it answered.
+chat.cutShort	The answer stopped here: the model connection ended.
 engine.noModel	No model is active
 image.msgNoRuntime	Image generation needs the stable-diffusion.cpp runtime, which is not installed. Install it from Models, image generation.
 image.msgNoModel	Image generation needs a licensed image model, which is not installed. Install it from Models, image generation.

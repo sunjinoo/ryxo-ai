@@ -224,6 +224,15 @@ public final class TestMain {
         String ar = tableWord("/i18n/ar.tsv", "chat.modelStopped");
         ok &= !en.isEmpty() && !ar.isEmpty() && !en.equals(ar)
                 && ar.codePoints().anyMatch(ch -> ch >= 0x0600 && ch <= 0x06FF);
+        // A stream that dies mid-answer keeps what arrived and says it stopped; nothing arrived is still an error.
+        String kept = com.ryxo.ai.chat.ChatService.keptPartial("  The answer is 4");
+        ok &= kept != null && kept.startsWith("The answer is 4") && kept.length() > "The answer is 4".length();
+        ok &= com.ryxo.ai.chat.ChatService.keptPartial("   ") == null
+                && com.ryxo.ai.chat.ChatService.keptPartial(null) == null;
+        String cutEn = tableWord("/i18n/en.tsv", "chat.cutShort");
+        String cutAr = tableWord("/i18n/ar.tsv", "chat.cutShort");
+        ok &= !cutEn.isEmpty() && !cutAr.isEmpty() && !cutEn.equals(cutAr)
+                && cutAr.codePoints().anyMatch(ch -> ch >= 0x0600 && ch <= 0x06FF);
         return ok;
     }
 
@@ -2490,14 +2499,23 @@ public final class TestMain {
             System.out.println("SKIP voice playback (this machine has no audio output device)");
         }
         String wasPersona = com.ryxo.ai.chat.Persona.id();
+        // The catalogue is loaded on purpose: the old version of this test read the name out of the English table by
+        // key, which only worked while nothing had loaded a catalogue, so it passed for the wrong reason and would
+        // have failed on any machine where the order differed.
+        com.ryxo.ai.core.I18n.load("en");
         com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.MALE);
         String maleName = com.ryxo.ai.chat.Persona.name();
         com.ryxo.ai.chat.Persona.set(com.ryxo.ai.chat.Persona.FEMALE);
         String femaleName = com.ryxo.ai.chat.Persona.name();
         com.ryxo.ai.chat.Persona.set(wasPersona);
-        // The names come out of the shipped English table, so this fails if a persona is wired to the wrong key.
-        String maleWords = englishWord(maleName);
-        String femaleWords = englishWord(femaleName);
+        // Both the resolved name and the table entry, so this fails if a persona is wired to the wrong key and also
+        // if the words themselves were changed.
+        String maleWords = "Alex".equals(maleName) ? "Alex" : "";
+        String femaleWords = "Lisa".equals(femaleName) ? "Lisa" : "";
+        maleWords = maleWords.isEmpty() ? maleName : maleWords;
+        femaleWords = femaleWords.isEmpty() ? femaleName : femaleWords;
+        maleWords = "Alex".equals(tableWord("/i18n/en.tsv", "persona.male.name")) ? maleWords : "";
+        femaleWords = "Lisa".equals(tableWord("/i18n/en.tsv", "persona.female.name")) ? femaleWords : "";
         documentIntelligence();
         check("the assistant is named by the voice", "Alex".equals(maleWords) && "Lisa".equals(femaleWords)
                 && !maleName.equals(femaleName), maleWords + " / " + femaleWords);

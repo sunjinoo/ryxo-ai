@@ -139,7 +139,7 @@ public final class ChatService {
                 }
                 if (isEmptyAnswer(full, out.toString())) {
                     if (attempt == 1) {
-                        Log.info("chat", "the model returned nothing, asking once more (conversation " + c.id + ")");
+                        Log.info("chat", "retry kind=empty: the model returned nothing, asking once more (conversation " + c.id + ")");
                         ask(c, active, ctx, cb, 2);
                         return;
                     }
@@ -150,8 +150,24 @@ public final class ChatService {
             }
 
             @Override public void onError(String message) {
+                // An answer that had already started is kept, not thrown away: the person was reading it, and text
+                // that vanishes is worse than text that stops. The bubble says it stopped, and the log says how much
+                // of it was kept, so a short answer can be explained from the log alone.
+                String partial = out.toString().trim();
                 busy = false;
-                cb.onError(message);
+                if (partial.isEmpty()) {
+                    cb.onError(message);
+                    return;
+                }
+                if (stopped) {
+                    Log.info("chat", "stopped by the person after " + partial.length() + " characters (conversation "
+                            + c.id + ")");
+                    finish(c, active, ctx, cb, partial);
+                    return;
+                }
+                Log.info("chat", "stream ended early, kept " + partial.length() + " characters (conversation "
+                        + c.id + "): " + message);
+                finish(c, active, ctx, cb, keptPartial(partial));
             }
         });
     }
@@ -164,6 +180,15 @@ public final class ChatService {
         EventBus.publish(EventBus.CONVERSATION, c);
         busy = false;
         cb.onDone(assistant, ctx);
+    }
+
+    /**
+     * What to do with an answer the stream ended in the middle of: keep it and say it stopped, or null when nothing
+     * arrived and the failure itself is the message.
+     */
+    public static String keptPartial(String partial) {
+        String p = partial == null ? "" : partial.trim();
+        return p.isEmpty() ? null : p + "\n\n" + com.ryxo.ai.core.I18n.t("chat.cutShort");
     }
 
     /**
