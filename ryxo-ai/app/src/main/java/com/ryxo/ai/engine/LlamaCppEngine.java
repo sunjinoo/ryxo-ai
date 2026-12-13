@@ -215,16 +215,22 @@ public final class LlamaCppEngine implements InferenceEngine {
      * the plain word after the marker. A stop sequence ends the answer at the marker, so the person sees the answer
      * and not the next turn of a conversation that is not happening.
      *
-     * Both forms of each are listed: on its own line, which is how a role marker is written, and bare, which is what
-     * survives when the marker's special token is dropped. The cost of the bare words is real and known: an answer
-     * that uses the word "user" or "assistant" in a sentence is cut there. It is listed because a truncated answer is
-     * a smaller fault than a bubble with a role word in it.
+     * The role words are listed only on their own line: that is how a role marker is written, and it is what both
+     * captured bubbles showed. Bare "user" and bare "assistant" would truncate a real answer the first time the owner
+     * asks what a word means, and they buy nothing the line form does not already catch.
      */
     public static List<String> stopSequences() {
-        String[] words = {"assistant", "Assistant", "user", "User", "Lisa:",
-                "<|im_start|>", "<|im_end|>", "<|endoftext|>"};
+        // The role words only in the form a marker is actually written - on its own line. Bare "user" and bare
+        // "assistant" would cut an answer that explains the words, and both bubbles that were captured had the word
+        // alone on its line, so the newline form catches what was seen and costs nothing that is a real answer.
+        String[] lines = {"assistant", "Assistant", "user", "User"};
         List<String> out = new ArrayList<String>();
-        for (String w : words) {
+        for (String w : lines) out.add("\n" + w);
+        // "Lisa:" is how a transcript writes this app's own turn, with or without a line break in front of it.
+        out.add("Lisa:");
+        out.add("\nLisa:");
+        // A template marker is never prose, so it is stopped in both forms.
+        for (String w : new String[]{"<|im_start|>", "<|im_end|>", "<|endoftext|>"}) {
             out.add("\n" + w);
             out.add(w);
         }

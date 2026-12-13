@@ -210,9 +210,13 @@ public final class TestMain {
         com.ryxo.ai.engine.GenParams params = com.ryxo.ai.engine.GenParams.defaults();
         java.util.Map<String, Object> body = com.ryxo.ai.engine.LlamaCppEngine.requestBody(msgs, params);
         java.util.List<String> stop = com.ryxo.ai.core.Json.strList(body.get("stop"));
-        boolean ok = stop.contains("\nassistant") && stop.contains("assistant")
-                && stop.contains("\nuser") && stop.contains("user")
-                && stop.contains("Lisa:") && stop.contains("<|im_start|>") && stop.contains("<|im_end|>");
+        boolean ok = stop.contains("\nassistant") && stop.contains("\nuser")
+                && stop.contains("Lisa:") && stop.contains("\nLisa:")
+                && stop.contains("<|im_start|>") && stop.contains("<|im_end|>");
+        // A real answer that uses the words must come through whole: no bare role word may be a stop.
+        ok &= !stop.contains("assistant") && !stop.contains("user");
+        String prose = "The word user means a person using the app, and assistant is the reply.";
+        for (String st : stop) ok &= !prose.contains(st);
         java.util.List<Object> sent = com.ryxo.ai.core.Json.arr(body.get("messages"));
         ok &= sent.size() == 2 && "system".equals(com.ryxo.ai.core.Json.str(
                 com.ryxo.ai.core.Json.obj(sent.get(0)).get("role"), ""));
