@@ -243,7 +243,10 @@ public final class CodingPage implements Page {
     }
 
     private void stop() {
-        if (App.engines != null) App.engines.cancel();
+        // Through the chat service when there is one: it marks the cancel, so a chat answer that was streaming on the
+        // same engine is not mistaken for an empty answer and asked again behind the person's back.
+        if (App.chat != null) App.chat.stop();
+        else if (App.engines != null) App.engines.cancel();
         running = false;
         refresh();
     }

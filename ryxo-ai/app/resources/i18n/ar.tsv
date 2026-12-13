@@ -412,8 +412,8 @@ engine.ready	جاهز: {name} عن طريق {mechanism}
 engine.loading	جاهز لتشغيل {name}.
 engine.starting	جارٍ تشغيل {name}…
 engine.runtimeMissing	محرك llama.cpp غير مثبّت. ثبّته من صفحة الموديلات، من البطاقة المسماة محرك llama.cpp، أو وجّه RYXO_AI_LLAMA_SERVER إلى ملف llama-server موجود.
-persona.female.busy	ليزا لسه بترد على الرسالة اللي قبلها. وقّف الرد ده الأول.
-persona.male.busy	أليكس لسه بيرد على الرسالة اللي قبلها. وقّف الرد ده الأول.
+persona.female.busy	ليزا لسه بترد على الرسالة اللي قبلها. استنى لما تخلص.
+persona.male.busy	أليكس لسه بيرد على الرسالة اللي قبلها. استنى لما يخلص.
 command.opened	فتحت {page}.
 command.language	الواجهة بقت {language}.
 command.langEn	إنجليزي

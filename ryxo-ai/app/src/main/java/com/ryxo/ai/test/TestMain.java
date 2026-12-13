@@ -235,6 +235,11 @@ public final class TestMain {
         ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("What is 26 plus 16?", "42");
         ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("What is 26 plus 16?", "26 plus 16 is 42.");
         ok &= !com.ryxo.ai.chat.ChatService.wrongLanguage("\u0625\u064A\u0647 \u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631\u061F", "\u0639\u0627\u0635\u0645\u0629 \u0645\u0635\u0631 \u0647\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629.");
+        // The busy sentence must not tell a person to press something the screen does not have.
+        String busyEn = tableWord("/i18n/en.tsv", "persona.female.busy") + " " + tableWord("/i18n/en.tsv", "persona.male.busy");
+        String busyAr = tableWord("/i18n/ar.tsv", "persona.female.busy") + " " + tableWord("/i18n/ar.tsv", "persona.male.busy");
+        ok &= !busyEn.toLowerCase().contains("stop that one first") && !busyAr.contains("\u0648\u0642\u0651\u0641 \u0627\u0644\u0631\u062f")
+                && busyEn.toLowerCase().contains("wait for") && busyAr.contains("\u0627\u0633\u062a\u0646\u0649");
         String cutEn = tableWord("/i18n/en.tsv", "chat.cutShort");
         String cutAr = tableWord("/i18n/ar.tsv", "chat.cutShort");
         ok &= !cutEn.isEmpty() && !cutAr.isEmpty() && !cutEn.equals(cutAr)
