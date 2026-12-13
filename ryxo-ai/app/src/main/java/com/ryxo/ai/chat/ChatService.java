@@ -210,6 +210,57 @@ public final class ChatService {
         return arabic >= latin ? "ar" : "latin";
     }
 
+    /**
+     * The words an English sentence cannot avoid: articles, pronouns, prepositions, the commonest verbs and
+     * conjunctions. An answer written in Latin letters but not in English uses almost none of them.
+     */
+    private static final java.util.Set<String> ENGLISH_FUNCTION_WORDS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "the", "is", "of", "and", "to", "in", "that", "it", "for", "with", "as", "was", "on", "are", "be",
+            "this", "have", "or", "by", "not", "from", "at", "but", "they", "you", "we", "his", "her", "which",
+            "what", "when", "there", "their", "one", "all", "has", "can", "will", "would", "about", "into", "more",
+            "than", "other", "some", "such", "its", "also", "been", "these", "those", "if", "then", "so", "no"));
+
+    /** Fewer words than this in an answer and the share means nothing. */
+    static final int ENGLISH_JUDGE_MIN_WORDS = 8;
+
+    /** A question is short by nature - "write a paragraph about Cairo" is five words - so it is judged sooner. */
+    static final int ENGLISH_QUESTION_MIN_WORDS = 3;
+
+    /** The share of its words that are English function words; -1 when the text is too short to judge. */
+    public static double englishFunctionShare(String text) {
+        return englishFunctionShare(text, ENGLISH_JUDGE_MIN_WORDS);
+    }
+
+    public static double englishFunctionShare(String text, int minWords) {
+        if (text == null) return -1;
+        int words = 0;
+        int function = 0;
+        for (String raw : text.toLowerCase().split("[^\\p{L}]+")) {
+            if (raw.length() < 2) continue;
+            words++;
+            if (ENGLISH_FUNCTION_WORDS.contains(raw)) function++;
+        }
+        if (words < minWords) return -1;
+        return (double) function / words;
+    }
+
+    /**
+     * Whether an answer written in Latin letters is not actually English.
+     *
+     * The script check cannot see this case at all: a question in English answered in Arabizi is Latin to Latin, so
+     * every script rule passes it. What gives it away is that almost none of the words are English ones.
+     *
+     * The question has to be judged English by the same measure, not merely Latin-script: someone who writes in
+     * Arabizi is entitled to an Arabizi answer, and firing there would be the check arguing with its own user.
+     */
+    public static boolean latinButNotEnglish(String question, String answer, double floor) {
+        if (!"latin".equals(scriptOf(question)) || !"latin".equals(scriptOf(answer))) return false;
+        double asked = englishFunctionShare(question, ENGLISH_QUESTION_MIN_WORDS);
+        if (asked < 0 || asked < floor) return false;
+        double said = englishFunctionShare(answer);
+        return said >= 0 && said < floor;
+    }
+
     /** How many letters at the start of an answer decide the language it opened in. */
     static final int OPENING_LETTERS = 40;
 

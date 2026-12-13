@@ -229,6 +229,18 @@ public final class TestMain {
         ok &= kept != null && kept.startsWith("The answer is 4") && kept.length() > "The answer is 4".length();
         ok &= com.ryxo.ai.chat.ChatService.keptPartial("   ") == null
                 && com.ryxo.ai.chat.ChatService.keptPartial(null) == null;
+        // Latin but not English: the Arabizi case, which no script rule can see.
+        ok &= com.ryxo.ai.chat.ChatService.latinButNotEnglish("Write a short paragraph about Cairo.",
+                "Caire 3la al-3andek, 7otre w 7otro mokhtalif! Misr el-kubra tawel el-7omour ma7ana, keda 7afana awlan "
+                        + "min 10 million ahl wel-qaryah. Masa9at kenti 3la al-nil, 7afrna el-7erid wa el-3amal.", 0.10);
+        ok &= !com.ryxo.ai.chat.ChatService.latinButNotEnglish("Write a short paragraph about Cairo.",
+                "Cairo is the capital of Egypt and the largest city in the Arab world. It sits on the Nile, and it has "
+                        + "been the centre of trade and learning for more than a thousand years.", 0.10);
+        // A person who writes in Arabizi gets an Arabizi answer: the question is judged the same way, not by script.
+        ok &= !com.ryxo.ai.chat.ChatService.latinButNotEnglish("3ayez paragraph 3an el-qahira",
+                "El-qahira heya el-3asema bta3et masr, w heya kbera awi w fiiha nas ktir, w el-nil gambaha.", 0.10);
+        // Too short to judge, so a bare number or a one-line answer is never retried for this.
+        ok &= !com.ryxo.ai.chat.ChatService.latinButNotEnglish("What is 26 plus 16?", "42", 0.10);
         // The start rule: an answer that does not open in the question's script is caught even when most of it is.
         ok &= com.ryxo.ai.chat.ChatService.wrongLanguage("Write a short paragraph about Cairo.",
                 "\u0642\u0631\u064a\u0648 \u0628\u0633 \u062d\u064a\u0643\u0648\u0646 \u0641\u064a \u062c\u0645\u0644\u0629\u060c \u064a\u0639\u0646\u064a \u0639\u0634\u0627\u0646 \u0646\u062e\u0644\u064a\u0647\u0627 \u0642\u0635\u064a\u0631\u0629. "
