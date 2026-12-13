@@ -80,6 +80,35 @@ public final class Util {
         });
     }
 
+    /**
+     * Deletes a tree, tolerating what it cannot delete.
+     *
+     * A cache folder can be written by another thread while it is being removed: the runtime extraction and the
+     * engine start can reach the same folder, and a plain delete then fails with DirectoryNotEmptyException on a
+     * directory that was empty a moment ago. That failure is not a reason to abandon the caller, which is about to
+     * fill the folder again; it is a reason to leave what is left and let the next run finish the job.
+     */
+    public static void deleteTreeQuietly(Path p) {
+        if (p == null || !Files.exists(p)) return;
+        try {
+            Files.walkFileTree(p, new SimpleFileVisitor<Path>() {
+                @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) {
+                    try { Files.deleteIfExists(f); } catch (IOException ignored) { }
+                    return FileVisitResult.CONTINUE;
+                }
+                @Override public FileVisitResult visitFileFailed(Path f, IOException e) {
+                    return FileVisitResult.CONTINUE;
+                }
+                @Override public FileVisitResult postVisitDirectory(Path d, IOException e) {
+                    try { Files.deleteIfExists(d); } catch (IOException ignored) { }
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException e) {
+            Log.warn("cache", "could not finish removing " + p + ": " + e.getMessage());
+        }
+    }
+
     public static long dirSize(Path p) {
         if (p == null || !Files.exists(p)) return 0;
         final long[] total = {0};

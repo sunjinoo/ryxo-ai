@@ -17,6 +17,10 @@ public final class RuntimeManager {
 
     private final RuntimeCatalog catalog;
     private final Path runtimesDir;
+    /** One resolution at a time: the extraction deletes and fills the same folder, so two of them at once is a race. */
+    private final Object resolveLock = new Object();
+    /** Where a component was resolved to, so the next caller does not walk and unpack the same tree again. */
+    private final java.util.Map<String, Path> resolved = new java.util.concurrent.ConcurrentHashMap<String, Path>();
 
     public RuntimeManager(RuntimeCatalog catalog, Path runtimesDir) {
         this.catalog = catalog;
@@ -47,6 +51,25 @@ public final class RuntimeManager {
         if (Files.isExecutable(direct)) return direct;
         Path unpacked = search(runtimesDir.resolve(c.id), c.binary);
         if (unpacked != null) return unpacked;
+        String key = c.id + "/" + c.version;
+        Path known = resolved.get(key);
+        if (known != null && Files.isExecutable(known)) return known;
+        synchronized (resolveLock) {
+            // Asked again inside the lock: the thread that held it may have just done this work.
+            known = resolved.get(key);
+            if (known != null && Files.isExecutable(known)) return known;
+            Path found = resolveEncrypted(c);
+            if (found != null) resolved.put(key, found);
+            return found;
+        }
+    }
+
+    /** Opens the encrypted runtime into the cache and returns the binary, with the folder handled as one unit. */
+    private Path resolveEncrypted(RuntimeComponent c) {
+        Path direct = componentDir(c).resolve(c.binary);
+        if (Files.isExecutable(direct)) return direct;
+        Path unpacked = search(runtimesDir.resolve(c.id), c.binary);
+        if (unpacked != null) return unpacked;
         Path encrypted = componentDir(c).resolve(c.fileName() + ".ryxo");
         if (!Files.isRegularFile(encrypted)) return null;
         try {
@@ -58,7 +81,9 @@ public final class RuntimeManager {
                     .resolve("rt-" + c.id + "-" + c.version);
             Path found = search(dir, c.binary);
             if (found == null) {
-                Util.deleteTree(dir);
+                // Tolerant on purpose: a folder another thread is filling is left alone, and a second attempt starts
+                // from whatever is there rather than deleting something a running engine may be using.
+                Util.deleteTreeQuietly(dir);
                 Files.createDirectories(dir);
                 Archives.extract(archive, dir);
                 makeExecutable(dir);

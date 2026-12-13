@@ -70,6 +70,7 @@ public final class TestMain {
         testAnAnswerIsLoggedWithTheModelThatGaveIt();
         testTheDesktopBridgeSpeaksDesktopsBytes();
         testTheMembershipEntryOpensUnderTheSharedCode();
+        testTwoThreadsDoNotFightOverTheRuntimeFolder();
         testOptionalComponentsStartOff();
         testSpeechQueue();
         testEngineStrings();
@@ -1811,6 +1812,114 @@ public final class TestMain {
     private static int freePortForTest() throws java.io.IOException {
         try (java.net.ServerSocket s = new java.net.ServerSocket(0)) {
             return s.getLocalPort();
+        }
+    }
+
+
+    /**
+     * Two threads asking for the runtime at the same time must not delete the folder under each other.
+     *
+     * On Windows that race emptied the extraction folder while the engine was starting from it: the log carried
+     * DirectoryNotEmptyException from deleteTree, and then llama-server exited before it was ready with nothing in
+     * its own output, because the file it was started from had been removed. The folder is now resolved under one
+     * lock and removed tolerantly, so eight threads must all get the same working binary.
+     */
+    private static void testTwoThreadsDoNotFightOverTheRuntimeFolder() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("ryxo-runtime-race");
+            com.ryxo.ai.engine.RuntimeCatalog catalog = com.ryxo.ai.engine.RuntimeCatalog.load();
+            // A component of the test's own, with a zip archive, so the extraction path is the same on every platform.
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("id", "test-runtime");
+            m.put("kind", "llm");
+            m.put("platform", com.ryxo.ai.engine.RuntimeCatalog.platformId());
+            m.put("version", "v1");
+            m.put("url", "https://example.invalid/fake-runtime.zip");
+            m.put("binary", "llama-server");
+            m.put("bytes", 0);
+            m.put("sha256", "");
+            com.ryxo.ai.engine.RuntimeComponent c = com.ryxo.ai.engine.RuntimeComponent.from(m);
+            com.ryxo.ai.engine.RuntimeManager runtimes = new com.ryxo.ai.engine.RuntimeManager(catalog, dir);
+            java.nio.file.Path component = runtimes.componentDir(c);
+            java.nio.file.Files.createDirectories(component);
+            // The archive the installer would have written: one executable named the way the component names it.
+            java.nio.file.Path zip = dir.resolve("runtime.zip");
+            try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(zip))) {
+                z.putNextEntry(new java.util.zip.ZipEntry(c.binary));
+                z.write("#!/bin/sh\nexit 0\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                z.closeEntry();
+            }
+            com.ryxo.ai.crypto.ComponentCipher.encrypt(zip, component.resolve(c.fileName() + ".ryxo"),
+                    "runtime:" + c.id, com.ryxo.ai.crypto.InstallKey.loadOrCreate());
+            java.nio.file.Files.delete(zip);
+            final int threads = 8;
+            final java.nio.file.Path[] got = new java.nio.file.Path[threads];
+            final Throwable[] failed = new Throwable[threads];
+            java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+            Thread[] workers = new Thread[threads];
+            for (int i = 0; i < threads; i++) {
+                final int n = i;
+                workers[i] = new Thread(() -> {
+                    try {
+                        start.await();
+                        got[n] = runtimes.findBinary(c);
+                    } catch (Throwable t) {
+                        failed[n] = t;
+                    }
+                }, "runtime-race-" + i);
+                workers[i].start();
+            }
+            start.countDown();
+            for (Thread w : workers) w.join(20000);
+            boolean allFound = true;
+            boolean samePath = true;
+            for (int i = 0; i < threads; i++) {
+                if (failed[i] != null || got[i] == null) allFound = false;
+                else if (i > 0 && !got[i].equals(got[0])) samePath = false;
+            }
+            check("two threads can ask for the runtime at once without a failure", allFound, String.valueOf(failed[0]));
+            check("they are handed the same working binary", samePath && got[0] != null && java.nio.file.Files.isExecutable(got[0]),
+                    String.valueOf(got[0]));
+            boolean complained = false;
+            for (String line : com.ryxo.ai.core.Log.recent(4000)) {
+                if (line.contains("cannot open the encrypted runtime")) complained = true;
+            }
+            check("nothing was reported as unable to open the runtime", !complained, "");
+            // And the tolerant delete itself: a nested tree goes, a path that is not there is not an error.
+            java.nio.file.Path nested = java.nio.file.Files.createDirectories(dir.resolve("nested/a/b"));
+            java.nio.file.Files.write(nested.resolve("f.txt"), "x".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Util.deleteTreeQuietly(dir.resolve("nested"));
+            check("a nested tree is removed", !java.nio.file.Files.exists(dir.resolve("nested")), "");
+            Util.deleteTreeQuietly(dir.resolve("not-there"));
+            check("a folder that is already gone is not an error", true, "");
+            // The reason the tolerant delete exists: a folder that cannot be emptied must not stop the caller that is
+            // about to fill it again. A read-only directory refuses to have its children removed, which is the same
+            // shape as a folder another thread is writing into.
+            java.nio.file.Path locked = java.nio.file.Files.createDirectories(dir.resolve("locked/inner"));
+            java.nio.file.Files.write(locked.resolve("f.txt"), "x".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            boolean strictThrew = false;
+            try {
+                java.nio.file.Files.setAttribute(dir.resolve("locked"), "posix:permissions",
+                        java.util.Set.of(java.nio.file.attribute.PosixFilePermission.OWNER_READ,
+                                java.nio.file.attribute.PosixFilePermission.OWNER_EXECUTE));
+                Util.deleteTree(dir.resolve("locked"));
+            } catch (Exception e) {
+                strictThrew = true;
+            }
+            check("a folder that cannot be emptied makes the strict delete fail", strictThrew, "");
+            Util.deleteTreeQuietly(dir.resolve("locked"));
+            check("and the tolerant delete leaves it alone without failing",
+                    java.nio.file.Files.exists(dir.resolve("locked")), "left in place");
+            java.nio.file.Files.setAttribute(dir.resolve("locked"), "posix:permissions",
+                    java.util.Set.of(java.nio.file.attribute.PosixFilePermission.OWNER_READ,
+                            java.nio.file.attribute.PosixFilePermission.OWNER_WRITE,
+                            java.nio.file.attribute.PosixFilePermission.OWNER_EXECUTE));
+            com.ryxo.ai.crypto.ComponentVault.clearCache();
+            Util.deleteTree(dir);
+        } catch (Exception e) {
+            check("two threads can ask for the runtime at once without a failure", false, String.valueOf(e));
+            if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
         }
     }
 
