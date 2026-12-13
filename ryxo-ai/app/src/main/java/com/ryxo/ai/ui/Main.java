@@ -509,8 +509,9 @@ public final class Main extends Application {
         send.setOnAction(e -> {
             String text = input.getText();
             if (text == null || text.trim().isEmpty()) return;
-            input.clear();
-            sendMessage(text.trim());
+            // The composer is cleared only when the question was actually taken. A refusal leaves the words where they
+            // are, so a person who typed something either gets an answer or keeps their question.
+            if (sendMessage(text.trim())) input.clear();
         });
         input.setOnKeyPressed(ev -> {
             if (ev.getCode() == KeyCode.ENTER && !ev.isShiftDown()) {
@@ -1063,14 +1064,21 @@ public final class Main extends Application {
         refreshList();
     }
 
-    private void sendMessage(String text) {
+    /** True when the question was taken: answered, or handled by the application itself. */
+    private boolean sendMessage(String text) {
         final Conversation c = current;
+        // One guard for every way in - the button, Enter, and a command - and it runs before anything is drawn, so a
+        // refused question never becomes an unanswered bubble in the transcript.
+        if (App.chat != null && App.chat.busy()) {
+            status.setText(com.ryxo.ai.chat.Persona.t("busy"));
+            return false;
+        }
         // A sentence the application can carry out itself is answered here, by the application, and never sent to
         // the model to be talked about. Anything unrecognised goes to the assistant untouched.
         com.ryxo.ai.tools.Commands.Match match = com.ryxo.ai.tools.Commands.parse(text, PAGE_IDS);
         if (match != null && commands != null) {
             runCommand(c, text, match);
-            return;
+            return true;
         }
         transcript.getChildren().add(bubble(Message.user(text)));
         final Label pending = new Label("");
@@ -1109,5 +1117,6 @@ public final class Main extends Application {
                 });
             }
         });
+        return true;
     }
 }

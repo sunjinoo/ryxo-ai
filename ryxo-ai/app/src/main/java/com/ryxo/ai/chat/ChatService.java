@@ -57,8 +57,20 @@ public final class ChatService {
         return store.create(active == null ? "" : active.id);
     }
 
-    public void send(Conversation c, String text, Stream cb) {
-        if (text == null || text.trim().isEmpty()) return;
+    /**
+     * Takes one question from the person, or refuses it before it touches anything.
+     *
+     * The refusal used to happen later, inside run(), after the question had already been appended to the conversation
+     * and saved - so a question typed while an answer was in flight became an unanswered bubble in the transcript and
+     * the person was told nothing. The guard is first now, and false means nothing was taken: the caller keeps the
+     * words and shows the reason.
+     */
+    public boolean send(Conversation c, String text, Stream cb) {
+        if (text == null || text.trim().isEmpty()) return false;
+        if (busy) {
+            cb.onError(com.ryxo.ai.chat.Persona.t("busy"));
+            return false;
+        }
         Message user = Message.user(text.trim());
         c.messages.add(user);
         store.save(c);
@@ -68,6 +80,7 @@ public final class ChatService {
             store.save(c);
         }
         run(c, cb);
+        return true;
     }
 
     public void regenerate(Conversation c, Stream cb) {

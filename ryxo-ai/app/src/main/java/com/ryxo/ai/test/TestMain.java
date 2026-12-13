@@ -248,6 +248,40 @@ public final class TestMain {
     }
 
 
+    /**
+     * A question typed while an answer is in flight is refused before it touches anything.
+     *
+     * The runner reproduced the old shape: the second question was appended to the conversation and saved, the bubble
+     * appeared, the composer was cleared, and nothing ever answered it. The guard is now the first thing send() does,
+     * and false means nothing was taken.
+     */
+    private static boolean aRefusedSendTakesNothing() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-busy-send");
+            com.ryxo.ai.chat.ConversationStore store = new com.ryxo.ai.chat.ConversationStore(dir);
+            com.ryxo.ai.chat.Conversation c = store.create("");
+            com.ryxo.ai.chat.ChatService service =
+                    new com.ryxo.ai.chat.ChatService(store, null, null, null, null);
+            java.lang.reflect.Field busy = com.ryxo.ai.chat.ChatService.class.getDeclaredField("busy");
+            busy.setAccessible(true);
+            busy.setBoolean(service, true);
+            final boolean[] refused = {false};
+            boolean taken = service.send(c, "what about the second question?", new com.ryxo.ai.chat.ChatService.Stream() {
+                @Override public void onToken(String piece) { }
+                @Override public void onDone(com.ryxo.ai.chat.Message m,
+                                             com.ryxo.ai.chat.ContextBuilder.Context ctx) { }
+                @Override public void onError(String message) { refused[0] = true; }
+            });
+            boolean ok = !taken && refused[0] && c.messages.isEmpty();
+            // And the reason it gives is the one that does not name a control the screen does not have.
+            com.ryxo.ai.core.Util.deleteTree(dir);
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
     /** The request that goes to the local server carries the stop sequences, so an answer ends instead of wandering. */
     private static boolean requestCarriesStops() {
         java.util.List<com.ryxo.ai.engine.ChatMessage> msgs = new java.util.ArrayList<com.ryxo.ai.engine.ChatMessage>();
@@ -2499,6 +2533,7 @@ public final class TestMain {
         check("history injection is off, and a source has to be an answer", historyInjectionIsOff(), "");
         check("the engine request carries stop sequences", requestCarriesStops(), "");
         check("an empty answer is recognised and has a sentence of its own", emptyAnswerIsHandled(), "");
+        check("a question sent while an answer is in flight is refused and takes nothing", aRefusedSendTakesNothing(), "");
         check("rename, pin, folder, archive and delete survive a restart", conversationOrganisation(), "");
         if (com.ryxo.ai.voice.tts.AudioOut.available()) {
             check("generated speech audio reaches the output device", speechAudioReachesDevice(), "");
