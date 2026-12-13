@@ -1681,7 +1681,7 @@ public final class TestMain {
             int port = freePortForTest();
             server = new com.ryxo.ai.link.BridgeServer(port, "infinity", "1.0.0", "bf98a25965a8",
                     question -> com.ryxo.ai.link.BridgeServer.Result.ok("17 times 3 is 51.", "Test Engine"),
-                    () -> true);
+                    () -> true, () -> true);
             String problem = server.start();
             check("the bridge listens on the port Desktop dials", problem.isEmpty() && server.listening(), problem);
             String nonce = "a".repeat(64);
@@ -1717,7 +1717,7 @@ public final class TestMain {
             int dryPort = freePortForTest();
             dry = new com.ryxo.ai.link.BridgeServer(dryPort, "infinity", "1.0.0", "",
                     question -> com.ryxo.ai.link.BridgeServer.Result.no("the model is not loaded yet"),
-                    () -> false);
+                    () -> false, () -> true);
             dry.start();
             String dryReply = bridgeLine(dryPort, ask);
             java.util.Map<String, Object> dryMap = com.ryxo.ai.core.Json.parseObject(dryReply);
@@ -1728,6 +1728,40 @@ public final class TestMain {
                     !com.ryxo.ai.core.Json.bool(dryMap.get("ok"), true)
                             && com.ryxo.ai.core.Json.str(dryMap.get("answer"), "x").isEmpty()
                             && "no-model".equals(com.ryxo.ai.core.Json.str(dryMap.get("state"), "")), dryReply);
+            // The guards: a pair with nothing that looks like the desktop running, a question past the length cap, and
+            // more questions in a minute than the cap allows. Each is refused by name, and the engine is not asked.
+            final int[] asked = {0};
+            int guardedPort = freePortForTest();
+            com.ryxo.ai.link.BridgeServer noDesktop = new com.ryxo.ai.link.BridgeServer(guardedPort, "infinity", "1.0.0", "",
+                    q -> { asked[0]++; return com.ryxo.ai.link.BridgeServer.Result.ok("should not be asked", "Test Engine"); },
+                    () -> true, () -> false);
+            noDesktop.start();
+            String refusedPair = bridgeLine(guardedPort, pair);
+            check("a pair with nothing that looks like the desktop running is refused",
+                    refusedPair != null && refusedPair.contains("no-desktop") && !refusedPair.contains("\"ok\":true"),
+                    String.valueOf(refusedPair));
+            noDesktop.stop();
+            int cappedPort = freePortForTest();
+            com.ryxo.ai.link.BridgeServer capped = new com.ryxo.ai.link.BridgeServer(cappedPort, "infinity", "1.0.0", "",
+                    q -> { asked[0]++; return com.ryxo.ai.link.BridgeServer.Result.ok("fine", "Test Engine"); },
+                    () -> true, () -> true);
+            capped.start();
+            StringBuilder longQuestion = new StringBuilder();
+            for (int i = 0; i < com.ryxo.ai.link.BridgeServer.MAX_QUESTION_CHARS + 10; i++) longQuestion.append('x');
+            String tooLong = bridgeLine(cappedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-long\",\"text\":"
+                    + com.ryxo.ai.core.Json.write(longQuestion.toString()) + "}");
+            check("a question past the length cap is refused without reaching the engine",
+                    tooLong != null && tooLong.contains("too-long") && asked[0] == 0, String.valueOf(tooLong));
+            String lastReply = null;
+            for (int i = 0; i < com.ryxo.ai.link.BridgeServer.MAX_ASKS_PER_MINUTE + 1; i++) {
+                lastReply = bridgeLine(cappedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-rate-" + i
+                        + "\",\"text\":\"hello\"}");
+            }
+            check("more questions in a minute than the cap allows is refused",
+                    lastReply != null && lastReply.contains("too-many"), String.valueOf(lastReply));
+            check("the engine was asked only for the questions inside the cap",
+                    asked[0] == com.ryxo.ai.link.BridgeServer.MAX_ASKS_PER_MINUTE, asked[0] + " asked");
+            capped.stop();
             check("every exchange was counted", server.exchanges() >= 5, server.exchanges() + " exchanges");
             server.stop();
             dry.stop();

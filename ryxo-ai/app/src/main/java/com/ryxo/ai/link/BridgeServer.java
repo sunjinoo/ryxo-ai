@@ -64,6 +64,12 @@ public final class BridgeServer {
     private final Answerer answerer;
     /** Whether the engine can answer right now: the difference between "full" and "assisted" in the pair reply. */
     private final java.util.function.BooleanSupplier ready;
+    /** Whether something that looks like RYXO Desktop is running, so a session is not granted to a stray program. */
+    private final java.util.function.BooleanSupplier desktopPresent;
+    /** The longest question accepted, and how many a minute, so one caller cannot spend the machine's whole CPU. */
+    public static final int MAX_QUESTION_CHARS = 4000;
+    public static final int MAX_ASKS_PER_MINUTE = 20;
+    private final java.util.ArrayDeque<Long> asks = new java.util.ArrayDeque<Long>();
     private final AtomicInteger exchanges = new AtomicInteger();
     private volatile ServerSocket socket;
     private volatile Thread thread;
@@ -71,11 +77,18 @@ public final class BridgeServer {
     private volatile boolean running;
 
     public BridgeServer(int port, String edition, String version, String commit, Answerer answerer) {
-        this(port, edition, version, commit, answerer, () -> true);
+        this(port, edition, version, commit, answerer, () -> true, DesktopPresence::looksRunning);
     }
 
     public BridgeServer(int port, String edition, String version, String commit, Answerer answerer,
                         java.util.function.BooleanSupplier ready) {
+        this(port, edition, version, commit, answerer, ready, DesktopPresence::looksRunning);
+    }
+
+    public BridgeServer(int port, String edition, String version, String commit, Answerer answerer,
+                        java.util.function.BooleanSupplier ready,
+                        java.util.function.BooleanSupplier desktopPresent) {
+        this.desktopPresent = desktopPresent == null ? DesktopPresence::looksRunning : desktopPresent;
         this.ready = ready == null ? () -> true : ready;
         this.port = port;
         this.edition = edition == null ? "" : edition;
@@ -213,6 +226,13 @@ public final class BridgeServer {
             Log.warn("link", "pair refused: the desktop did not say which edition it is");
             return "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"unknown-edition\"}";
         }
+        // A session rests on the desktop running on this machine. That is a weak check and it is described as weak:
+        // it stops a stray program on a machine where the desktop is closed, and it stops nothing while the desktop is
+        // open. Real authentication needs a token on the wire, which the desktop does not send yet.
+        if (!desktopPresent.getAsBoolean()) {
+            Log.warn("link", "pair refused: no process that looks like RYXO Desktop is running on this machine");
+            return "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"no-desktop\"}";
+        }
         // "full" is only said when the engine can answer now. A pair that says full over an app with no model loaded
         // is the same lie the status line used to tell: it promises an answer the next question cannot get.
         boolean canAnswer = answerer != null && ready.getAsBoolean();
@@ -230,6 +250,19 @@ public final class BridgeServer {
             Log.warn("link", "ask " + id + " refused: it carried no question");
             return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
                     + ",\"answer\":\"\",\"text\":\"\",\"state\":\"empty-answer\",\"reason\":\"the question was empty\"}";
+        }
+        if (question.length() > MAX_QUESTION_CHARS) {
+            Log.warn("link", "ask " + id + " refused: " + question.length() + " characters, over the "
+                    + MAX_QUESTION_CHARS + " this app accepts");
+            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
+                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"too-long\",\"reason\":"
+                    + Json.write("a question longer than " + MAX_QUESTION_CHARS + " characters is refused") + "}";
+        }
+        if (!withinRate()) {
+            Log.warn("link", "ask " + id + " refused: more than " + MAX_ASKS_PER_MINUTE + " questions in a minute");
+            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
+                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"too-many\",\"reason\":"
+                    + Json.write("more than " + MAX_ASKS_PER_MINUTE + " questions in a minute is refused") + "}";
         }
         if (answerer == null) {
             return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
@@ -254,6 +287,17 @@ public final class BridgeServer {
         return "{\"v\":1,\"ok\":true,\"id\":" + Json.write(id)
                 + ",\"answer\":" + Json.write(r.text) + ",\"text\":" + Json.write(r.text)
                 + ",\"model\":" + Json.write(r.model) + ",\"ms\":" + ms + "}";
+    }
+
+    /** A minute's worth of questions, so one caller cannot hold the engine to itself. */
+    private boolean withinRate() {
+        long now = System.currentTimeMillis();
+        synchronized (asks) {
+            while (!asks.isEmpty() && now - asks.peekFirst() > 60_000L) asks.removeFirst();
+            if (asks.size() >= MAX_ASKS_PER_MINUTE) return false;
+            asks.addLast(now);
+            return true;
+        }
     }
 
     private String buildLine() {
