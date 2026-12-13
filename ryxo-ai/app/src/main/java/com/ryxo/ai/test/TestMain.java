@@ -68,6 +68,7 @@ public final class TestMain {
         testAChosenModelWithNothingRunningIsNotStarting();
         testThePressThatChoosesAModelStartsIt();
         testAnAnswerIsLoggedWithTheModelThatGaveIt();
+        testThePairTokenMatchesTheDesktopsDerivation();
         testTheDesktopBridgeSpeaksDesktopsBytes();
         testTheMembershipEntryOpensUnderTheSharedCode();
         testTwoThreadsDoNotFightOverTheRuntimeFolder();
@@ -1677,18 +1678,28 @@ public final class TestMain {
     private static void testTheDesktopBridgeSpeaksDesktopsBytes() {
         com.ryxo.ai.link.BridgeServer server = null;
         com.ryxo.ai.link.BridgeServer dry = null;
+        String codeProp = System.getProperty("ryxo.ecosystemCode", "");
         try {
+            if (com.ryxo.ai.link.EcosystemLink.code() == null) {
+                byte[] testCode = new byte[32];
+                new java.security.SecureRandom().nextBytes(testCode);
+                System.setProperty("ryxo.ecosystemCode", java.util.Base64.getEncoder().encodeToString(testCode));
+            }
             int port = freePortForTest();
             server = new com.ryxo.ai.link.BridgeServer(port, "infinity", "1.0.0", "bf98a25965a8",
                     question -> com.ryxo.ai.link.BridgeServer.Result.ok("17 times 3 is 51.", "Test Engine"),
-                    () -> true, () -> true);
+                    () -> true);
             String problem = server.start();
             check("the bridge listens on the port Desktop dials", problem.isEmpty() && server.listening(), problem);
             String nonce = "a".repeat(64);
+            String token = com.ryxo.ai.link.EcosystemLink.pairToken();
+            check("the token is derived from the code both halves carry", !token.isEmpty() && token.length() == 64,
+                    token.length() + " characters");
             String pair = "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\","
-                    + "\"scope\":\"control\",\"nonce\":\"" + nonce + "\",\"listen_port\":47211}";
+                    + "\"scope\":\"control\",\"nonce\":\"" + nonce + "\",\"listen_port\":47211,\"token\":\""
+                    + token + "\"}";
             String ask = "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-1234\",\"text\":\"What is 17 times 3?\","
-                    + "\"edition\":\"desktop\",\"fingerprint\":\"\"}";
+                    + "\"edition\":\"desktop\",\"fingerprint\":\"\",\"token\":\"" + token + "\"}";
             String[] two = bridgePairThenAsk(port, pair, ask);
             java.util.Map<String, Object> pairReply = com.ryxo.ai.core.Json.parseObject(two[0]);
             check("a pair line is answered with ok and the AI's own name",
@@ -1717,45 +1728,56 @@ public final class TestMain {
             int dryPort = freePortForTest();
             dry = new com.ryxo.ai.link.BridgeServer(dryPort, "infinity", "1.0.0", "",
                     question -> com.ryxo.ai.link.BridgeServer.Result.no("the model is not loaded yet"),
-                    () -> false, () -> true);
+                    () -> false);
             dry.start();
             String dryReply = bridgeLine(dryPort, ask);
             java.util.Map<String, Object> dryMap = com.ryxo.ai.core.Json.parseObject(dryReply);
             String coldPair = bridgeLine(dryPort, pair);
             check("a pair over an app with no model loaded says assisted, not full",
                     coldPair != null && coldPair.contains("\"assisted\"") && !coldPair.contains("\"full\""), String.valueOf(coldPair));
-            check("an ask with no model loaded is answered honestly",
+            // A refusal now carries its reason in both keys, so the person reads why instead of "did not answer".
+            check("an ask with no model loaded is refused with the reason in both keys",
                     !com.ryxo.ai.core.Json.bool(dryMap.get("ok"), true)
-                            && com.ryxo.ai.core.Json.str(dryMap.get("answer"), "x").isEmpty()
-                            && "no-model".equals(com.ryxo.ai.core.Json.str(dryMap.get("state"), "")), dryReply);
+                            && "no-model".equals(com.ryxo.ai.core.Json.str(dryMap.get("state"), ""))
+                            && com.ryxo.ai.core.Json.str(dryMap.get("answer"), "").contains("not loaded")
+                            && com.ryxo.ai.core.Json.str(dryMap.get("answer"), "").equals(
+                                    com.ryxo.ai.core.Json.str(dryMap.get("text"), "x")), dryReply);
             // The guards: a pair with nothing that looks like the desktop running, a question past the length cap, and
             // more questions in a minute than the cap allows. Each is refused by name, and the engine is not asked.
             final int[] asked = {0};
             int guardedPort = freePortForTest();
-            com.ryxo.ai.link.BridgeServer noDesktop = new com.ryxo.ai.link.BridgeServer(guardedPort, "infinity", "1.0.0", "",
+            com.ryxo.ai.link.BridgeServer guarded = new com.ryxo.ai.link.BridgeServer(guardedPort, "infinity", "1.0.0", "",
                     q -> { asked[0]++; return com.ryxo.ai.link.BridgeServer.Result.ok("should not be asked", "Test Engine"); },
-                    () -> true, () -> false);
-            noDesktop.start();
-            String refusedPair = bridgeLine(guardedPort, pair);
-            check("a pair with nothing that looks like the desktop running is refused",
-                    refusedPair != null && refusedPair.contains("no-desktop") && !refusedPair.contains("\"ok\":true"),
-                    String.valueOf(refusedPair));
-            noDesktop.stop();
+                    () -> true);
+            guarded.start();
+            String noToken = bridgeLine(guardedPort, "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\"}");
+            check("a pair with no token is refused",
+                    noToken != null && noToken.contains("bad-token") && !noToken.contains("\"ok\":true"), String.valueOf(noToken));
+            String wrongToken = bridgeLine(guardedPort, "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"token\":\"deadbeef\"}");
+            check("a pair with the wrong token is refused",
+                    wrongToken != null && wrongToken.contains("bad-token"), String.valueOf(wrongToken));
+            String noAskToken = bridgeLine(guardedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-notok\",\"text\":\"hi\"}");
+            check("an ask carrying no token is refused",
+                    noAskToken != null && noAskToken.contains("bad-token") && asked[0] == 0, String.valueOf(noAskToken));
+            String badAskToken = bridgeLine(guardedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-tok\",\"text\":\"hi\",\"token\":\"deadbeef\"}");
+            check("an ask carrying the wrong token is refused before the engine is asked",
+                    badAskToken != null && badAskToken.contains("bad-token") && asked[0] == 0, String.valueOf(badAskToken));
+            guarded.stop();
             int cappedPort = freePortForTest();
             com.ryxo.ai.link.BridgeServer capped = new com.ryxo.ai.link.BridgeServer(cappedPort, "infinity", "1.0.0", "",
                     q -> { asked[0]++; return com.ryxo.ai.link.BridgeServer.Result.ok("fine", "Test Engine"); },
-                    () -> true, () -> true);
+                    () -> true);
             capped.start();
             StringBuilder longQuestion = new StringBuilder();
             for (int i = 0; i < com.ryxo.ai.link.BridgeServer.MAX_QUESTION_CHARS + 10; i++) longQuestion.append('x');
             String tooLong = bridgeLine(cappedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-long\",\"text\":"
-                    + com.ryxo.ai.core.Json.write(longQuestion.toString()) + "}");
+                    + com.ryxo.ai.core.Json.write(longQuestion.toString()) + ",\"token\":\"" + token + "\"}");
             check("a question past the length cap is refused without reaching the engine",
                     tooLong != null && tooLong.contains("too-long") && asked[0] == 0, String.valueOf(tooLong));
             String lastReply = null;
             for (int i = 0; i < com.ryxo.ai.link.BridgeServer.MAX_ASKS_PER_MINUTE + 1; i++) {
                 lastReply = bridgeLine(cappedPort, "{\"v\":1,\"kind\":\"ask\",\"id\":\"ask-rate-" + i
-                        + "\",\"text\":\"hello\"}");
+                        + "\",\"text\":\"hello\",\"token\":\"" + token + "\"}");
             }
             check("more questions in a minute than the cap allows is refused",
                     lastReply != null && lastReply.contains("too-many"), String.valueOf(lastReply));
@@ -1769,6 +1791,9 @@ public final class TestMain {
             check("the bridge listens on the port Desktop dials", false, String.valueOf(e));
             if (server != null) server.stop();
             if (dry != null) dry.stop();
+        } finally {
+            if (codeProp.isEmpty()) System.clearProperty("ryxo.ecosystemCode");
+            else System.setProperty("ryxo.ecosystemCode", codeProp);
         }
     }
 
@@ -1954,6 +1979,32 @@ public final class TestMain {
         } catch (Exception e) {
             check("two threads can ask for the runtime at once without a failure", false, String.valueOf(e));
             if (dir != null) { try { Util.deleteTree(dir); } catch (Exception ignored) { } }
+        }
+    }
+
+
+    /**
+     * The pair token is the desktop's own derivation, byte for byte.
+     *
+     * The vector is a dummy code - byte i is (i*7+3) - so no real secret is in the repository, and the expected token
+     * is the one the desktop's implementation produces for it. If either side changes its derivation, this fails
+     * instead of two halves quietly disagreeing at run time.
+     */
+    private static void testThePairTokenMatchesTheDesktopsDerivation() {
+        String prop = System.getProperty("ryxo.ecosystemCode", "");
+        try {
+            byte[] code = new byte[32];
+            for (int i = 0; i < 32; i++) code[i] = (byte) ((i * 7 + 3) & 0xff);
+            System.setProperty("ryxo.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+            String token = com.ryxo.ai.link.EcosystemLink.pairToken();
+            check("the pair token is the one the desktop derives from the same code",
+                    "e4b476245b962f83520ffc1d2f736af7720458386c39b9eee3e3db27b367fccc".equals(token), token);
+            check("a token that is not the derived one does not match",
+                    !com.ryxo.ai.link.EcosystemLink.tokenMatches("deadbeef")
+                            && !com.ryxo.ai.link.EcosystemLink.tokenMatches(""), "");
+        } finally {
+            if (prop.isEmpty()) System.clearProperty("ryxo.ecosystemCode");
+            else System.setProperty("ryxo.ecosystemCode", prop);
         }
     }
 

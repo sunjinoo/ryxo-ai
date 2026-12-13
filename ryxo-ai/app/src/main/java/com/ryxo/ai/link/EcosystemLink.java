@@ -41,6 +41,8 @@ public final class EcosystemLink {
     public static final int VERSION = 1;
     /** The name this app writes in its own entry, and the name Desktop derives the key from. */
     public static final String APP = "RYXO AI";
+    /** What the token is derived over. Fixed on both sides, so one string means one token. */
+    public static final String PAIR_TOKEN_INPUT = "ryxo-pair-v1";
 
     private EcosystemLink() { }
 
@@ -75,6 +77,37 @@ public final class EcosystemLink {
             // no code
         }
         return null;
+    }
+
+    /**
+     * The token both halves derive from the code they already carry.
+     *
+     * HMAC-SHA256 over a fixed string with the 32-byte code as the key: nothing new to provision, nothing to exchange,
+     * and a program that does not hold the code cannot produce it. It is what makes a session mean something on a
+     * machine where any local process can reach the port.
+     */
+    public static String pairToken() {
+        byte[] code = code();
+        if (code == null) return "";
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(code, "HmacSHA256"));
+            byte[] out = mac.doFinal(PAIR_TOKEN_INPUT.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(out.length * 2);
+            for (byte b : out) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            Log.warn("link", "cannot derive the pair token: " + e.getClass().getSimpleName());
+            return "";
+        }
+    }
+
+    /** Whether a token that arrived on the wire is the one this build's code produces. */
+    public static boolean tokenMatches(String sent) {
+        String mine = pairToken();
+        if (mine.isEmpty() || sent == null) return false;
+        return java.security.MessageDigest.isEqual(
+                mine.getBytes(StandardCharsets.UTF_8), sent.trim().toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.UTF_8));
     }
 
     public static Path sharedDir() {

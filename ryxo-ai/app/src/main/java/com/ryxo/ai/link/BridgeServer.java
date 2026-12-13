@@ -64,8 +64,6 @@ public final class BridgeServer {
     private final Answerer answerer;
     /** Whether the engine can answer right now: the difference between "full" and "assisted" in the pair reply. */
     private final java.util.function.BooleanSupplier ready;
-    /** Whether something that looks like RYXO Desktop is running, so a session is not granted to a stray program. */
-    private final java.util.function.BooleanSupplier desktopPresent;
     /** The longest question accepted, and how many a minute, so one caller cannot spend the machine's whole CPU. */
     public static final int MAX_QUESTION_CHARS = 4000;
     public static final int MAX_ASKS_PER_MINUTE = 20;
@@ -77,18 +75,11 @@ public final class BridgeServer {
     private volatile boolean running;
 
     public BridgeServer(int port, String edition, String version, String commit, Answerer answerer) {
-        this(port, edition, version, commit, answerer, () -> true, DesktopPresence::looksRunning);
+        this(port, edition, version, commit, answerer, () -> true);
     }
 
     public BridgeServer(int port, String edition, String version, String commit, Answerer answerer,
                         java.util.function.BooleanSupplier ready) {
-        this(port, edition, version, commit, answerer, ready, DesktopPresence::looksRunning);
-    }
-
-    public BridgeServer(int port, String edition, String version, String commit, Answerer answerer,
-                        java.util.function.BooleanSupplier ready,
-                        java.util.function.BooleanSupplier desktopPresent) {
-        this.desktopPresent = desktopPresent == null ? DesktopPresence::looksRunning : desktopPresent;
         this.ready = ready == null ? () -> true : ready;
         this.port = port;
         this.edition = edition == null ? "" : edition;
@@ -198,7 +189,7 @@ public final class BridgeServer {
             String question = Json.str(m.get("text"), "");
             Log.info("link", "ask " + id + " from RYXO Desktop " + Json.str(m.get("edition"), "") + ": "
                     + question.length() + " characters");
-            return ask(id, question);
+            return ask(id, question, Json.str(m.get("token"), ""));
         }
         if ("control".equals(kind) || "speak".equals(kind)) {
             exchanges.incrementAndGet();
@@ -226,12 +217,11 @@ public final class BridgeServer {
             Log.warn("link", "pair refused: the desktop did not say which edition it is");
             return "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"unknown-edition\"}";
         }
-        // A session rests on the desktop running on this machine. That is a weak check and it is described as weak:
-        // it stops a stray program on a machine where the desktop is closed, and it stops nothing while the desktop is
-        // open. Real authentication needs a token on the wire, which the desktop does not send yet.
-        if (!desktopPresent.getAsBoolean()) {
-            Log.warn("link", "pair refused: no process that looks like RYXO Desktop is running on this machine");
-            return "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"no-desktop\"}";
+        // The session rests on the token both halves derive from the code they carry. A process that does not hold the
+        // code cannot produce it, so a stray program on this machine gets nothing.
+        if (!EcosystemLink.tokenMatches(Json.str(m.get("token"), ""))) {
+            Log.warn("link", "pair refused: the token did not match this build's code");
+            return "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"bad-token\"}";
         }
         // "full" is only said when the engine can answer now. A pair that says full over an app with no model loaded
         // is the same lie the status line used to tell: it promises an answer the next question cannot get.
@@ -245,28 +235,42 @@ public final class BridgeServer {
         return reply;
     }
 
-    private String ask(String id, String question) {
+    /** A refusal, written as a well-formed answer so the reason reaches the person instead of dying in the reply. */
+    private static String refused(String id, String state, String sentence) {
+        return "{\"v\":1,\"ok\":false,\"kind\":\"answer\",\"id\":" + Json.write(id)
+                + ",\"answer\":" + Json.write(sentence) + ",\"text\":" + Json.write(sentence)
+                + ",\"state\":" + Json.write(state) + ",\"reason\":" + Json.write(sentence) + "}";
+    }
+
+    /**
+     * One question, one answer.
+     *
+     * Every refusal is written as a well-formed answer carrying its reason in both keys, because a refusal that only
+     * sets a state reaches Desktop as "did not answer" and the person is told nothing. A person who is told the
+     * question was too long will shorten it; a person told nothing thinks the app broke.
+     */
+    private String ask(String id, String question, String token) {
+        if (!EcosystemLink.tokenMatches(token)) {
+            Log.warn("link", "ask " + id + " refused: the token did not match this build's code");
+            return refused(id, "bad-token", "the request did not carry this machine's link token");
+        }
         if (question.isBlank()) {
             Log.warn("link", "ask " + id + " refused: it carried no question");
-            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
-                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"empty-answer\",\"reason\":\"the question was empty\"}";
+            return refused(id, "empty-answer", "the question was empty");
         }
         if (question.length() > MAX_QUESTION_CHARS) {
             Log.warn("link", "ask " + id + " refused: " + question.length() + " characters, over the "
                     + MAX_QUESTION_CHARS + " this app accepts");
-            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
-                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"too-long\",\"reason\":"
-                    + Json.write("a question longer than " + MAX_QUESTION_CHARS + " characters is refused") + "}";
+            return refused(id, "too-long", "that question is " + question.length() + " characters, and this app accepts "
+                    + MAX_QUESTION_CHARS + ". Ask a shorter one.");
         }
         if (!withinRate()) {
             Log.warn("link", "ask " + id + " refused: more than " + MAX_ASKS_PER_MINUTE + " questions in a minute");
-            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
-                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"too-many\",\"reason\":"
-                    + Json.write("more than " + MAX_ASKS_PER_MINUTE + " questions in a minute is refused") + "}";
+            return refused(id, "too-many", "more than " + MAX_ASKS_PER_MINUTE
+                    + " questions in a minute is more than this app answers. Wait a minute and ask again.");
         }
         if (answerer == null) {
-            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id)
-                    + ",\"answer\":\"\",\"text\":\"\",\"state\":\"no-model\",\"reason\":\"no engine is wired to the bridge\"}";
+            return refused(id, "no-model", "no engine is wired to the bridge");
         }
         long t0 = System.currentTimeMillis();
         Result r;
@@ -277,14 +281,14 @@ public final class BridgeServer {
         }
         long ms = System.currentTimeMillis() - t0;
         if (!r.answered()) {
-            Log.warn("link", "ask " + id + " not answered: " + (r.problem.isEmpty() ? "the engine returned nothing" : r.problem));
-            return "{\"v\":1,\"ok\":false,\"id\":" + Json.write(id) + ",\"answer\":\"\",\"text\":\"\",\"state\":\"no-model\","
-                    + "\"reason\":" + Json.write(r.problem.isEmpty() ? "the model returned nothing" : r.problem) + "}";
+            String why = r.problem.isEmpty() ? "the model returned nothing" : r.problem;
+            Log.warn("link", "ask " + id + " not answered: " + why);
+            return refused(id, "no-model", why);
         }
         Log.info("link", "ask " + id + " answered by " + r.model + ": " + r.text.length() + " characters in " + ms + " ms");
         // Both keys carry the same text: the contract document names it "text" and the reader in Desktop reads
         // "answer". Sending both is the only way to be right on either side of that disagreement.
-        return "{\"v\":1,\"ok\":true,\"id\":" + Json.write(id)
+        return "{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":" + Json.write(id)
                 + ",\"answer\":" + Json.write(r.text) + ",\"text\":" + Json.write(r.text)
                 + ",\"model\":" + Json.write(r.model) + ",\"ms\":" + ms + "}";
     }
