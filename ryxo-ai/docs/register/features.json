@@ -820,14 +820,14 @@
     {
       "id": "N-007",
       "feature": "Personalisation",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P2",
       "requirement": "Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable",
-      "files": "(none)",
-      "tests": "none",
-      "missing": "nothing beyond settings",
+      "files": "chat/Personalisation.java, chat/ContextBuilder.java, ui/SettingsPanel.java, core/Settings.java",
+      "tests": "selftest: testPersonalisation",
+      "missing": "",
       "depends_on": "F-004",
-      "verification": "controls that change behaviour and can be turned off",
+      "verification": "Settings > Personalisation: the controls change the answer and the preview shows the exact words added; the master switch removes them",
       "platform": "LINUX-VERIFIED"
     },
     {

@@ -52,6 +52,7 @@ public final class TestMain {
 
         testJson();
         testSettings();
+        testPersonalisation();
         testEditions();
         testCrypto();
         testInstallPlan();
@@ -1182,6 +1183,46 @@ public final class TestMain {
             }
         } catch (Exception ignored) { }
         return "";
+    }
+
+    /** N-007: the personalisation the user can inspect and switch off. */
+    private static void testPersonalisation() throws Exception {
+        com.ryxo.ai.chat.Personalisation P = null;
+        Settings s = Settings.load(AppPaths.root().resolve("personal-test.json"));
+        check("personalisation on by default", com.ryxo.ai.chat.Personalisation.enabled(s), "");
+        check("personalisation has four inspectable parts",
+                com.ryxo.ai.chat.Personalisation.parts(s).size() == 4, "");
+        check("balanced style adds no words",
+                com.ryxo.ai.chat.Personalisation.styleText("balanced").isEmpty(), "");
+        s.set("personal.style", "concise");
+        check("concise style reaches the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Keep answers short"), "");
+        s.set("personal.instructions", "Call me Mohamed.");
+        check("saved instructions reach the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Call me Mohamed."), "");
+        StringBuilder longText = new StringBuilder();
+        for (int i = 0; i < 700; i++) longText.append('x');
+        s.set("personal.instructions", longText.toString());
+        check("saved instructions are bounded",
+                com.ryxo.ai.chat.Personalisation.instructions(s).length()
+                        == com.ryxo.ai.chat.Personalisation.MAX_INSTRUCTIONS, "");
+        s.set("personal.language", "ar-eg");
+        check("answer language reaches the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Egyptian Arabic"), "");
+        s.set("personal.enabled", false);
+        check("master switch removes everything",
+                com.ryxo.ai.chat.Personalisation.block(s).isEmpty(), "");
+        check("master switch says it is off",
+                com.ryxo.ai.chat.Personalisation.describe(s).startsWith("Personalisation is off"), "");
+        s.set("personal.enabled", true);
+        s.set("personal.useContext", false);
+        com.ryxo.ai.chat.Personalisation.apply(s);
+        check("context switch reaches the builder", !com.ryxo.ai.chat.ContextBuilder.useContext, "");
+        check("personalisation reaches the builder",
+                com.ryxo.ai.chat.ContextBuilder.personalBlock.contains("Egyptian Arabic"), "");
+        s.set("personal.useContext", true);
+        com.ryxo.ai.chat.Personalisation.apply(s);
+        check("context switch can be turned back on", com.ryxo.ai.chat.ContextBuilder.useContext, "");
     }
 
     private static void check(String name, boolean ok, String detail) {

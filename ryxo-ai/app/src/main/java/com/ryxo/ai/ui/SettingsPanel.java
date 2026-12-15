@@ -113,7 +113,7 @@ public final class SettingsPanel {
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.t("settings.language")), language,
-                section(I18n.t("settings.desktop")), linkBox(), section(I18n.t("settings.about")), aboutBox());
+                section(I18n.t("settings.desktop")), linkBox(), section(I18n.or("personal.title", "Personalisation")), personalBox(), section(I18n.t("settings.about")), aboutBox());
     }
 
     /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */
@@ -123,6 +123,69 @@ public final class SettingsPanel {
         String mode = App.settings.getString("appearance.mode", "");
         boolean dark = mode.isEmpty() ? App.settings.getBool("appearance.dark", true) : "dark".equalsIgnoreCase(mode);
         return Skins.forMode(dark);
+    }
+
+    /** N-007: personalisation the user can see and switch off. Every control writes a setting and takes effect at once. */
+    private javafx.scene.layout.VBox personalBox() {
+        javafx.scene.layout.VBox v = new javafx.scene.layout.VBox(6);
+
+        CheckBox on = new CheckBox(I18n.or("personal.enabled", "Personalisation"));
+        on.setSelected(App.settings.getBool("personal.enabled", true));
+
+        ComboBox<String> style = new ComboBox<String>();
+        style.getItems().addAll(com.ryxo.ai.chat.Personalisation.STYLES);
+        style.setValue(com.ryxo.ai.chat.Personalisation.style(App.settings));
+
+        ComboBox<String> lang = new ComboBox<String>();
+        lang.getItems().addAll(com.ryxo.ai.chat.Personalisation.LANGUAGES);
+        lang.setValue(com.ryxo.ai.chat.Personalisation.language(App.settings));
+
+        javafx.scene.control.TextArea instructions = new javafx.scene.control.TextArea(
+                com.ryxo.ai.chat.Personalisation.instructions(App.settings));
+        instructions.setPrefRowCount(3);
+        instructions.setWrapText(true);
+        instructions.setPromptText(I18n.or("personal.instructions.hint",
+                "Standing instructions in your own words. They are sent with every message."));
+
+        CheckBox useContext = new CheckBox(I18n.or("personal.useContext",
+                "Use local context: memory, earlier conversations, approved sources"));
+        useContext.setSelected(App.settings.getBool("personal.useContext", true));
+
+        Label preview = new Label();
+        preview.setWrapText(true);
+        preview.getStyleClass().add("dim");
+
+        Runnable save = () -> {
+            App.settings.set("personal.enabled", on.isSelected());
+            App.settings.set("personal.style", style.getValue());
+            App.settings.set("personal.language", lang.getValue());
+            App.settings.set("personal.useContext", useContext.isSelected());
+            com.ryxo.ai.chat.Personalisation.apply(App.settings);
+            preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+            style.setDisable(!on.isSelected());
+            lang.setDisable(!on.isSelected());
+            instructions.setDisable(!on.isSelected());
+        };
+        on.setOnAction(e -> save.run());
+        style.setOnAction(e -> save.run());
+        lang.setOnAction(e -> save.run());
+        useContext.setOnAction(e -> save.run());
+        // The instructions are written when the field is left, not on every keystroke.
+        instructions.focusedProperty().addListener((o, was, now) -> {
+            if (!now) {
+                App.settings.set("personal.instructions", instructions.getText());
+                com.ryxo.ai.chat.Personalisation.apply(App.settings);
+                preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+            }
+        });
+
+        preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+        style.setDisable(!on.isSelected());
+        lang.setDisable(!on.isSelected());
+        instructions.setDisable(!on.isSelected());
+
+        v.getChildren().addAll(on, style, lang, instructions, useContext, preview);
+        return v;
     }
 
     private Label section(String text) {
