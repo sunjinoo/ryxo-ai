@@ -25,15 +25,15 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 5 |
+| IMPLEMENTED NOT FULLY VERIFIED | 6 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 6 |
+| NOT IMPLEMENTED | 5 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (5 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -99,7 +99,6 @@ Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
 | N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |
 | N-006 | Audio tools | NOT IMPLEMENTED | P3 | Real local audio file processing, no invented generation | voice/ | none | no file transcription path | F-010 | transcribe a file and show the text | LINUX-VERIFIED |
-| N-007 | Personalisation | NOT IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | (none) | none | nothing beyond settings | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
 | N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |
 | N-009 | Extension development | NOT IMPLEMENTED | P3 | Manifest, permissions, validation, install, enable, disable, remove, compatibility, safe mode, developer documentation | ext/ | none | manager exists, developer surface does not | F-009 | install a sample extension end to end | LINUX-VERIFIED |
 
