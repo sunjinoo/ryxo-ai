@@ -226,7 +226,7 @@ img.size	الحجم
 img.steps	الخطوات
 models.footnote	النسخة المختارة، {edition}، تحتاج {summary} إجمالاً، وصفحة التهيئة تذكر كل مكوّن بحجم تنزيله ورخصته. المنصّب حتى الآن: {installed}.
 models.fileOne	ملف واحد
-models.files	{count} أجزاء
+models.files	{count} ملفات
 models.recommended	مناسب لـ {for}
 models.licence	الرخصة: {licence}
 models.active	(نشط)
@@ -544,3 +544,4 @@ models.importChoose	اختار ملف الموديل
 models.importProjector	اختار البروجيكتور (mmproj)، أو الغِ لو الموديل ملهوش
 models.imported	تم استيراد {name}، {size}. موجود في المكتبة تحت.
 models.importFailed	مش قادر أستورد الملف ده: {error}
+models.modelAndProjector	الموديل والبروجيكتور

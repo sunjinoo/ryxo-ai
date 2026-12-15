@@ -74,7 +74,8 @@ public final class CustomModelStore {
             }
         }
 
-        String base = "custom-" + slug(displayName == null || displayName.trim().isEmpty() ? gguf.getFileName().toString() : displayName);
+        String shown = displayName == null || displayName.trim().isEmpty() ? derivedName(gguf) : displayName.trim();
+        String base = "custom-" + slug(shown);
         String id = base;
         List<ModelSpec> existing = load();
         for (int n = 2; taken(existing, id); n++) id = base + "-" + n;
@@ -103,7 +104,7 @@ public final class CustomModelStore {
         Map<String, Object> entry = new LinkedHashMap<String, Object>();
         entry.put("id", id);
         entry.put("level", LEVEL);
-        entry.put("name", displayName == null || displayName.trim().isEmpty() ? gguf.getFileName().toString() : displayName.trim());
+        entry.put("name", shown);
         entry.put("quantization", quantizationOf(gguf.getFileName().toString()));
         entry.put("repo", "imported");
         entry.put("repo_revision", "");
@@ -194,6 +195,19 @@ public final class CustomModelStore {
         while (s.endsWith("-")) s = s.substring(0, s.length() - 1);
         if (s.length() > 48) s = s.substring(0, 48);
         return s.isEmpty() ? "model" : s;
+    }
+
+    /**
+     * The name to show when the owner gave none: the file name without its extension and without the quantisation tag,
+     * because the library prints the tag separately and "Model-Q4_K_M Q4_K_M" reads like a mistake.
+     */
+    static String derivedName(Path gguf) {
+        String name = gguf.getFileName().toString().replaceAll("(?i)\\.gguf$", "");
+        String quant = quantizationOf(gguf.getFileName().toString());
+        if (!"GGUF".equals(quant) && name.toUpperCase().endsWith("-" + quant)) {
+            name = name.substring(0, name.length() - quant.length() - 1);
+        }
+        return name;
     }
 
     /** The quantisation tag as the file name carries it, so the library shows what the owner actually has. */

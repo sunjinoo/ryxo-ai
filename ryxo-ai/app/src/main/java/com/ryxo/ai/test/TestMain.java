@@ -1621,6 +1621,11 @@ public final class TestMain {
 
         check("import ids are readable", "qwen-2-5-7b".equals(CustomModelStore.slug("Qwen 2.5 / 7B!!")),
                 CustomModelStore.slug("Qwen 2.5 / 7B!!"));
+        Path named = tmp.resolve("Capture-Demo-Q4_K_M.gguf");
+        Files.write(named, new byte[]{7});
+        ModelSpec unnamed = store.importFiles("", named, null);
+        check("an unnamed import drops the duplicated quantisation tag",
+                "Capture-Demo".equals(unnamed.name) && "Q4_K_M".equals(unnamed.quantization), unnamed.name);
 
         com.ryxo.ai.editions.EditionRegistry reg = com.ryxo.ai.editions.EditionRegistry.load("infinity");
         com.ryxo.ai.editions.EditionRegistry.Edition lite = null;

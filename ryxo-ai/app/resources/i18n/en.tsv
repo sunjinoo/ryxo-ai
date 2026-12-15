@@ -226,7 +226,7 @@ Disconnect	Disconnect
 Find it	Find it
 models.footnote	The chosen edition, {edition}, needs {summary} in total, and the Setup page lists every component with its own download size and licence. Installed so far: {installed}.
 models.fileOne	1 file
-models.files	{count} shards
+models.files	{count} files
 models.recommended	recommended for {for}
 models.licence	Licence: {licence}
 models.active	(active)
@@ -544,3 +544,4 @@ models.importChoose	Choose the model file
 models.importProjector	Choose the projector (mmproj), or cancel if this model has none
 models.imported	Imported {name}, {size}. It is in the library below.
 models.importFailed	Could not import that file: {error}
+models.modelAndProjector	model and projector

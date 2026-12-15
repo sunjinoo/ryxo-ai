@@ -67,7 +67,7 @@ public final class ModelsPage implements Page {
         name.getStyleClass().add("label");
         Label meta = new Label(spec.levelLabel() + "  |  " + Util.humanBytes(spec.totalBytes) + "  "
                 + I18n.t("size.download") + "  |  "
-                + (spec.files.size() == 1 ? I18n.t("models.fileOne") : I18n.t("models.files", "count", spec.files.size()))
+                + filesLabel(spec)
                 + (spec.recommendedFor.isEmpty() ? "" : "  |  " + I18n.t("models.recommended", "for", spec.recommendedFor)));
         meta.getStyleClass().add("dim");
         Label licence = new Label(I18n.t("models.licence", "licence", spec.license));
@@ -158,21 +158,40 @@ public final class ModelsPage implements Page {
             pc.setTitle(I18n.t("models.importProjector"));
             pc.getExtensionFilters().add(new FileChooser.ExtensionFilter("GGUF", "*.gguf"));
             File projector = pc.showOpenDialog(null);
-            try {
-                ModelSpec spec = App.customModels.importFiles(
-                        weights.getName().replaceAll("(?i)\\.gguf$", ""), weights.toPath(),
-                        projector == null ? null : projector.toPath());
-                reloadCatalog();
-                refresh();
-                if (status.getScene() == null) return;
-                status.setText(I18n.t("models.imported", "name", spec.name, "size", Util.humanBytes(spec.totalBytes)));
-            } catch (Exception ex) {
-                status.setText(I18n.t("models.importFailed", "error", ex.getMessage()));
-            }
+            importFrom(weights.toPath(), projector == null ? null : projector.toPath());
+            if (status.getScene() != null && !lastImport.isEmpty()) status.setText(lastImport);
         });
         box.getChildren().addAll(name, what, status, choose);
         return box;
     }
+
+    /** Set by the last import, so the card can say what happened without the caller having to know. */
+    private String lastImport = "";
+
+    /**
+     * The import itself, with the file picker left outside it: the same call runs when the owner picks a file and when
+     * a capture harness drives it, so what is exercised is the real path, not a copy of it.
+     */
+    public void importFrom(java.nio.file.Path weights, java.nio.file.Path projector) {
+        try {
+            ModelSpec spec = App.customModels.importFiles("", weights, projector);
+            reloadCatalog();
+            refresh();
+            lastImport = I18n.t("models.imported", "name", spec.name, "size", Util.humanBytes(spec.totalBytes));
+        } catch (Exception ex) {
+            lastImport = I18n.t("models.importFailed", "error", ex.getMessage());
+        }
+    }
+
+    /** How many files, named for what they are: a projector beside the weights is not a shard. */
+    private static String filesLabel(ModelSpec spec) {
+        if (spec.readsImages()) return I18n.t("models.modelAndProjector");
+        return spec.files.size() == 1 ? I18n.t("models.fileOne")
+                : I18n.t("models.files", "count", spec.files.size());
+    }
+
+    /** What the last import said, for a caller that has no card of its own to write it into. */
+    public String lastImportMessage() { return lastImport; }
 
     /** Forgets an imported model: the record, its files and the catalogue entry it added. */
     private void forget(String id) {
