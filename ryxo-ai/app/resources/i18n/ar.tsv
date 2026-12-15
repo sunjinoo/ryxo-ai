@@ -530,3 +530,9 @@ project.report.largest	الأكبر: {list}
 project.report.markers	علامات: {list}
 project.report.truncated	وقف بدري: حد الملفات اتوصل، فالأرقام دي بتغطي اللي اتقرا بس.
 project.noExtension	(بدون امتداد)
+plan.visionModel	نموذج الرؤية (Q4_K_M)
+plan.visionProjector	ملف الإسقاط للرؤية (mmproj، Q8_0)
+chat.attachImage	أرفق صورة
+chat.imageNeedsVision	هذا المحرك يقرأ النص فقط. فهم الصور متاح في نسخة إنفينيتي.
+chat.imageMissing	الصورة دي مش موجودة على الجهاز.
+chat.imageAttached	تم إرفاق الصورة: {name}

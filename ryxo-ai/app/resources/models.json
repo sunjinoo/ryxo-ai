@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "note": "Every entry is a real, publicly downloadable GGUF file set. Sizes and sha256 values were read from the Hugging Face Hub API on 2026-12-08 and are re-verified by the app after every download. recommended_for records which edition the owner tied each size to; the model library still installs any of them.",
-  "verified_on": "2026-12-08",
+  "verified_on": "2026-12-15",
   "models": [
     {
       "id": "compact-qwen2.5-0.5b-instruct-q5-k-m",
@@ -136,6 +136,56 @@
       "recommended_for": "infinity",
       "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
       "note": "Two shards; the loader reads them as one model. The engine for both Infinity and Max, which differ only in the voice they carry."
+    },
+    {
+      "id": "vision-qwen2.5-vl-7b-instruct-q4-k-m",
+      "level": "vision",
+      "name": "Qwen2.5-VL-7B-Instruct",
+      "quantization": "Q4_K_M",
+      "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "repo_revision": "508edd0afaa66bb9e9f40587acc2184f02daf1f6",
+      "files": [
+        {
+          "name": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+          "url": "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/508edd0afaa66bb9e9f40587acc2184f02daf1f6/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+          "bytes": 4683072032,
+          "sha256": "9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392"
+        },
+        {
+          "name": "mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+          "url": "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/508edd0afaa66bb9e9f40587acc2184f02daf1f6/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+          "bytes": 853119712,
+          "sha256": "2ddb555391bae966e412deab9e07b58afa18bcc06930ba0f1c78a3695ab9e506"
+        }
+      ],
+      "mmproj": "mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+      "total_bytes": 5536191744,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "languages": [
+        "English",
+        "Arabic",
+        "Chinese",
+        "French",
+        "Spanish",
+        "Portuguese",
+        "German",
+        "Italian",
+        "Russian",
+        "Japanese",
+        "Korean",
+        "Vietnamese",
+        "Thai"
+      ],
+      "languages_source": "Qwen2.5-VL model card: multilingual, including Arabic",
+      "verified_on": "2026-12-15",
+      "verified_against": "https://huggingface.co/api/models/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
+      "sharded": false,
+      "image_input": true,
+      "recommended_for": "infinity",
+      "vision_note": "Vision runs on stock llama.cpp: llama-server -m <model> --mmproj <projector>. It is on llama.cpp's own list of supported multimodal models (docs/multimodal.md, 'Qwen 2.5 VL'), and ggml-org is the llama.cpp project's own organisation. The two files are one model: the Q4_K_M weights and the Q8_0 multimodal projector, which is why the projector is named in mmproj and installed with the weights.",
+      "license_note": "Apache-2.0 as recorded on the Qwen2.5-VL-7B-Instruct model card. The 3B size of the same family is NOT usable: its weights are under the Qwen Research Licence."
     }
   ],
   "alternatives": [

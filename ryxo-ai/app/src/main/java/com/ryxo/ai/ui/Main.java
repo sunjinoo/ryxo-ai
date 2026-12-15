@@ -83,6 +83,8 @@ public final class Main extends Application {
     private Scene scene;
     private Stage stage;
     private TextArea input;
+    /** The picture the next turn carries, or empty. Only a vision engine can use it. */
+    private String pendingImage = "";
     private Region sidebarNode;
     private SettingsPanel settingsPanel;
     private Region settingsNode;
@@ -470,6 +472,26 @@ public final class Main extends Application {
                 input.appendText("\n\n[" + f.getAbsolutePath() + "]");
                 status.setText(I18n.t("chat.notTextFile"));
             }
+        });
+
+        Button picture = new Button(I18n.t("chat.attachImage"));
+        picture.setMinWidth(110);
+        // A picture is only offered when the vision pack is on disk. The button is disabled, with the reason on it,
+        // rather than hidden: the pack is a download the user can start from the models page.
+        boolean canSeeImages = visionReady();
+        picture.setDisable(!canSeeImages);
+        picture.setTooltip(new javafx.scene.control.Tooltip(canSeeImages ? I18n.t("chat.attachImage")
+                : I18n.t("chat.imageNeedsVision")));
+        picture.setOnAction(e -> {
+            if (!visionReady()) { status.setText(I18n.t("chat.imageNeedsVision")); return; }
+            FileChooser fc = new FileChooser();
+            fc.setTitle(I18n.t("chat.attachImage"));
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images",
+                    "*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"));
+            java.io.File f = fc.showOpenDialog(null);
+            if (f == null) return;
+            pendingImage = f.getAbsolutePath();
+            status.setText(I18n.t("chat.imageAttached", "name", f.getName()));
         });
 
         javafx.scene.control.ToggleButton speakMode = new javafx.scene.control.ToggleButton(I18n.t("chat.speakMode"));
@@ -955,6 +977,20 @@ public final class Main extends Application {
         refreshList();
     }
 
+    /**
+     * True when the vision pack is on disk: the weights and the multimodal projector, both present and verified by
+     * the model manager. The pack is an optional download on Infinity, so this is a file check, not a flag.
+     */
+    private boolean visionReady() {
+        try {
+            if (App.models == null || App.modelManager == null) return false;
+            com.ryxo.ai.models.ModelSpec v = App.models.byLevel("vision");
+            return v != null && v.readsImages() && App.modelManager.allFilesPresent(v);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     private void sendMessage(String text) {
         final Conversation c = current;
         // A sentence the application can carry out itself is answered here, by the application, and never sent to
@@ -964,7 +1000,9 @@ public final class Main extends Application {
             runCommand(c, text, match);
             return;
         }
-        transcript.getChildren().add(bubble(Message.user(text)));
+        final String withImage = pendingImage;
+        pendingImage = "";
+        transcript.getChildren().add(bubble(withImage.isEmpty() ? Message.user(text) : Message.user(text, withImage)));
         final Label pending = new Label("");
         pending.getStyleClass().add("label");
         pending.setWrapText(true);
@@ -972,7 +1010,7 @@ public final class Main extends Application {
         status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
         final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && canSpeak();
         final int[] spoken = {0};
-        App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
+        App.chat.send(c, text, withImage, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
                 Platform.runLater(() -> {
                     pending.setText(pending.getText() + piece);

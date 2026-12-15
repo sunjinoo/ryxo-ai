@@ -530,3 +530,9 @@ project.report.largest	Largest: {list}
 project.report.markers	Markers: {list}
 project.report.truncated	Stopped early: the file limit was reached, so these counts cover only what was read.
 project.noExtension	(no extension)
+plan.visionModel	vision model (Q4_K_M)
+plan.visionProjector	vision projector (mmproj, Q8_0)
+chat.attachImage	Attach an image
+chat.imageNeedsVision	This engine reads text only. Image understanding comes with Infinity.
+chat.imageMissing	That image is no longer on disk.
+chat.imageAttached	Image attached: {name}

@@ -738,8 +738,10 @@ public final class TestMain {
         check("the voice runtime is two published parts, 307 MB to download and 1.1 GB on disk",
                 voiceSteps == 2 && voiceDown == 306_876_399L && voiceInstalled == 1_099_623_419L,
                 voiceSteps + " steps, " + voiceDown + " bytes to download, " + voiceInstalled + " on disk");
+        // 1,801,263,255 is image generation and 5,536,191,744 is the vision pack: both optional, neither bundled, so
+        // the figure Infinity is asked to agree to does not move.
         check("Infinity is 9.57 GB to download and 10.46 GB on disk, with nothing left waiting",
-                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
+                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 7_337_454_999L && inf.pendingBytes() == 0
                         && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
                         == 10_464_966_560L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
@@ -1458,7 +1460,7 @@ public final class TestMain {
 
     private static void testCatalog() {
         ModelCatalog c = ModelCatalog.load();
-        check("catalog has three levels", c.size() == 3, "found " + c.size());
+        check("catalog has three levels and one optional vision engine", c.size() == 4, "found " + c.size());
         ModelSpec compact = c.byLevel("compact");
         ModelSpec advanced = c.byLevel("advanced");
         ModelSpec large = c.byLevel("large");
@@ -1503,6 +1505,37 @@ public final class TestMain {
         check("Max installs a smaller engine than Infinity, not the same file",
                 maxEngine > 0 && maxEngine < infinityEngine,
                 Util.humanBytes(maxEngine) + " against " + Util.humanBytes(infinityEngine));
+        // Image understanding is an optional pack on Infinity only: it must not be bundled into any edition's total,
+        // and Max and Lite must never be offered it.
+        InstallPlan inf = InstallPlan.forEdition("infinity");
+        long infinityVision = inf.bytesFor(InstallPlan.COMPONENT_VISION);
+        long infinityOptional = inf.optionalBytes();
+        long maxVision = InstallPlan.forEdition("max").bytesFor(InstallPlan.COMPONENT_VISION);
+        long liteVision = InstallPlan.forEdition("lite").bytesFor(InstallPlan.COMPONENT_VISION);
+        check("Infinity's own download does not grow by the vision pack",
+                inf.totalBytes() == inf.downloadableBytes() && infinityOptional >= infinityVision
+                        && infinityVision == 5536191744L,
+                Util.humanBytes(inf.totalBytes()) + " bundled, " + Util.humanBytes(infinityVision) + " vision");
+        check("the vision pack is optional and only Infinity is offered it",
+                maxVision == 0 && liteVision == 0 && infinityVision > 0, maxVision + "/" + liteVision);
+        boolean projectorStep = false;
+        for (InstallPlan.Step st : inf.steps())
+            if (InstallPlan.COMPONENT_VISION.equals(st.component) && "vision-projector".equals(st.kind)) projectorStep = true;
+        check("the vision pack is a model and a projector", projectorStep, "");
+        check("an edition without image understanding gets no vision step",
+                !com.ryxo.ai.editions.EditionRegistry.load("max").byId("max").has("image-understanding")
+                        && !com.ryxo.ai.editions.EditionRegistry.load("lite").byId("lite").has("image-understanding")
+                        && com.ryxo.ai.editions.EditionRegistry.load("infinity").byId("infinity").has("image-understanding"), "");
+        ModelSpec vision = c.byLevel("vision");
+        check("the vision engine is catalogued with a projector", vision != null && vision.readsImages()
+                && vision.mmprojName.endsWith(".gguf"), vision == null ? "missing" : vision.mmprojName);
+        check("the vision engine is Apache-2.0 and records both files",
+                vision != null && "Apache-2.0".equals(vision.license) && vision.files.size() == 2
+                        && vision.totalBytes == 5536191744L,
+                vision == null ? "missing" : vision.license + " " + vision.totalBytes);
+        check("the vision engine declares image input and its files are pinned",
+                vision != null && vision.imageInput && vision.files.get(1).name.equals(vision.mmprojName)
+                        && vision.files.get(1).url.contains(vision.repoRevision), "");
         check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());

@@ -793,15 +793,16 @@
     {
       "id": "N-005",
       "feature": "Image understanding",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P2",
       "requirement": "Image questions through supported local models",
-      "files": "chat/, models/ModelSpec.java",
-      "tests": "none",
-      "missing": "no image is ever sent to a model; the vision flag is read nowhere",
-      "depends_on": "a vision-capable model",
-      "verification": "real inference on an image",
-      "platform": "LINUX-VERIFIED"
+      "files": "chat/, engine/LlamaCppEngine.java, models/ModelSpec.java, install/InstallPlan.java",
+      "tests": "TestMain: vision engine catalogued with projector, Apache-2.0, optional pack on Infinity only, no vision step for Max or Lite",
+      "missing": "",
+      "depends_on": "the optional vision pack (Qwen2.5-VL-7B, 5.54 GB, downloaded on demand)",
+      "verification": "real inference on an image, on Windows",
+      "platform": "LINUX-VERIFIED",
+      "notes": "The vision engine is Qwen2.5-VL-7B-Instruct Q4_K_M with its Q8_0 mmproj, Apache-2.0, on llama.cpp's supported list. It is an optional pack on Infinity: the edition total does not include it, the models page offers it with its size and licence, and the picture control stays disabled with a message until both files are on disk."
     },
     {
       "id": "N-006",

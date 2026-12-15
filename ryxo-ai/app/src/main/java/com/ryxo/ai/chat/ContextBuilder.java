@@ -106,7 +106,7 @@ public final class ContextBuilder {
         for (int i = c.messages.size() - 1; i >= 0; i--) {
             Message m = c.messages.get(i);
             if (recentTokens + m.tokens > budgetTokens) break;
-            recent.add(0, new ChatMessage(m.role, m.text));
+            recent.add(0, new ChatMessage(m.role, m.text, m.imagePath));
             recentTokens += m.tokens;
         }
         out.addAll(recent);

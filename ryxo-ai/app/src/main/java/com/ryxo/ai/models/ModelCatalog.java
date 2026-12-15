@@ -53,6 +53,7 @@ public final class ModelCatalog {
                     Json.strList(m.get("languages")),
                     Json.bool(m.get("sharded"), files.size() > 1),
                     Json.bool(m.get("image_input"), false),
+                    Json.str(m.get("mmproj"), ""),
                     Json.str(m.get("verified_on"), ""),
                     Json.str(m.get("verified_against"), ""),
                     Json.str(m.get("recommended_for"), "")));

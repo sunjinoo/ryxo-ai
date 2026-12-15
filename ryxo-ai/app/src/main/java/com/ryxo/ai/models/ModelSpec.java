@@ -19,6 +19,8 @@ public final class ModelSpec {
     public final List<String> languages;
     public final boolean sharded;
     public final boolean imageInput;
+    /** The multimodal projector that goes with the weights, or empty when the model reads text only. */
+    public final String mmprojName;
     public final String verifiedOn;
     public final String verifiedAgainst;
     public final String recommendedFor;
@@ -26,7 +28,8 @@ public final class ModelSpec {
     public ModelSpec(String id, String level, String name, String quantization, String repo, String repoRevision,
                      String license, String licenseUrl, String languagesSource, List<ModelFile> files,
                      long totalBytes, int contextTokens, List<String> languages, boolean sharded,
-                     boolean imageInput, String verifiedOn, String verifiedAgainst, String recommendedFor) {
+                     boolean imageInput, String mmprojName, String verifiedOn, String verifiedAgainst,
+                     String recommendedFor) {
         this.id = id;
         this.level = level;
         this.name = name;
@@ -44,10 +47,14 @@ public final class ModelSpec {
         for (ModelFile f : files) this.sha256All.add(f.sha256);
         this.sharded = sharded;
         this.imageInput = imageInput;
+        this.mmprojName = mmprojName == null ? "" : mmprojName;
         this.verifiedOn = verifiedOn;
         this.verifiedAgainst = verifiedAgainst;
         this.recommendedFor = recommendedFor;
     }
+
+    /** True when this engine reads images, which needs both the weights and the projector on disk. */
+    public boolean readsImages() { return imageInput && !mmprojName.isEmpty(); }
 
     /** Hashes in file order, kept so the interface can show exactly what will be verified. */
     public final List<String> sha256All;

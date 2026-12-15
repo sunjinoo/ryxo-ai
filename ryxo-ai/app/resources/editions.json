@@ -18,7 +18,8 @@
         "Image generation with a separately downloaded licensed model",
         "Your own wake word",
         "Any subject, with no topic limits added by the app",
-        "Egyptian Arabic voice"
+        "Egyptian Arabic voice",
+        "Image understanding: ask about a picture, a screenshot or a photo with a local vision engine"
       ],
       "limit": "The core (engine, runtime and speech recognition) plus the Egyptian voice component. The image component is optional on top.",
       "removes": [],
@@ -27,7 +28,8 @@
         "core",
         "voice-output",
         "image-generation-optional",
-        "wake-word-custom"
+        "wake-word-custom",
+        "vision"
       ]
     },
     {
@@ -50,7 +52,8 @@
         "lisa-voice",
         "stt",
         "tts",
-        "audio-tools"
+        "audio-tools",
+        "image-understanding"
       ],
       "capabilities_added": [],
       "components": [
@@ -145,7 +148,7 @@
     "coding-workspace": "The coding workspace with editor and project analysis.",
     "workflows": "Reusable local workflows with confirmation gates.",
     "extensions": "Extension manager with manifests and permissions.",
-    "image-understanding": "Image questions when the active model supports images.",
+    "image-understanding": "Image understanding through a local vision engine: ask about a picture, a screenshot or a photo, answered on the machine. Infinity carries the vision engine; Max and Lite do not download it.",
     "audio-tools": "Transcription tools for audio files.",
     "model-config": "Generation settings, context and model memory configuration.",
     "advanced-permissions": "Per-tool and per-extension permission control.",

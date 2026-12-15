@@ -29,6 +29,7 @@ public final class InstallPlan {
     public static final String COMPONENT_CORE = "core";
     public static final String COMPONENT_IMAGES = "image-generation";
     public static final String COMPONENT_VOICE = "voice-output";
+    public static final String COMPONENT_VISION = "vision";
 
     /** The recognition model an edition installs by default. */
     public static final String DEFAULT_STT_MODEL = "whisper-large-v3-turbo-q5";
@@ -170,6 +171,21 @@ public final class InstallPlan {
                     steps.add(new Step("stt-model:" + sttModel.id, COMPONENT_CORE, I18n.t("plan.sttModel"),
                             "recognition-model", sttModel.bytes, sttModel.sha256, sttModel.url, sttModel.license,
                             "runtimes/stt-models/" + sttModel.id, !sttModel.sha256.isEmpty(), ""));
+                }
+            }
+        }
+
+        // Image understanding is Infinity's: the capability carries a second engine, the vision model and its
+        // multimodal projector, and an edition without the capability never downloads either file.
+        if (edition.has("image-understanding")) {
+            ModelSpec vision = models.byLevel("vision");
+            if (vision != null) {
+                for (ModelFile f : vision.files) {
+                    boolean projector = f.name.equals(vision.mmprojName);
+                    steps.add(new Step("vision:" + f.name, COMPONENT_VISION,
+                            vision.name + " " + I18n.t(projector ? "plan.visionProjector" : "plan.visionModel"),
+                            projector ? "vision-projector" : "vision-model", f.bytes, f.sha256, f.url,
+                            vision.license, "models/" + vision.id + "/" + f.name, true, true, ""));
                 }
             }
         }

@@ -32,6 +32,9 @@ infinity on linux-x64
     llama-cpp-linux-x64 b13068                            23.8 MB    
     whisper-cpp-linux-x64 b5907                           10.4 MB    
     Speech recognition model                              574 MB     
+  vision  5.54 GB
+    Qwen2.5-VL-7B-Instruct vision model (Q4_K_M)          4.68 GB    optional  
+    Qwen2.5-VL-7B-Instruct vision projector (mmproj)      853 MB     optional  
   image-generation  1.80 GB
     sd-cpp-linux-x64 master-682da3a                       37.7 MB    optional  
     Image model (SD 1.5, Q8_0)                            1.76 GB    optional  
@@ -42,12 +45,18 @@ infinity on linux-x64
     Egyptian voice: ve.pt                                 5.70 MB    
     Egyptian voice: conds.pt                              107 KB     
     Egyptian voice: grapheme_mtl_merged_expanded_v1.json  70.0 KB    
-  total 11.24 GB plus 1.80 GB optional
+  total 11.24 GB plus 7.34 GB optional
 
 ```
 
 Max does not carry the speech recognition files, because it has no voice at all: that is
 why it is 7.27 GB and not the 7.85 GB quoted before the voice was removed from it.
+
+Image understanding is the 5.54 GB `vision` block, and it is optional on Infinity: two files,
+the Qwen2.5-VL-7B-Instruct Q4_K_M weights (4,683,072,032 bytes) and its Q8_0 multimodal projector
+(853,119,712 bytes), Apache-2.0, downloaded from the ggml-org Hugging Face repository at a pinned
+revision. Neither file is in any edition's bundled total, so Infinity is still 11.24 GB to download
+without it. Max and Lite are never offered it, because they do not carry the capability.
 
 The portable Python runtime for the Egyptian voice is listed and measured, but marked as
 not downloadable yet: the tree exists and was measured at 1,977,803,746 bytes, the
