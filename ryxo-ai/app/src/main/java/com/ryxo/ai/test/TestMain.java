@@ -53,6 +53,7 @@ public final class TestMain {
         testJson();
         testSettings();
         testPersonalisation();
+        testAudioFileTranscription();
         testEditions();
         testCrypto();
         testInstallPlan();
@@ -1223,6 +1224,55 @@ public final class TestMain {
         s.set("personal.useContext", true);
         com.ryxo.ai.chat.Personalisation.apply(s);
         check("context switch can be turned back on", com.ryxo.ai.chat.ContextBuilder.useContext, "");
+    }
+
+    /** N-006: a real file transcription path, and an honest answer when the pieces are missing. */
+    private static void testAudioFileTranscription() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-audio-");
+        Path wav = dir.resolve("silence.wav");
+        int samples = 1600;
+        byte[] b = new byte[44 + samples * 2];
+        b[0] = 'R'; b[1] = 'I'; b[2] = 'F'; b[3] = 'F';
+        int riffSize = b.length - 8;
+        b[4] = (byte) (riffSize & 0xff);
+        b[5] = (byte) ((riffSize >> 8) & 0xff);
+        b[6] = (byte) ((riffSize >> 16) & 0xff);
+        b[7] = (byte) ((riffSize >> 24) & 0xff);
+        b[8] = 'W'; b[9] = 'A'; b[10] = 'V'; b[11] = 'E';
+        b[12] = 'f'; b[13] = 'm'; b[14] = 't'; b[15] = ' ';
+        b[16] = 16;
+        b[20] = 1;
+        b[22] = 1;
+        b[24] = (byte) 0x80; b[25] = (byte) 0x3e;
+        b[34] = 16;
+        b[36] = 'd'; b[37] = 'a'; b[38] = 't'; b[39] = 'a';
+        int dataSize = samples * 2;
+        b[40] = (byte) (dataSize & 0xff);
+        b[41] = (byte) ((dataSize >> 8) & 0xff);
+        Files.write(wav, b);
+
+        check("audio file is recognised as a wav", com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(wav), "");
+        check("audio format is read from the header",
+                com.ryxo.ai.voice.AudioFileTranscriber.describeFormat(wav).contains("16000"), "");
+        check("a 16 kHz mono wav needs no conversion",
+                !com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(wav), "");
+        Path text = dir.resolve("notes.txt");
+        Files.writeString(text, "this is not audio");
+        check("a text file is not taken for audio",
+                !com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(text), "");
+        check("a text file would have to be converted",
+                com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(text), "");
+        com.ryxo.ai.voice.RecognitionEngine engine =
+                com.ryxo.ai.voice.RecognitionEngine.detect(AppPaths.root().resolve("runtimes"),
+                        AppPaths.root().resolve("models"));
+        com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(wav, "ar", engine);
+        check("silence never produces invented text", r.text.trim().isEmpty(), "");
+        check("a missing recogniser is explained in words", r.ok || !r.why.isEmpty(), "");
+        com.ryxo.ai.voice.AudioFileTranscriber.Result missing =
+                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(dir.resolve("nope.wav"), "ar", engine);
+        check("a missing file is reported", !missing.ok && missing.why.contains("no such"), "");
+        check("the result explains itself in one line", !missing.summary().isEmpty(), "");
     }
 
     private static void check(String name, boolean ok, String detail) {

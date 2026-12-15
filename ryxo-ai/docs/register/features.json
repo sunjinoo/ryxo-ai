@@ -807,12 +807,12 @@
     {
       "id": "N-006",
       "feature": "Audio tools",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P3",
       "requirement": "Real local audio file processing, no invented generation",
-      "files": "voice/",
-      "tests": "none",
-      "missing": "no file transcription path",
+      "files": "voice/AudioFileTranscriber.java, voice/RecognitionEngine.java",
+      "tests": "selftest: testAudioFileTranscription",
+      "missing": "no recogniser or speech model is installed on this machine, so no real transcript has been produced here yet",
       "depends_on": "F-010",
       "verification": "transcribe a file and show the text",
       "platform": "LINUX-VERIFIED"
