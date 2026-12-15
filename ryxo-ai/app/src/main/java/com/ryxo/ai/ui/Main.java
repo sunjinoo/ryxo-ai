@@ -466,8 +466,13 @@ public final class Main extends Application {
             if (f == null) return;
             try {
                 String text = com.ryxo.ai.core.Util.readText(f.toPath());
-                if (text.length() > 20000) text = text.substring(0, 20000);
+                // No silent cut. The box carries what the message box can hold, and when a file is longer than that
+                // the status bar says so plainly instead of pretending the whole file went in.
+                int carry = 20000;
+                boolean cut = text.length() > carry;
+                if (cut) text = text.substring(0, carry);
                 input.appendText("\n\n" + f.getName() + ":\n" + text);
+                if (cut) status.setText(I18n.t("chat.textTruncated", "n", String.valueOf(carry)));
             } catch (Exception ex) {
                 input.appendText("\n\n[" + f.getAbsolutePath() + "]");
                 status.setText(I18n.t("chat.notTextFile"));

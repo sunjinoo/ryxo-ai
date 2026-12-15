@@ -186,6 +186,58 @@
       "recommended_for": "infinity",
       "vision_note": "Vision runs on stock llama.cpp: llama-server -m <model> --mmproj <projector>. It is on llama.cpp's own list of supported multimodal models (docs/multimodal.md, 'Qwen 2.5 VL'), and ggml-org is the llama.cpp project's own organisation. The two files are one model: the Q4_K_M weights and the Q8_0 multimodal projector, which is why the projector is named in mmproj and installed with the weights.",
       "license_note": "Apache-2.0 as recorded on the Qwen2.5-VL-7B-Instruct model card. The 3B size of the same family is NOT usable: its weights are under the Qwen Research Licence."
+    },
+    {
+      "id": "vision-qwen2.5-vl-7b-instruct-abliterated-q4-k-m",
+      "level": "vision",
+      "name": "Qwen2.5-VL-7B-Instruct abliterated",
+      "quantization": "Q4_K_M",
+      "repo": "mradermacher/Qwen2.5-VL-7B-Instruct-abliterated-GGUF",
+      "repo_revision": "dbf78ed7f2020ee497ddaec61b88f153790eedb3",
+      "files": [
+        {
+          "name": "Qwen2.5-VL-7B-Instruct-abliterated.Q4_K_M.gguf",
+          "url": "https://huggingface.co/mradermacher/Qwen2.5-VL-7B-Instruct-abliterated-GGUF/resolve/dbf78ed7f2020ee497ddaec61b88f153790eedb3/Qwen2.5-VL-7B-Instruct-abliterated.Q4_K_M.gguf",
+          "bytes": 4683073952,
+          "sha256": "adc8b3a0478606fc1a5dd3b61bff9756f9f66ca9affd92e91ff4135e553621c9"
+        },
+        {
+          "name": "Qwen2.5-VL-7B-Instruct-abliterated.mmproj-Q8_0.gguf",
+          "url": "https://huggingface.co/mradermacher/Qwen2.5-VL-7B-Instruct-abliterated-GGUF/resolve/dbf78ed7f2020ee497ddaec61b88f153790eedb3/Qwen2.5-VL-7B-Instruct-abliterated.mmproj-Q8_0.gguf",
+          "bytes": 853119712,
+          "sha256": "fa7c77569880ff337d33b31e70379544195ead350cc30d672eb6cacd11a0d1af"
+        }
+      ],
+      "mmproj": "Qwen2.5-VL-7B-Instruct-abliterated.mmproj-Q8_0.gguf",
+      "total_bytes": 5536193664,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/huihui-ai/Qwen2.5-VL-7B-Instruct-abliterated",
+      "languages": [
+        "English",
+        "Arabic",
+        "Chinese",
+        "French",
+        "Spanish",
+        "Portuguese",
+        "German",
+        "Italian",
+        "Russian",
+        "Japanese",
+        "Korean",
+        "Vietnamese",
+        "Thai"
+      ],
+      "languages_source": "Base model is Qwen2.5-VL-7B-Instruct, whose card lists the same languages, Arabic included",
+      "verified_on": "2026-12-15",
+      "verified_against": "https://huggingface.co/api/models/mradermacher/Qwen2.5-VL-7B-Instruct-abliterated-GGUF/tree/main?recursive=true (path, size and lfs.oid per file)",
+      "sharded": false,
+      "image_input": true,
+      "recommended_for": "infinity",
+      "alternate": true,
+      "alternate_of": "vision-qwen2.5-vl-7b-instruct-q4-k-m",
+      "vision_note": "Optional alternate vision engine, not the default: the standard Qwen2.5-VL entry stays the engine the vision plan installs. Same llama.cpp route as the standard entry, same projector naming, so choosing this one in the model library installs and runs exactly the same way. It is a community abliterated fine-tune of Qwen2.5-VL-7B-Instruct, quantised by mradermacher.",
+      "license_note": "Apache-2.0 comes from the base model, huihui-ai/Qwen2.5-VL-7B-Instruct-abliterated, whose Hugging Face card records license apache-2.0. The quantiser's repository carries no separate licence field of its own, so this records the licence the weights are under rather than a claim about the packager."
     }
   ],
   "alternatives": [

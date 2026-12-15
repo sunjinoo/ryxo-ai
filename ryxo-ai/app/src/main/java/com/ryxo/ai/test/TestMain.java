@@ -414,6 +414,16 @@ public final class TestMain {
     }
 
     /** Adding the same fact twice must leave one entry, not two. */
+    /** Every edition, Lite included, must leave subject matter to the model itself. */
+    private static boolean noEditionLimitsTopics(com.ryxo.ai.editions.EditionRegistry registry) {
+        for (com.ryxo.ai.editions.EditionRegistry.Edition e : registry.all()) {
+            if (!com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED.equals(
+                    com.ryxo.ai.editions.TopicPolicy.forEdition(e))) return false;
+            if (!e.has(com.ryxo.ai.editions.TopicPolicy.CAPABILITY)) return false;
+        }
+        return true;
+    }
+
     private static boolean duplicateMemoryIsOne() {
         try {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-mem-test");
@@ -1237,8 +1247,9 @@ public final class TestMain {
                 .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
         check("Max adds no topic limits either", com.ryxo.ai.editions.TopicPolicy.forEdition(
                 EditionRegistry.load("max").active()).equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
-        check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
-                .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
+        check("Lite adds no topic limits either", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
+                .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
+        check("no edition carries a topic limit", noEditionLimitsTopics(master), "");
         check("a memory is the fact, not the whole message",
                 "my name is Mohamed".equals(com.ryxo.ai.chat.ChatService.extractFact(
                         "my name is Mohamed. Then say hello in one short sentence.")),
@@ -1460,7 +1471,7 @@ public final class TestMain {
 
     private static void testCatalog() {
         ModelCatalog c = ModelCatalog.load();
-        check("catalog has three levels and one optional vision engine", c.size() == 4, "found " + c.size());
+        check("catalog has three levels, the vision engine and its alternate", c.size() == 5, "found " + c.size());
         ModelSpec compact = c.byLevel("compact");
         ModelSpec advanced = c.byLevel("advanced");
         ModelSpec large = c.byLevel("large");
@@ -1536,6 +1547,26 @@ public final class TestMain {
         check("the vision engine declares image input and its files are pinned",
                 vision != null && vision.imageInput && vision.files.get(1).name.equals(vision.mmprojName)
                         && vision.files.get(1).url.contains(vision.repoRevision), "");
+        ModelSpec alt = null;
+        for (ModelSpec sp : c.all()) if (sp.id.endsWith("abliterated-q4-k-m")) alt = sp;
+        check("the abliterated vision engine is catalogued as an alternate", alt != null
+                && "vision".equals(alt.level) && alt.readsImages()
+                && alt.mmprojName.equals("Qwen2.5-VL-7B-Instruct-abliterated.mmproj-Q8_0.gguf"),
+                alt == null ? "missing" : alt.mmprojName);
+        check("the abliterated vision engine records both files, Apache-2.0 and its size",
+                alt != null && "Apache-2.0".equals(alt.license) && alt.files.size() == 2
+                        && alt.totalBytes == 5536193664L,
+                alt == null ? "missing" : alt.license + " " + alt.totalBytes);
+        check("the abliterated vision engine pins both files by revision and hash",
+                alt != null && alt.files.get(0).url.contains(alt.repoRevision)
+                        && alt.files.get(1).url.contains(alt.repoRevision)
+                        && alt.files.get(0).sha256.length() == 64 && alt.files.get(1).sha256.length() == 64
+                        && !alt.files.get(0).sha256.equals(alt.files.get(1).sha256), "");
+        check("the abliterated engine is offered to Infinity only", alt != null
+                && "infinity".equals(alt.recommendedFor), alt == null ? "missing" : alt.recommendedFor);
+        check("the standard Qwen2.5 vision engine stays the default", c.byLevel("vision") != null
+                && c.byLevel("vision").id.equals("vision-qwen2.5-vl-7b-instruct-q4-k-m"),
+                c.byLevel("vision") == null ? "missing" : c.byLevel("vision").id);
         check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());

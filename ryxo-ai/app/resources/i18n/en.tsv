@@ -536,3 +536,4 @@ chat.attachImage	Attach an image
 chat.imageNeedsVision	This engine reads text only. Image understanding comes with Infinity.
 chat.imageMissing	That image is no longer on disk.
 chat.imageAttached	Image attached: {name}
+chat.textTruncated	That file is longer than the message box can carry: the first {n} characters were added.

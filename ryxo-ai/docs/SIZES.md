@@ -58,6 +58,13 @@ the Qwen2.5-VL-7B-Instruct Q4_K_M weights (4,683,072,032 bytes) and its Q8_0 mul
 revision. Neither file is in any edition's bundled total, so Infinity is still 11.24 GB to download
 without it. Max and Lite are never offered it, because they do not carry the capability.
 
+A second vision engine is catalogued as an optional alternate and is never installed by the
+plan: Qwen2.5-VL-7B-Instruct abliterated, Q4_K_M weights (4,683,073,952 bytes) plus its Q8_0
+projector (853,119,712 bytes), 5,536,193,664 bytes together, Apache-2.0 inherited from its base
+model huihui-ai/Qwen2.5-VL-7B-Instruct-abliterated, from mradermacher's repository at a pinned
+revision. The standard Qwen2.5-VL engine stays the default; this one is only downloaded if the
+owner chooses it in the model library. Infinity only, for the same reason as the standard engine.
+
 The portable Python runtime for the Egyptian voice is listed and measured, but marked as
 not downloadable yet: the tree exists and was measured at 1,977,803,746 bytes, the
 distributable archive has not been produced.

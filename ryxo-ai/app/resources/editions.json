@@ -68,7 +68,8 @@
       "description": "Chat, and nothing else. One small engine, no voice, no images, no extra tools.",
       "features": [
         "Chat with the small engine, unlimited in length",
-        "Everything stays on the machine"
+        "Everything stays on the machine",
+        "Any subject, with no topic limits added by the app"
       ],
       "limit": "The small engine and its runtime. No voice, no image generation, no extra tools. Chat length is not capped by the application.",
       "removes": [
@@ -103,7 +104,6 @@
         "conversation-summary",
         "wake-word-custom",
         "image-generation",
-        "unrestricted-topics",
         "voice-egyptian",
         "voice-piper"
       ],

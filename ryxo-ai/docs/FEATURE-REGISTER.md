@@ -25,15 +25,15 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 3 |
+| IMPLEMENTED NOT FULLY VERIFIED | 4 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 7 |
+| NOT IMPLEMENTED | 6 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -51,7 +51,7 @@ Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | F-010 | Voice stack detection | VERIFIED COMPLETE | P1 | Say which recognition and speech engine is present, and why not | voice/VoiceService.java, voice/RecognitionEngine.java, voice/tts/TtsEngines.java | voice detection tests | nothing | none | detection tests | LINUX-VERIFIED |
 | F-011 | Image generation service | IMPLEMENTED NOT FULLY VERIFIED | P2 | Local image generation through a separately licensed model | image/ImageService.java, ui/ImagesPage.java | state tests only | no licensed image model on this machine; no generation has been run | F-002 | a real generation run with a licensed model, output inspected | LINUX-VERIFIED |
 | F-012 | Launcher and interface styling | VERIFIED COMPLETE | P1 | A window that opens and behaves | ui/Launcher.java, ui/Main.java, ui/Theme.java | UI captures | nothing | none | captured runs | LINUX-VERIFIED |
-| F-013 | Topic policy per edition | VERIFIED COMPLETE | P1 | No content filter added by the application | editions/TopicPolicy.java | topic policy tests | nothing | none | policy tests | LINUX-VERIFIED |
+| F-013 | Topic policy: no edition limits subjects | VERIFIED COMPLETE | P1 | No content filter added by the application, and no edition narrows what may be asked | editions/TopicPolicy.java | topic policy tests | nothing | none | policy tests | LINUX-VERIFIED |
 | F-014 | Settings panel, sidebar, drag and drop | VERIFIED COMPLETE | P1 | Configuration surface and a collapsible sidebar | ui/SettingsPanel.java, ui/Main.java | UI captures | nothing | none | captured runs | LINUX-VERIFIED |
 | F-015 | Memory page | VERIFIED COMPLETE | P1 | See, add, edit and delete what is remembered | ui/MemoryPage.java | UI capture | nothing | F-004 | captured run | LINUX-VERIFIED |
 | F-016 | Bidi layout and conversation names | VERIFIED COMPLETE | P1 | Arabic lays out correctly line by line | ui/Bidi.java, ui/Paragraph.java, chat/ConversationNaming.java | bidi tests, captures | nothing | none | tests and captures | LINUX-VERIFIED |
@@ -98,7 +98,6 @@ Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 |---|---|---|---|---|---|---|---|---|---|---|
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
 | N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |
-| N-005 | Image understanding | IMPLEMENTED NOT FULLY VERIFIED | P2 | Image questions through supported local models | chat/, engine/LlamaCppEngine.java, models/ModelSpec.java, install/InstallPlan.java | TestMain: vision engine catalogued with projector, Apache-2.0, optional pack on Infinity only, no vision step for Max or Lite |  | the optional vision pack (Qwen2.5-VL-7B, 5.54 GB, downloaded on demand) | real inference on an image, on Windows | LINUX-VERIFIED |
 | N-006 | Audio tools | NOT IMPLEMENTED | P3 | Real local audio file processing, no invented generation | voice/ | none | no file transcription path | F-010 | transcribe a file and show the text | LINUX-VERIFIED |
 | N-007 | Personalisation | NOT IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | (none) | none | nothing beyond settings | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
 | N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |

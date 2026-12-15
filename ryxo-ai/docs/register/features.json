@@ -168,10 +168,10 @@
     },
     {
       "id": "F-013",
-      "feature": "Topic policy per edition",
+      "feature": "Topic policy: no edition limits subjects",
       "status": "VERIFIED COMPLETE",
       "priority": "P1",
-      "requirement": "No content filter added by the application",
+      "requirement": "No content filter added by the application, and no edition narrows what may be asked",
       "files": "editions/TopicPolicy.java",
       "tests": "topic policy tests",
       "missing": "nothing",

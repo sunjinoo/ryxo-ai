@@ -3,10 +3,8 @@ package com.ryxo.ai.editions;
 /**
  * What the application itself tells the model about subject matter.
  *
- * The application has no content filter anywhere in its code. This only decides whether the instructions sent with a
- * conversation carry a topic scope, and that follows the edition: where the edition carries
- * "unrestricted-topics" the model is told to answer on any subject, and where it does not the conversation stays
- * within general topics. The model's own training is always the thing that decides what it can answer.
+ * The application has no content filter anywhere in its code, and no edition narrows what may be asked. Every edition
+ * carries the same instruction: answer on any subject, and let the model's own training decide what it can say.
  */
 public final class TopicPolicy {
 
@@ -14,8 +12,7 @@ public final class TopicPolicy {
 
     /**
      * Short sentences, one rule each, for the same reason the persona is written that way: a small engine follows a
-     * list of short statements and loses its way in one long clause-heavy sentence. The Max and Infinity editions
-     * use UNRESTRICTED; the smaller editions use LIMITED.
+     * list of short statements and loses its way in one long clause-heavy sentence. Every edition uses UNRESTRICTED.
      */
     public static final String UNRESTRICTED =
             "Answer on any subject the user asks about. "
@@ -24,15 +21,13 @@ public final class TopicPolicy {
             + "Your own training decides what you can say. "
             + "Answer at the depth the question needs.";
 
-    public static final String LIMITED =
-            "This edition stays within general topics. "
-            + "If the user asks about something outside them, say so plainly. "
-            + "Tell the user that the wider editions cover it.";
-
     private TopicPolicy() { }
 
+    /**
+     * Kept as a method rather than a constant so every call site stays the same if an edition ever needs its own
+     * wording again. Today every edition, including Lite, is unrestricted.
+     */
     public static String forEdition(EditionRegistry.Edition edition) {
-        if (edition == null) return UNRESTRICTED;
-        return edition.has(CAPABILITY) ? UNRESTRICTED : LIMITED;
+        return UNRESTRICTED;
     }
 }

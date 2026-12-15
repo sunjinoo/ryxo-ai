@@ -536,3 +536,4 @@ chat.attachImage	أرفق صورة
 chat.imageNeedsVision	هذا المحرك يقرأ النص فقط. فهم الصور متاح في نسخة إنفينيتي.
 chat.imageMissing	الصورة دي مش موجودة على الجهاز.
 chat.imageAttached	تم إرفاق الصورة: {name}
+chat.textTruncated	الملف أطول من اللي صندوق الرسالة يقدر يشيله: اتضاف أول {n} حرف.
