@@ -29,6 +29,7 @@ public final class App {
     /** What this build is: the one answer the window asks for its product and edition. */
     public static com.ryxo.ai.core.ProductIdentity identity;
     public static ModelCatalog models;
+    public static com.ryxo.ai.models.CustomModelStore customModels;
     public static ModelManager modelManager;
     public static RuntimeCatalog runtimes;
     public static RuntimeManager runtimeManager;
@@ -68,7 +69,8 @@ public final class App {
                 && !identity.editionId.equals(editions.activeId())) {
             editions = EditionRegistry.load(identity.editionId);
         }
-        models = ModelCatalog.load();
+        customModels = new com.ryxo.ai.models.CustomModelStore(AppPaths.models());
+        models = ModelCatalog.load().plus(customModels.load());
         modelManager = new ModelManager(models, AppPaths.models());
         runtimes = RuntimeCatalog.load();
         runtimeManager = new RuntimeManager(runtimes, AppPaths.runtimes());

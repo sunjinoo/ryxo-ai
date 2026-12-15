@@ -537,3 +537,10 @@ chat.imageNeedsVision	This engine reads text only. Image understanding comes wit
 chat.imageMissing	That image is no longer on disk.
 chat.imageAttached	Image attached: {name}
 chat.textTruncated	That file is longer than the message box can carry: the first {n} characters were added.
+models.importTitle	Import a model you already have
+models.importWhat	Choose a GGUF file from this machine. It is copied into the models folder, hashed here rather than taken on trust, and then behaves like any other engine: same checks, same activation. If the model reads images, choose its projector next; cancel that step if it has none.
+models.importButton	Import a GGUF file
+models.importChoose	Choose the model file
+models.importProjector	Choose the projector (mmproj), or cancel if this model has none
+models.imported	Imported {name}, {size}. It is in the library below.
+models.importFailed	Could not import that file: {error}

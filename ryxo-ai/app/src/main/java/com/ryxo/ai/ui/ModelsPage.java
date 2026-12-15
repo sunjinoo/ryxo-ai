@@ -2,6 +2,7 @@ package com.ryxo.ai.ui;
 
 import com.ryxo.ai.core.I18n;
 import com.ryxo.ai.core.Util;
+import com.ryxo.ai.models.ModelCatalog;
 import com.ryxo.ai.models.ModelManager;
 import com.ryxo.ai.models.ModelSpec;
 import javafx.application.Platform;
@@ -15,6 +16,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+
+import java.io.File;
 
 /**
  * The model library. Every engine shows its size, its licence and its verified hash before anything is downloaded,
@@ -45,6 +49,7 @@ public final class ModelsPage implements Page {
         sub.setWrapText(true);
         list.getChildren().addAll(title, sub);
         for (ModelSpec spec : App.models.all()) list.getChildren().add(card(spec));
+        list.getChildren().add(importCard());
         list.getChildren().add(imageCard());
         com.ryxo.ai.install.InstallPlan active = com.ryxo.ai.install.InstallPlan.forEdition(
                 App.editions.activeId(), com.ryxo.ai.engine.RuntimeCatalog.platformId(), false);
@@ -112,6 +117,7 @@ public final class ModelsPage implements Page {
         remove.setDisable(st.state != ModelManager.State.INSTALLED);
         remove.setOnAction(e -> {
             App.modelManager.delete(spec);
+            if (spec.imported()) forget(spec.id);
             refresh();
         });
 
@@ -122,6 +128,61 @@ public final class ModelsPage implements Page {
 
         box.getChildren().addAll(name, meta, licence, hash, state, bar, actions);
         return box;
+    }
+
+    /**
+     * Importing a model the owner already has. It is offered only where the edition lets the owner choose engines,
+     * because on a fixed-engine edition there is nothing to choose. The projector is a second question with a cancel
+     * for "this model has no image input", which is how llama.cpp itself treats the two files.
+     */
+    private Region importCard() {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("card");
+        if (!App.editions.active().has("model-config")) return box;
+        Label name = new Label(I18n.t("models.importTitle"));
+        name.getStyleClass().add("label");
+        Label what = new Label(I18n.t("models.importWhat"));
+        what.getStyleClass().add("dim");
+        what.setWrapText(true);
+        Label status = new Label("");
+        status.getStyleClass().add("dim");
+        status.setWrapText(true);
+        Button choose = new Button(I18n.t("models.importButton"));
+        choose.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle(I18n.t("models.importChoose"));
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("GGUF", "*.gguf"));
+            File weights = fc.showOpenDialog(null);
+            if (weights == null) return;
+            FileChooser pc = new FileChooser();
+            pc.setTitle(I18n.t("models.importProjector"));
+            pc.getExtensionFilters().add(new FileChooser.ExtensionFilter("GGUF", "*.gguf"));
+            File projector = pc.showOpenDialog(null);
+            try {
+                ModelSpec spec = App.customModels.importFiles(
+                        weights.getName().replaceAll("(?i)\\.gguf$", ""), weights.toPath(),
+                        projector == null ? null : projector.toPath());
+                reloadCatalog();
+                refresh();
+                if (status.getScene() == null) return;
+                status.setText(I18n.t("models.imported", "name", spec.name, "size", Util.humanBytes(spec.totalBytes)));
+            } catch (Exception ex) {
+                status.setText(I18n.t("models.importFailed", "error", ex.getMessage()));
+            }
+        });
+        box.getChildren().addAll(name, what, status, choose);
+        return box;
+    }
+
+    /** Forgets an imported model: the record, its files and the catalogue entry it added. */
+    private void forget(String id) {
+        App.customModels.remove(id);
+        reloadCatalog();
+    }
+
+    private void reloadCatalog() {
+        App.modelManager.useCatalog(ModelCatalog.load().plus(App.customModels.load()));
+        App.models = App.modelManager.catalog();
     }
 
     /** The image component: optional, separately downloaded, and its licence is stated plainly. */

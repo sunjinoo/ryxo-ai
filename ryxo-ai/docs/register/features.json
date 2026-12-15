@@ -868,6 +868,20 @@
       "depends_on": "F-051",
       "verification": "self-test checks for the tokeniser, the diff and the folder analysis; captures taken on Linux",
       "platform": "LINUX-VERIFIED"
+    },
+    {
+      "id": "N-011",
+      "feature": "Custom GGUF import",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
+      "priority": "P2",
+      "requirement": "Import a GGUF from the owner's own disk, optional mmproj projector, hash computed at import, selectable like any other engine, offered only where the edition lets the owner choose engines",
+      "files": "models/CustomModelStore.java, models/ModelCatalog.java, models/ModelSpec.java, models/ModelManager.java, ui/ModelsPage.java, ui/App.java",
+      "tests": "self-test: an import becomes a catalogue entry with its own computed hash and real size, quantisation read from the file name, a projector optional and counted in the total, imports survive a restart, the merged catalogue keeps every level default, removal deletes the record and the files, a file that is not GGUF is refused",
+      "missing": "the import dialog has not been exercised inside the packaged application, and no Windows run covers it",
+      "depends_on": "F-051",
+      "verification": "self-test checks for the store, the catalogue merge and the edition gate",
+      "platform": "LINUX-VERIFIED",
+      "notes": "Imported files are copied into the models folder and hashed there, so the same checks that guard a download guard an import. The projector is a second, cancellable question: choosing one makes the model read images, cancelling leaves it text-only, which is what llama.cpp does with the same two files. The import card is shown only when the active edition carries model-config."
     }
   ]
 }

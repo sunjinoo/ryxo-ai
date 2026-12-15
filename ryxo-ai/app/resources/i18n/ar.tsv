@@ -537,3 +537,10 @@ chat.imageNeedsVision	هذا المحرك يقرأ النص فقط. فهم ال�
 chat.imageMissing	الصورة دي مش موجودة على الجهاز.
 chat.imageAttached	تم إرفاق الصورة: {name}
 chat.textTruncated	الملف أطول من اللي صندوق الرسالة يقدر يشيله: اتضاف أول {n} حرف.
+models.importTitle	استورد موديل عندك بالفعل
+models.importWhat	اختار ملف GGUF من الجهاز. بيتنسخ في مجلد الموديلات، والبصمة بتتحسب هنا مش بتتاخد على الثقة، وبعد كده بيتعامل زي أي محرك تاني: نفس الفحص ونفس التفعيل. لو الموديل بيقرا صور، اختار ملف البروجيكتور بعده؛ ولو مفيش، الغِ الخطوة دي.
+models.importButton	استورد ملف GGUF
+models.importChoose	اختار ملف الموديل
+models.importProjector	اختار البروجيكتور (mmproj)، أو الغِ لو الموديل ملهوش
+models.imported	تم استيراد {name}، {size}. موجود في المكتبة تحت.
+models.importFailed	مش قادر أستورد الملف ده: {error}

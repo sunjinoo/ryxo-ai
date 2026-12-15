@@ -2,8 +2,8 @@
   "schema": "ryxo.components/1",
   "product": "ai",
   "version": "1.0.0",
-  "generated": "2026-12-15T01:29:02+00:00",
-  "source_commit": "5f622c81730d65c228e59ee8d2bb2de93174a190",
+  "generated": "2026-12-15T01:41:25+00:00",
+  "source_commit": "946547cae8791f4e104a3eb4684de0a4ce15fdfa",
   "note": "Measured records only. Edition packages and voice parts come from the 2026-12-08 clean-root measurement; models and runtimes carry the size and sha256 published by their own API and re-checked by the application after every download. Nothing here is published or activated by this file. The speech model file tokenizer.json carries no size or hash from its publisher, so it has no record here and is fetched by name only.",
   "components": [
     {

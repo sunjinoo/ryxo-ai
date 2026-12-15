@@ -64,8 +64,46 @@ public final class ModelSpec {
             case "compact": return "Compact";
             case "advanced": return "Advanced";
             case "large": return "Large";
+            case "custom": return "Imported";
             default: return level;
         }
+    }
+
+    /** True for a model the owner imported from their own disk rather than one the catalogue ships. */
+    public boolean imported() { return "custom".equals(level); }
+
+    /** The same shape the bundled catalogue uses, so an imported model is stored exactly like a shipped one. */
+    public java.util.Map<String, Object> toJson() {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+        m.put("id", id);
+        m.put("level", level);
+        m.put("name", name);
+        m.put("quantization", quantization);
+        m.put("repo", repo);
+        m.put("repo_revision", repoRevision);
+        m.put("license", license);
+        m.put("license_url", licenseUrl);
+        java.util.List<Object> fs = new java.util.ArrayList<Object>();
+        for (ModelFile f : files) {
+            java.util.Map<String, Object> fo = new java.util.LinkedHashMap<String, Object>();
+            fo.put("name", f.name);
+            fo.put("url", f.url);
+            fo.put("bytes", f.bytes);
+            fo.put("sha256", f.sha256);
+            fs.add(fo);
+        }
+        m.put("files", fs);
+        m.put("total_bytes", totalBytes);
+        m.put("context_tokens", contextTokens);
+        m.put("languages", languages);
+        m.put("languages_source", languagesSource);
+        m.put("sharded", sharded);
+        m.put("image_input", imageInput);
+        if (!mmprojName.isEmpty()) m.put("mmproj", mmprojName);
+        m.put("verified_on", verifiedOn);
+        m.put("verified_against", verifiedAgainst);
+        m.put("recommended_for", recommendedFor);
+        return m;
     }
 
     public String fileNames() {

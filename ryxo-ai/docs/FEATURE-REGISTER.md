@@ -25,7 +25,7 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 4 |
+| IMPLEMENTED NOT FULLY VERIFIED | 5 |
 | PARTIALLY IMPLEMENTED | 1 |
 | NOT IMPLEMENTED | 6 |
 | BLOCKED | 0 |

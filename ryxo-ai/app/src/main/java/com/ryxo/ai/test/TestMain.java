@@ -12,6 +12,7 @@ import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
 import com.ryxo.ai.install.InstallPlan;
 import com.ryxo.ai.install.Installer;
+import com.ryxo.ai.models.CustomModelStore;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.GgufReader;
 import com.ryxo.ai.models.ModelCatalog;
@@ -73,6 +74,7 @@ public final class TestMain {
         testTextDiff();
         testProjectAnalysis();
         testCatalog();
+        testCustomModelImport();
         testResumeAndChecksum();
         testRetryAfterDroppedConnection();
         if (network) testRealModelInstall();
@@ -1573,6 +1575,58 @@ public final class TestMain {
         ModelRequirements.Assessment a = ModelRequirements.assess(compact, 4096, hw, 12288L);
         check("requirement maths", a.minRamMb > 0 && a.recRamMb > a.minRamMb && a.exact, a.minRamLabel() + " min");
         check("hardware probe reports something", hw.cores > 0 && hw.os != null, hw.osLabel());
+    }
+
+    /** An imported GGUF has to become a real engine: same catalogue shape, hash computed, projector optional. */
+    private static void testCustomModelImport() throws Exception {
+        Path tmp = Files.createTempDirectory("ryxo-import");
+        CustomModelStore store = new CustomModelStore(tmp);
+        Path weights = tmp.resolve("My-Model-Q4_K_M.gguf");
+        Files.write(weights, new byte[]{1, 2, 3, 4, 5});
+        ModelSpec plain = store.importFiles("My Test Model", weights, null);
+        check("an imported model becomes a catalogue entry", plain != null && "custom".equals(plain.level)
+                && plain.imported() && plain.id.startsWith("custom-"), plain == null ? "missing" : plain.id);
+        check("the import records the real size and its own hash", plain.totalBytes == 5
+                && plain.files.size() == 1 && plain.files.get(0).sha256.length() == 64, plain.totalBytes + " bytes");
+        check("an import without a projector does not read images", !plain.readsImages(), plain.mmprojName);
+        check("the quantisation is read off the file name", "Q4_K_M".equals(plain.quantization), plain.quantization);
+
+        Path projector = tmp.resolve("mmproj-My-Model-Q8_0.gguf");
+        Files.write(projector, new byte[]{9, 9});
+        ModelSpec vision = store.importFiles("My Vision Model", weights, projector);
+        check("an import with a projector reads images", vision.readsImages()
+                && vision.mmprojName.endsWith(".gguf"), vision.mmprojName);
+        check("the projector is counted in the total", vision.totalBytes == 7, String.valueOf(vision.totalBytes));
+
+        CustomModelStore reopened = new CustomModelStore(tmp);
+        check("imports survive a restart", reopened.load().size() == 2, String.valueOf(reopened.load().size()));
+
+        ModelCatalog bundled = ModelCatalog.load();
+        ModelCatalog merged = bundled.plus(reopened.load());
+        check("imports are added to the catalogue", merged.size() == bundled.size() + 2
+                && merged.byId(vision.id) != null, merged.size() + " from " + bundled.size());
+        check("an import never becomes a level default", merged.byLevel("vision") != null
+                && merged.byLevel("vision").id.equals("vision-qwen2.5-vl-7b-instruct-q4-k-m"),
+                merged.byLevel("vision") == null ? "missing" : merged.byLevel("vision").id);
+
+        check("an import can be removed", reopened.remove(plain.id)
+                && new CustomModelStore(tmp).load().size() == 1, "");
+        check("removing an import takes its files with it", !Files.exists(tmp.resolve(plain.id)), "");
+
+        boolean refused = false;
+        Path notGguf = tmp.resolve("notes.txt");
+        Files.write(notGguf, new byte[]{1});
+        try { store.importFiles("Notes", notGguf, null); } catch (java.io.IOException e) { refused = true; }
+        check("a file that is not GGUF is refused", refused, "");
+
+        check("import ids are readable", "qwen-2-5-7b".equals(CustomModelStore.slug("Qwen 2.5 / 7B!!")),
+                CustomModelStore.slug("Qwen 2.5 / 7B!!"));
+
+        com.ryxo.ai.editions.EditionRegistry reg = com.ryxo.ai.editions.EditionRegistry.load("infinity");
+        com.ryxo.ai.editions.EditionRegistry.Edition lite = null;
+        for (com.ryxo.ai.editions.EditionRegistry.Edition e : reg.all()) if ("lite".equals(e.id)) lite = e;
+        check("importing is offered where engines can be chosen", reg.active().has("model-config"), "");
+        check("a fixed-engine edition is not offered an import", lite != null && !lite.has("model-config"), "");
     }
 
     private static void testResumeAndChecksum() throws Exception {
