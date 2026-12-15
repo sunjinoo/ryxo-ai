@@ -236,9 +236,9 @@
       "feature": "Edition table",
       "status": "VERIFIED COMPLETE",
       "priority": "P1",
-      "requirement": "Max shares Infinity's engine, Lite is chat only",
-      "files": "app/resources/editions.json",
-      "tests": "edition tests",
+      "requirement": "Each edition has its own engine: Lite the 0.5B, Max the Phi-3.5-mini, Infinity the 7B",
+      "files": "editions/EditionRegistry.java, install/InstallPlan.java, app/resources/editions.json, app/resources/models.json",
+      "tests": "registry validation tests, and the install plan's engine per edition",
       "missing": "nothing",
       "depends_on": "none",
       "verification": "registry tests",
@@ -858,14 +858,14 @@
     {
       "id": "N-010",
       "feature": "Code highlighting, comparison and project analysis",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P2",
       "requirement": "Four languages highlighted with line numbers; computed diff; authorised folder analysis",
-      "files": "ui/CodingPage.java",
-      "tests": "none",
-      "missing": "none of the three exists yet",
+      "files": "code/CodeHighlighter.java, code/TextDiff.java, code/ProjectAnalysis.java, ui/CodingPage.java",
+      "tests": "highlight, diff and folder-analysis tests in the self-test; captures of the highlighted and the compared view",
+      "missing": "the highlighted view, the comparison view and the folder picker have not been exercised inside the packaged application, and no run on Windows has covered them yet",
       "depends_on": "F-051",
-      "verification": "captures and diff unit tests",
+      "verification": "self-test checks for the tokeniser, the diff and the folder analysis; captures taken on Linux",
       "platform": "LINUX-VERIFIED"
     }
   ]

@@ -69,6 +69,9 @@ public final class TestMain {
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
+        testCodeHighlighting();
+        testTextDiff();
+        testProjectAnalysis();
         testCatalog();
         testResumeAndChecksum();
         testRetryAfterDroppedConnection();
@@ -726,7 +729,7 @@ public final class TestMain {
         InstallPlan max = InstallPlan.forEdition("max", "linux-x64", false);
         InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
         check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
-        check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
+        check("Max is 4.22 GB", max.totalBytes() == 4_218_326_671L, max.totalBytes() + " bytes, " + max.totalGb());
         long voiceDown = 0, voiceInstalled = 0;
         int voiceSteps = 0;
         for (InstallPlan.Step s : inf.steps()) {
@@ -1301,6 +1304,158 @@ public final class TestMain {
         check("switching back to English restores it", "Chat".equals(com.ryxo.ai.core.I18n.t("nav.chat")), "");
     }
 
+    /** Highlighting: the spans cover the text, the four languages are told apart, and half-written code cannot throw. */
+    private static void testCodeHighlighting() {
+        System.out.println();
+        System.out.println("Code highlighting:");
+        String java = "public class A {\n  // note\n  String s = \"hi\";\n  int n = 42;\n}\n";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> spans = com.ryxo.ai.code.CodeHighlighter.highlight(java, "Java");
+        check("highlighting covers every character exactly once", covers(java, spans), spans.size() + " spans");
+        check("a Java keyword is a keyword",
+                com.ryxo.ai.code.CodeHighlighter.Kind.KEYWORD == kindOf(java, spans, "public"), "public");
+        check("a Java comment is a comment",
+                com.ryxo.ai.code.CodeHighlighter.Kind.COMMENT == kindOf(java, spans, "// note"), "// note");
+        check("a Java string is a string",
+                com.ryxo.ai.code.CodeHighlighter.Kind.STRING == kindOf(java, spans, "\"hi\""), "\"hi\"");
+        check("a Java number is a number",
+                com.ryxo.ai.code.CodeHighlighter.Kind.NUMBER == kindOf(java, spans, "42"), "42");
+        String python = "def f(x):\n    # add one\n    return x + 1\n";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> py = com.ryxo.ai.code.CodeHighlighter.highlight(python, "Python");
+        check("a Python comment is a comment",
+                com.ryxo.ai.code.CodeHighlighter.Kind.COMMENT == kindOf(python, py, "# add one"), "# add one");
+        check("a Python keyword is a keyword",
+                com.ryxo.ai.code.CodeHighlighter.Kind.KEYWORD == kindOf(python, py, "return"), "return");
+        check("Python highlighting covers every character exactly once", covers(python, py), py.size() + " spans");
+        check("JavaScript and TypeScript are highlighted too",
+                com.ryxo.ai.code.CodeHighlighter.highlights("JavaScript")
+                        && com.ryxo.ai.code.CodeHighlighter.highlights("TypeScript"), "");
+        List<com.ryxo.ai.code.CodeHighlighter.Span> sql = com.ryxo.ai.code.CodeHighlighter.highlight("SELECT 1", "SQL");
+        check("a language with no highlighter comes back as one plain span",
+                sql.size() == 1 && sql.get(0).kind == com.ryxo.ai.code.CodeHighlighter.Kind.PLAIN
+                        && sql.get(0).start == 0 && sql.get(0).end == 8, sql.toString());
+        String broken = "String s = \"unterminated\nint x = 1;";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> b = com.ryxo.ai.code.CodeHighlighter.highlight(broken, "Java");
+        check("an unterminated string neither throws nor runs past its line",
+                covers(broken, b) && broken.indexOf("int x") >= b.get(1).end, "");
+        check("line numbers count a last line with no line break after it",
+                com.ryxo.ai.code.CodeHighlighter.lineCount("a\nb") == 2
+                        && com.ryxo.ai.code.CodeHighlighter.lineCount("") == 0, "");
+    }
+
+    /** The spans of a highlighted text must start at 0, follow each other and end at the last character. */
+    private static boolean covers(String text, List<com.ryxo.ai.code.CodeHighlighter.Span> spans) {
+        int at = 0;
+        for (com.ryxo.ai.code.CodeHighlighter.Span s : spans) {
+            if (s.start != at || s.end <= s.start || s.end > text.length()) return false;
+            at = s.end;
+        }
+        return at == text.length();
+    }
+
+    private static com.ryxo.ai.code.CodeHighlighter.Kind kindOf(String text,
+            List<com.ryxo.ai.code.CodeHighlighter.Span> spans, String needle) {
+        int at = text.indexOf(needle);
+        if (at < 0) return null;
+        for (com.ryxo.ai.code.CodeHighlighter.Span s : spans) {
+            if (s.start <= at && s.end >= at + needle.length()) return s.kind;
+        }
+        return null;
+    }
+
+    /** The comparison: counts, line numbers, the unified form, and the honest answer when a block is too large. */
+    private static void testTextDiff() {
+        System.out.println();
+        System.out.println("Code comparison:");
+        com.ryxo.ai.code.TextDiff.Result same = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nb\nc");
+        check("two identical versions have no changes",
+                same.added == 0 && same.removed == 0 && same.same == 3, same.same + " unchanged lines");
+        com.ryxo.ai.code.TextDiff.Result changed = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nB\nc");
+        check("a changed line is one removed and one added",
+                changed.added == 1 && changed.removed == 1 && changed.same == 2,
+                changed.added + " added, " + changed.removed + " removed");
+        com.ryxo.ai.code.TextDiff.Result inserted = com.ryxo.ai.code.TextDiff.compare("a\nc", "a\nb\nc");
+        check("an inserted line is one added and nothing removed",
+                inserted.added == 1 && inserted.removed == 0, inserted.added + "/" + inserted.removed);
+        check("an added line has no line number on the left and the right one on the right",
+                inserted.rows.get(1).leftLine == 0 && inserted.rows.get(1).rightLine == 2,
+                inserted.rows.get(1).leftLine + "/" + inserted.rows.get(1).rightLine);
+        com.ryxo.ai.code.TextDiff.Result deleted = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nc");
+        check("a deleted line is one removed and nothing added",
+                deleted.removed == 1 && deleted.added == 0, deleted.added + "/" + deleted.removed);
+        com.ryxo.ai.code.TextDiff.Result fromEmpty = com.ryxo.ai.code.TextDiff.compare("", "a\nb");
+        check("an empty version compares as two added lines",
+                fromEmpty.added == 2 && fromEmpty.removed == 0, fromEmpty.added + "/" + fromEmpty.removed);
+        check("a trailing newline does not add an empty last line",
+                com.ryxo.ai.code.TextDiff.lines("a\nb\n").size() == 2, "" + com.ryxo.ai.code.TextDiff.lines("a\nb\n").size());
+        check("the same text twice says so in the unified form",
+                com.ryxo.ai.code.TextDiff.compare("x", "x").unified(3).contains("the two versions are the same"), "");
+        String unified = changed.unified(3);
+        check("the unified diff names both sides and carries a hunk header",
+                unified.contains("--- before") && unified.contains("+++ after") && unified.contains("@@ -"), "");
+        check("the unified diff marks the removed and the added line",
+                unified.contains("-b") && unified.contains("+B"), "");
+        StringBuilder left = new StringBuilder();
+        StringBuilder right = new StringBuilder();
+        for (int i = 0; i < 2100; i++) {
+            left.append("left ").append(i).append('\n');
+            right.append("right ").append(i).append('\n');
+        }
+        com.ryxo.ai.code.TextDiff.Result huge = com.ryxo.ai.code.TextDiff.compare(left.toString(), right.toString());
+        check("a block too large for a line-by-line comparison says so instead of guessing",
+                huge.truncated && huge.added == 2100 && huge.removed == 2100,
+                huge.added + " added, " + huge.removed + " removed, truncated=" + huge.truncated);
+    }
+
+    /** Folder analysis: the counts are real, the limits are honoured, and nothing outside the chosen folder is read. */
+    private static void testProjectAnalysis() throws Exception {
+        System.out.println();
+        System.out.println("Folder analysis:");
+        Path root = Files.createTempDirectory("ryxo-analysis-");
+        Files.write(root.resolve("Main.java"), ("class Main {\n  // TODO tidy this\n  int x = 1;\n}\n")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(root.resolve("tool.py"), ("print(1)\n# FIXME later\n")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(root.resolve("pic.png"), new byte[]{1, 2, 3});
+        Path ignored = Files.createDirectories(root.resolve("build"));
+        Files.write(ignored.resolve("out.class"), new byte[]{9, 9});
+        Path nested = Files.createDirectories(root.resolve("src").resolve("nested"));
+        Files.write(nested.resolve("big.txt"), new byte[600 * 1024]);
+        com.ryxo.ai.code.ProjectAnalysis.Report report =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, com.ryxo.ai.code.ProjectAnalysis.Limits.defaults());
+        check("the analysis counts the files it found", report.files == 4, report.files + " files");
+        check("a binary file is counted and not read", report.binary == 1, report.binary + " binary");
+        check("a file over the per-file limit is counted and not read", report.overLimit == 1,
+                report.overLimit + " over the limit");
+        check("an ignored folder is named and not walked",
+                report.ignored.contains("build") && report.dirs == 3, report.dirs + " folders, ignored " + report.ignored);
+        check("lines are counted from the text that was read", report.lines == 6, report.lines + " lines");
+        check("TODO and FIXME are counted where they appear",
+                report.markers.get("TODO").intValue() == 1 && report.markers.get("FIXME").intValue() == 1,
+                report.markers.toString());
+        check("nothing inside an ignored folder is counted",
+                !report.byExtension.containsKey("class"), report.byExtension.toString());
+        check("the report names the folder it read", report.text().contains(root.toString()), "");
+        check("the report names the files that were not read as such",
+                report.text().contains("not read"), "");
+        com.ryxo.ai.code.ProjectAnalysis.Report small =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, new com.ryxo.ai.code.ProjectAnalysis.Limits(2, 12,
+                        512 * 1024, 8 * 1024 * 1024));
+        check("the file limit stops the walk and says the counts are partial",
+                small.truncated && small.files == 2, small.files + " files, truncated=" + small.truncated);
+        com.ryxo.ai.code.ProjectAnalysis.Report tiny =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, new com.ryxo.ai.code.ProjectAnalysis.Limits(4000, 12,
+                        512 * 1024, 8));
+        check("the read budget stops reading and counts the rest as not read",
+                tiny.overLimit >= 2 && tiny.read <= 1, tiny.read + " read, " + tiny.overLimit + " not read");
+        check("an empty folder analyses to nothing without failing",
+                com.ryxo.ai.code.ProjectAnalysis.analyse(Files.createTempDirectory("ryxo-empty-"),
+                        com.ryxo.ai.code.ProjectAnalysis.Limits.defaults()).files == 0, "");
+        check("a folder that does not exist analyses to nothing without failing",
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root.resolve("no-such-folder"),
+                        com.ryxo.ai.code.ProjectAnalysis.Limits.defaults()).files == 0, "");
+        com.ryxo.ai.core.Util.deleteTree(root);
+    }
+
     private static void testCatalog() {
         ModelCatalog c = ModelCatalog.load();
         check("catalog has three levels", c.size() == 3, "found " + c.size());
@@ -1327,8 +1482,27 @@ public final class TestMain {
         }
         check("every engine pins its revision in the download url", pinned, "");
         check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
-                && large.recommendedFor.contains("max") && large.recommendedFor.contains("infinity"),
+                && "max".equals(advanced.recommendedFor) && "infinity".equals(large.recommendedFor),
                 compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);
+        long liteEngine = 0;
+        long maxEngine = 0;
+        long infinityEngine = 0;
+        for (String edition : new String[]{"lite", "max", "infinity"}) {
+            long bytes = 0;
+            for (InstallPlan.Step step : InstallPlan.forEdition(edition).steps()) {
+                if ("engine-model".equals(step.kind)) bytes += step.bytes;
+            }
+            if ("lite".equals(edition)) liteEngine = bytes;
+            if ("max".equals(edition)) maxEngine = bytes;
+            if ("infinity".equals(edition)) infinityEngine = bytes;
+        }
+        check("each edition installs the engine its catalogue entry names",
+                liteEngine == compact.totalBytes && maxEngine == advanced.totalBytes
+                        && infinityEngine == large.totalBytes,
+                Util.humanBytes(liteEngine) + " / " + Util.humanBytes(maxEngine) + " / " + Util.humanBytes(infinityEngine));
+        check("Max installs a smaller engine than Infinity, not the same file",
+                maxEngine > 0 && maxEngine < infinityEngine,
+                Util.humanBytes(maxEngine) + " against " + Util.humanBytes(infinityEngine));
         check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());

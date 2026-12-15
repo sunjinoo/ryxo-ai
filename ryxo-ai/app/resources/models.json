@@ -82,7 +82,7 @@
         "Korean"
       ],
       "languages_source": "Phi-3.5-mini-instruct model card: multilingual, including Arabic",
-      "recommended_for": "",
+      "recommended_for": "max",
       "license_note": "MIT, which is the bar for a default engine in a product the owner may sell. It replaced the Qwen2.5-3B size as the Max default because that size ships under the Qwen Research License.",
       "note": "Recorded as an alternative engine under MIT; neither edition uses it now that Max shares Infinity's engine."
     },
@@ -133,7 +133,7 @@
       "sharded": true,
       "image_input": false,
       "tool_calling_note": "Chat template and tokenizer come from the GGUF metadata; no separate files are needed.",
-      "recommended_for": "infinity,max",
+      "recommended_for": "infinity",
       "license_note": "The 7B size is Apache-2.0, unlike the 3B size.",
       "note": "Two shards; the loader reads them as one model. The engine for both Infinity and Max, which differ only in the voice they carry."
     }

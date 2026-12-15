@@ -34,14 +34,14 @@
       "id": "max",
       "name": "Max",
       "tagline": "The assistant, without the workshop.",
-      "description": "The full Infinity engine with image generation, and no voice at all. Chat and images, the whole brain.",
+      "description": "A smaller engine than Infinity, with image generation and no voice at all. Chat and images, on a smaller download.",
       "features": [
-        "Engine 5.47 GB with its runtime (Qwen2.5-7B, the same as Infinity)",
+        "Engine 2.39 GB with its runtime (Phi-3.5-mini, smaller than Infinity's 7B)",
         "Image generation",
         "Any subject, with no topic limits added by the app",
         "Everything stays on the machine"
       ],
-      "limit": "The full 7B engine with its runtime and the image component. No voice and no speech recognition, so the recognition files are never downloaded.",
+      "limit": "The middle engine (Phi-3.5-mini) with its runtime and the image component. No voice and no speech recognition, so the recognition files are never downloaded.",
       "removes": [
         "wake-word-custom",
         "voice-egyptian",

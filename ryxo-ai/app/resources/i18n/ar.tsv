@@ -497,3 +497,36 @@ docs.compare	قارن بمستند تاني
 docs.compareRun	قارن
 docs.compareEmpty	مفيش حاجة تتقارن: واحد من المستندين مفيهوش نص يتقري.
 docs.compareSummary	اللي اتغير: {summary}
+code.mode.ask	اسأل
+code.mode.highlight	تلوين
+code.mode.compare	مقارنة
+code.mode.project	مشروع
+code.highlight.note	العارض اللي تحت بيقرا الكود اللي فوق وبيلوّنه. مش بيشغّله.
+code.highlight.none	مفيش كود في المحرر يتلوّن لسه.
+code.highlight.done	اتلوّن {lines} سطر من {lang}.
+code.highlight.unsupported	{lang} مش من الأربع لغات الملوّنة، فهتظهر كنص عادي.
+code.compare.note	قارن الكود اللي فوق بنسخة تانية. المقارنة بتتحسب هنا، سطر بسطر.
+code.compare.otherPrompt	الصق النسخة التانية هنا
+code.compare.run	وريني الفرق
+code.compare.copy	انسخ الفروق
+code.compare.nothing	مفيش مقارنة تنسخها لسه.
+code.compare.empty	حط نسخة في كل خانة الأول.
+code.compare.result	{added} سطر اتضاف، {removed} اتشال، {same} زي ما هو.
+code.compare.truncated	البلوك اللي اتغيّر أكبر من إن الصفحة تقارنه سطر بسطر، فبيتبلّغ عنه كاستبدال.
+code.project.choose	اختار فولدر
+code.project.again	حلّل تاني
+code.project.note	الفولدر اللي تختاره هو اللي بيتقرا، على الجهاز ده. مفيش حاجة بتترفع ومفيش حاجة بتتشنّف. الملفات اللي أكبر من {size} بتتحسب بس مش بتتقرا.
+code.project.running	بيقرا الفولدر...
+code.project.done	اتحلّل {files} ملف في {dirs} فولدر.
+code.project.none	مفيش فولدر متختار لسه.
+code.project.copy	انسخ التقرير
+project.report.folder	الفولدر: {path}
+project.report.files	الملفات: {files} ({read} اتقروا كنص، {binary} بايناري، {over} ما اتقروش)
+project.report.folders	الفولدرات: {dirs}. اللي اتطنّش: {ignored}
+project.report.size	الحجم: {size}
+project.report.lines	الأسطر: {lines}
+project.report.byExtension	حسب الامتداد: {list}
+project.report.largest	الأكبر: {list}
+project.report.markers	علامات: {list}
+project.report.truncated	وقف بدري: حد الملفات اتوصل، فالأرقام دي بتغطي اللي اتقرا بس.
+project.noExtension	(بدون امتداد)

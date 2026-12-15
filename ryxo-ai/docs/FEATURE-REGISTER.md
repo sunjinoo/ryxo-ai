@@ -25,15 +25,15 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 2 |
+| IMPLEMENTED NOT FULLY VERIFIED | 3 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 8 |
+| NOT IMPLEMENTED | 7 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -56,7 +56,7 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | F-015 | Memory page | VERIFIED COMPLETE | P1 | See, add, edit and delete what is remembered | ui/MemoryPage.java | UI capture | nothing | F-004 | captured run | LINUX-VERIFIED |
 | F-016 | Bidi layout and conversation names | VERIFIED COMPLETE | P1 | Arabic lays out correctly line by line | ui/Bidi.java, ui/Paragraph.java, chat/ConversationNaming.java | bidi tests, captures | nothing | none | tests and captures | LINUX-VERIFIED |
 | F-017 | Size disclosure per component | VERIFIED COMPLETE | P1 | Every size names what it measures | docs/SIZES.md, ui/ModelsPage.java, ui/VoicePage.java | size tests | nothing | none | measured figures in the suite | LINUX-VERIFIED |
-| F-018 | Edition table | VERIFIED COMPLETE | P1 | Max shares Infinity's engine, Lite is chat only | app/resources/editions.json | edition tests | nothing | none | registry tests | LINUX-VERIFIED |
+| F-018 | Edition table | VERIFIED COMPLETE | P1 | Each edition has its own engine: Lite the 0.5B, Max the Phi-3.5-mini, Infinity the 7B | editions/EditionRegistry.java, install/InstallPlan.java, app/resources/editions.json, app/resources/models.json | registry validation tests, and the install plan's engine per edition | nothing | none | registry tests | LINUX-VERIFIED |
 | F-019 | Components encrypted at rest | VERIFIED COMPLETE | P1 | Components encrypted on disk, limits written down | crypto/, install/ | encryption tests | nothing | none | round-trip tests | LINUX-VERIFIED |
 | F-020 | One install plan | VERIFIED COMPLETE | P1 | Every size comes from one plan | install/InstallPlan.java | install plan tests | nothing | none | plan tests | LINUX-VERIFIED |
 | F-021 | Installer | VERIFIED COMPLETE | P1 | Walk the plan, verify, encrypt, safe to re-run | install/Installer.java | installer tests | nothing | F-020 | installer tests | LINUX-VERIFIED |
@@ -103,7 +103,6 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | N-007 | Personalisation | NOT IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | (none) | none | nothing beyond settings | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
 | N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |
 | N-009 | Extension development | NOT IMPLEMENTED | P3 | Manifest, permissions, validation, install, enable, disable, remove, compatibility, safe mode, developer documentation | ext/ | none | manager exists, developer surface does not | F-009 | install a sample extension end to end | LINUX-VERIFIED |
-| N-010 | Code highlighting, comparison and project analysis | NOT IMPLEMENTED | P2 | Four languages highlighted with line numbers; computed diff; authorised folder analysis | ui/CodingPage.java | none | none of the three exists yet | F-051 | captures and diff unit tests | LINUX-VERIFIED |
 
 ## Removed and superseded
 

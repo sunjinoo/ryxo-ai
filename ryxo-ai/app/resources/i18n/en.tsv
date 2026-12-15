@@ -497,3 +497,36 @@ docs.compare	Compare with another document
 docs.compareRun	Compare
 docs.compareEmpty	Nothing to compare: one of the two documents has no readable text.
 docs.compareSummary	What changed: {summary}
+code.mode.ask	Ask
+code.mode.highlight	Highlight
+code.mode.compare	Compare
+code.mode.project	Project
+code.highlight.note	The viewer below reads the code above and colours it. It does not run it.
+code.highlight.none	There is no code in the editor to highlight yet.
+code.highlight.done	Highlighted {lines} lines of {lang}.
+code.highlight.unsupported	{lang} is not one of the four highlighted languages, so it is shown as plain text.
+code.compare.note	Compare the code above with another version. The comparison is computed here, line by line.
+code.compare.otherPrompt	Paste the other version here
+code.compare.run	Show the differences
+code.compare.copy	Copy the diff
+code.compare.nothing	There is no comparison to copy yet.
+code.compare.empty	Put a version in each box first.
+code.compare.result	{added} lines added, {removed} removed, {same} unchanged.
+code.compare.truncated	The changed block is larger than this page compares line by line, so it is reported as replaced.
+code.project.choose	Choose a folder
+code.project.again	Analyse again
+code.project.note	Only the folder you pick is read, on this machine. Nothing is uploaded and nothing is run. Files over {size} are counted but not read.
+code.project.running	Reading the folder...
+code.project.done	Analysed {files} files in {dirs} folders.
+code.project.none	No folder chosen yet.
+code.project.copy	Copy the report
+project.report.folder	Folder: {path}
+project.report.files	Files: {files} ({read} read as text, {binary} binary, {over} not read)
+project.report.folders	Folders: {dirs}. Ignored: {ignored}
+project.report.size	Size: {size}
+project.report.lines	Lines: {lines}
+project.report.byExtension	By extension: {list}
+project.report.largest	Largest: {list}
+project.report.markers	Markers: {list}
+project.report.truncated	Stopped early: the file limit was reached, so these counts cover only what was read.
+project.noExtension	(no extension)

@@ -17,14 +17,13 @@ lite on linux-x64
   total 0.55 GB
 
 max on linux-x64
-  core  5.47 GB
-    Qwen2.5-7B-Instruct                                   3.99 GB    
-    Qwen2.5-7B-Instruct                                   1.45 GB    
+  core  2.42 GB
+    Phi-3.5-mini-instruct                                 2.39 GB    
     llama-cpp-linux-x64 b13068                            23.8 MB    
   image-generation  1.80 GB
     sd-cpp-linux-x64 master-682da3a                       37.7 MB    
     Image model (SD 1.5, Q8_0)                            1.76 GB    
-  total 7.27 GB
+  total 4.22 GB
 
 infinity on linux-x64
   core  6.05 GB

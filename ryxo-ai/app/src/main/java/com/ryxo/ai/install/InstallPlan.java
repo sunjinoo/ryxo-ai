@@ -128,6 +128,17 @@ public final class InstallPlan {
         return forEdition(editionId, RuntimeCatalog.platformId(), false);
     }
 
+    /**
+     * The engine each edition installs. Lite takes the small one, Max the middle one, Infinity the large one, so the
+     * three editions differ in the model they run and not only in the name printed on the window. Max used to take
+     * the same 7B file as Infinity, which made the middle edition the same download as the top one.
+     */
+    private static String levelFor(String editionId) {
+        if ("lite".equals(editionId)) return "compact";
+        if ("max".equals(editionId)) return "advanced";
+        return "large";
+    }
+
     public static InstallPlan forEdition(String editionId, String platform, boolean vulkan) {
         EditionRegistry registry = EditionRegistry.load(editionId);
         EditionRegistry.Edition edition = registry.byId(editionId);
@@ -137,7 +148,7 @@ public final class InstallPlan {
         List<Step> steps = new ArrayList<Step>();
 
         if (edition.components.contains(COMPONENT_CORE)) {
-            String level = "lite".equals(editionId) ? "compact" : "large";
+            String level = levelFor(editionId);
             ModelSpec spec = models.byLevel(level);
             if (spec == null) throw new IllegalStateException("the model catalog has no '" + level + "' engine");
             int shard = 0;
