@@ -54,6 +54,7 @@ public final class TestMain {
         testSettings();
         testPersonalisation();
         testAudioFileTranscription();
+        testStructuredNotes();
         testEditions();
         testCrypto();
         testInstallPlan();
@@ -1273,6 +1274,46 @@ public final class TestMain {
                 com.ryxo.ai.voice.AudioFileTranscriber.transcribe(dir.resolve("nope.wav"), "ar", engine);
         check("a missing file is reported", !missing.ok && missing.why.contains("no such"), "");
         check("the result explains itself in one line", !missing.summary().isEmpty(), "");
+    }
+
+    /** N-004: structured notes, end to end: create, edit, search, link, export, delete. */
+    private static void testStructuredNotes() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-notes-");
+        com.ryxo.ai.notes.NoteStore store = new com.ryxo.ai.notes.NoteStore(dir);
+        com.ryxo.ai.notes.NoteStore.Note a = store.create("Board minutes");
+        check("note is created with an id", !a.id.isEmpty(), "");
+        check("note is on the disk", Files.isRegularFile(dir.resolve(a.id + ".json")), "");
+        store.addSection(a, "Decisions", "Ship the Linux build on Thursday.");
+        a.tags.add("work");
+        a.tags.add("board");
+        store.save(a);
+        com.ryxo.ai.notes.NoteStore.Note second = store.create("Grocery list");
+        store.addSection(second, "Saturday", "Bread, olives, tomatoes.");
+        second.tags.add("home");
+        store.save(second);
+
+        com.ryxo.ai.notes.NoteStore reopened = new com.ryxo.ai.notes.NoteStore(dir);
+        com.ryxo.ai.notes.NoteStore.Note back = reopened.get(a.id);
+        check("note survives a reopen", back != null && "Board minutes".equals(back.title), "");
+        check("sections survive a reopen", back != null && back.sections.size() == 1
+                && back.sections.get(0).body.contains("Thursday"), "");
+        check("tags survive a reopen", back != null && back.tags.contains("board"), "");
+        check("notes are listed newest first", reopened.all().size() == 2, "");
+        check("search finds a word in a section body", reopened.search("Thursday").size() == 1, "");
+        check("search finds by tag", reopened.search("home").size() == 1, "");
+        check("search is case-insensitive", reopened.search("BOARD").size() == 1, "");
+        check("search with no match is empty", reopened.search("nothing here").isEmpty(), "");
+        reopened.link(back, second);
+        check("a link is recorded", reopened.get(a.id).links.contains(second.id), "");
+        String md = reopened.exportMarkdown(reopened.get(a.id));
+        check("export carries the title", md.startsWith("# Board minutes"), "");
+        check("export carries the section", md.contains("## Decisions") && md.contains("Thursday"), "");
+        check("export carries the tags", md.contains("Tags:") && md.contains("board"), "");
+        Path written = reopened.export(reopened.get(a.id), dir.resolve("out"));
+        check("export writes a markdown file", Files.isRegularFile(written)
+                && Util.readText(written).contains("Board minutes"), "");
+        check("tag counts are reported", reopened.tagCounts().get("work") == 1, "");
+        check("delete removes the note", reopened.delete(second.id) && reopened.get(second.id) == null, "");
     }
 
     private static void check(String name, boolean ok, String detail) {

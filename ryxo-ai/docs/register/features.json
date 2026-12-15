@@ -780,12 +780,12 @@
     {
       "id": "N-004",
       "feature": "Structured notes",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P3",
       "requirement": "Titles, sections, tags, search, edit, save, export, linking",
-      "files": "(none)",
-      "tests": "none",
-      "missing": "no code at all",
+      "files": "notes/NoteStore.java",
+      "tests": "selftest: testStructuredNotes",
+      "missing": "no screen yet: the store, sections, tags, search, links and Markdown export are done and tested, the notes page is not built",
       "depends_on": "F-003",
       "verification": "CRUD and export test",
       "platform": "LINUX-VERIFIED"
