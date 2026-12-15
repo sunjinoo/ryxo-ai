@@ -833,12 +833,12 @@
     {
       "id": "N-008",
       "feature": "Advanced customisation",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P3",
       "requirement": "Backgrounds, animation intensity, density, full interface control, no fake controls",
-      "files": "ui/Theme.java",
-      "tests": "none",
-      "missing": "dark/light, four accents, font size only",
+      "files": "ui/Appearance.java, ui/SettingsPanel.java, ui/Main.java",
+      "tests": "selftest: testAppearanceControls",
+      "missing": "the background image has a setting and a picker is still missing, and the on-screen effect of density, motion and text size is not captured yet",
       "depends_on": "F-012",
       "verification": "each control has a visible effect",
       "platform": "LINUX-VERIFIED"

@@ -56,6 +56,7 @@ public final class TestMain {
         testAudioFileTranscription();
         testStructuredNotes();
         testExtensionDevelopment();
+        testAppearanceControls();
         testEditions();
         testCrypto();
         testInstallPlan();
@@ -1378,6 +1379,40 @@ public final class TestMain {
         check("the guide lists the known permissions", guide.contains("chat.read"), "");
         Path guideFile = com.ryxo.ai.ext.ExtensionDeveloper.writeGuide(work.resolve("docs"));
         check("the guide can be written out", Files.isRegularFile(guideFile), "");
+    }
+
+    /** N-008: every appearance control has an effect a test can see. */
+    private static void testAppearanceControls() throws Exception {
+        Settings s = Settings.load(AppPaths.root().resolve("appearance-test.json"));
+        check("density: comfortable is the baseline", com.ryxo.ai.ui.Appearance.spacingScale(s) == 1.0, "");
+        s.set("appearance.density", "compact");
+        check("density: compact tightens the layout", com.ryxo.ai.ui.Appearance.spacingScale(s) < 1.0, "");
+        String compactCss = com.ryxo.ai.ui.Appearance.css(s);
+        s.set("appearance.density", "spacious");
+        check("density: spacious opens the layout out", com.ryxo.ai.ui.Appearance.spacingScale(s) > 1.0, "");
+        check("density: the stylesheet actually changes",
+                !compactCss.equals(com.ryxo.ai.ui.Appearance.css(s)), "");
+        s.set("appearance.animations", "off");
+        check("motion: off means nothing moves", com.ryxo.ai.ui.Appearance.animationMillis(s, 200) == 0, "");
+        s.set("appearance.animations", "reduced");
+        check("motion: reduced is shorter than normal",
+                com.ryxo.ai.ui.Appearance.animationMillis(s, 200) > 0
+                        && com.ryxo.ai.ui.Appearance.animationMillis(s, 200) < 200, "");
+        s.set("appearance.reducedMotion", true);
+        check("motion: the reduced-motion switch wins",
+                com.ryxo.ai.ui.Appearance.animationMillis(s, 200) == 0, "");
+        s.set("appearance.reducedMotion", false);
+        s.set("appearance.background", "/tmp/wall.png");
+        check("background: the chosen image reaches the stylesheet",
+                com.ryxo.ai.ui.Appearance.css(s).contains("/tmp/wall.png"), "");
+        s.set("appearance.background", "https://example.com/a.png");
+        check("background: a remote image is refused",
+                com.ryxo.ai.ui.Appearance.background(s).isEmpty(), "");
+        s.set("appearance.fontScale", 1.3);
+        check("text size: larger text is larger", com.ryxo.ai.ui.Appearance.fontSize(s) > 13, "");
+        s.set("appearance.fontScale", 9.0);
+        check("text size: clamped to what the layout can take",
+                com.ryxo.ai.ui.Appearance.fontScale(s) <= 1.4, "");
     }
 
     private static void check(String name, boolean ok, String detail) {

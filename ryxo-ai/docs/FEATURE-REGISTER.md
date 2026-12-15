@@ -25,15 +25,15 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 9 |
+| IMPLEMENTED NOT FULLY VERIFIED | 10 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 2 |
+| NOT IMPLEMENTED | 1 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (2 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (1 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -97,7 +97,6 @@ Records that are not built features (2 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | ID | Feature | Status | Priority | Original requirement | Source files | Tests | What is missing | Depends on | How it will be verified | Platform |
 |---|---|---|---|---|---|---|---|---|---|---|
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
-| N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |
 
 ## Removed and superseded
 

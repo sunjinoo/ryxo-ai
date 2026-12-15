@@ -99,6 +99,32 @@ public final class SettingsPanel {
             accents.getChildren().add(b);
         }
 
+        ComboBox<String> density = new ComboBox<String>();
+        density.getItems().addAll(Appearance.DENSITIES);
+        density.setValue(Appearance.density(App.settings));
+        density.setOnAction(e -> {
+            App.settings.set("appearance.density", density.getValue());
+            onThemeChange.run();
+        });
+
+        ComboBox<String> motion = new ComboBox<String>();
+        motion.getItems().addAll(Appearance.ANIMATIONS);
+        motion.setValue(Appearance.animations(App.settings));
+        motion.setOnAction(e -> {
+            App.settings.set("appearance.animations", motion.getValue());
+            App.settings.set("appearance.reducedMotion", "off".equals(motion.getValue()));
+            onThemeChange.run();
+        });
+
+        javafx.scene.control.Slider textSize = new javafx.scene.control.Slider(0.8, 1.4, Appearance.fontScale(App.settings));
+        textSize.setShowTickLabels(true);
+        textSize.setMajorTickUnit(0.2);
+        textSize.setBlockIncrement(0.1);
+        textSize.setOnMouseReleased(e -> {
+            App.settings.set("appearance.fontScale", Math.round(textSize.getValue() * 100) / 100.0);
+            onThemeChange.run();
+        });
+
         ComboBox<String> language = new ComboBox<String>();
         language.getItems().addAll(I18n.AVAILABLE);
         language.setValue(App.settings.getString("language.ui", "ar"));
@@ -112,6 +138,7 @@ public final class SettingsPanel {
 
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
+                section(I18n.or("appearance.more", "Density, motion and text size")), density, motion, textSize,
                 section(I18n.t("settings.language")), language,
                 section(I18n.t("settings.desktop")), linkBox(), section(I18n.or("personal.title", "Personalisation")), personalBox(), section(I18n.t("settings.about")), aboutBox());
     }
