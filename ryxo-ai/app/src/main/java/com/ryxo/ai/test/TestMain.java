@@ -55,6 +55,7 @@ public final class TestMain {
         testPersonalisation();
         testAudioFileTranscription();
         testStructuredNotes();
+        testExtensionDevelopment();
         testEditions();
         testCrypto();
         testInstallPlan();
@@ -1314,6 +1315,69 @@ public final class TestMain {
                 && Util.readText(written).contains("Board minutes"), "");
         check("tag counts are reported", reopened.tagCounts().get("work") == 1, "");
         check("delete removes the note", reopened.delete(second.id) && reopened.get(second.id) == null, "");
+    }
+
+    /** N-009: the developer surface: inspect, install, safe mode, guide. */
+    private static void testExtensionDevelopment() throws Exception {
+        Path work = Files.createTempDirectory("ryxo-ext-");
+        Path sample = work.resolve("sample");
+        Files.createDirectories(sample);
+        String manifest = "{"
+                + "\"id\": \"sample.hello\","
+                + "\"name\": \"Sample hello\","
+                + "\"version\": \"1.0.0\","
+                + "\"apiVersion\": 1,"
+                + "\"main\": \"sample.Hello\","
+                + "\"permissions\": [\"chat.read\"],"
+                + "\"description\": \"the smallest working extension\","
+                + "\"author\": \"sample\"}";
+        Files.writeString(sample.resolve("manifest.json"), manifest);
+        Files.write(sample.resolve("extension.jar"), new byte[]{0x50, 0x4b, 0x03, 0x04});
+
+        check("a well formed extension has no problems",
+                com.ryxo.ai.ext.ExtensionDeveloper.problems(sample).isEmpty(), "");
+        Path extDir = work.resolve("extensions");
+        com.ryxo.ai.ext.ExtensionDeveloper.Install install =
+                com.ryxo.ai.ext.ExtensionDeveloper.install(sample, extDir);
+        check("the sample extension installs", install.ok && "sample.hello".equals(install.id), install.summary());
+        check("the installed folder carries the manifest",
+                Files.isRegularFile(extDir.resolve("sample.hello").resolve("manifest.json")), "");
+        check("the installed folder carries the jar",
+                Files.isRegularFile(extDir.resolve("sample.hello").resolve("extension.jar")), "");
+        com.ryxo.ai.ext.ExtensionManager manager = new com.ryxo.ai.ext.ExtensionManager(extDir);
+        check("the manager sees the installed extension", manager.all().size() == 1
+                && "sample.hello".equals(manager.all().get(0).id), "");
+        check("installing does not enable it", !manager.all().get(0).enabled, "");
+        com.ryxo.ai.ext.ExtensionDeveloper.Install again =
+                com.ryxo.ai.ext.ExtensionDeveloper.install(sample, extDir);
+        check("installing the same id twice is refused", !again.ok && !again.problems.isEmpty(), "");
+
+        Path bad = work.resolve("bad");
+        Files.createDirectories(bad);
+        Files.writeString(bad.resolve("manifest.json"), "{"
+                + "\"id\": \"BAD ID\","
+                + "\"version\": \"\","
+                + "\"apiVersion\": 2,"
+                + "\"main\": \"\","
+                + "\"permissions\": [\"everything\"]}");
+        java.util.List<String> problems = com.ryxo.ai.ext.ExtensionDeveloper.problems(bad);
+        check("a bad manifest reports every problem", problems.size() >= 4, "");
+        check("the bad id is named", String.join(" ", problems).contains("id must be"), "");
+        check("the unknown permission is named", String.join(" ", problems).contains("everything"), "");
+        check("a missing jar is named", String.join(" ", problems).contains("extension.jar"), "");
+        check("a bad extension does not install",
+                !com.ryxo.ai.ext.ExtensionDeveloper.install(bad, extDir).ok, "");
+
+        Files.writeString(extDir.resolve(".state.json"), "{\"enabled\": [\"sample.hello\"]}");
+        int off = com.ryxo.ai.ext.ExtensionDeveloper.safeMode(extDir);
+        check("safe mode switches the listed extensions off", off == 1, "");
+        check("safe mode leaves the folders in place",
+                Files.isDirectory(extDir.resolve("sample.hello")), "");
+        String guide = com.ryxo.ai.ext.ExtensionDeveloper.guide();
+        check("the guide describes the manifest", guide.contains("manifest.json") && guide.contains("apiVersion"), "");
+        check("the guide lists the known permissions", guide.contains("chat.read"), "");
+        Path guideFile = com.ryxo.ai.ext.ExtensionDeveloper.writeGuide(work.resolve("docs"));
+        check("the guide can be written out", Files.isRegularFile(guideFile), "");
     }
 
     private static void check(String name, boolean ok, String detail) {

@@ -846,12 +846,12 @@
     {
       "id": "N-009",
       "feature": "Extension development",
-      "status": "NOT IMPLEMENTED",
+      "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P3",
       "requirement": "Manifest, permissions, validation, install, enable, disable, remove, compatibility, safe mode, developer documentation",
-      "files": "ext/",
-      "tests": "none",
-      "missing": "manager exists, developer surface does not",
+      "files": "ext/ExtensionDeveloper.java, ext/ExtensionManager.java",
+      "tests": "selftest: testExtensionDevelopment",
+      "missing": "loading a real extension jar is unverified (the sample carries no loadable class), and the developer page is not built; inspecting, installing, refusing a bad manifest, safe mode and the guide are done and tested",
       "depends_on": "F-009",
       "verification": "install a sample extension end to end",
       "platform": "LINUX-VERIFIED"
