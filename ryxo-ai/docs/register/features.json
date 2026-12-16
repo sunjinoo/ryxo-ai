@@ -849,9 +849,9 @@
       "status": "IMPLEMENTED NOT FULLY VERIFIED",
       "priority": "P3",
       "requirement": "Manifest, permissions, validation, install, enable, disable, remove, compatibility, safe mode, developer documentation",
-      "files": "ext/ExtensionDeveloper.java, ext/ExtensionManager.java",
+      "files": "ext/ExtensionDeveloper.java, ext/ExtensionManager.java, ui/ExtensionsPage.java",
       "tests": "selftest: testExtensionDevelopment",
-      "missing": "loading a real extension jar is unverified (the sample carries no loadable class), and the developer page is not built; inspecting, installing, refusing a bad manifest, safe mode and the guide are done and tested",
+      "missing": "loading a real extension jar is unverified (the sample carries no loadable class); the developer surface is now built into the extensions page and captured in _shots/extensions.png, with install from a folder and the problems listed when it refuses, safe mode, write the guide and show the guide, and inspecting, installing, refusing a bad manifest, safe mode and the guide are tested",
       "depends_on": "F-009",
       "verification": "install a sample extension end to end",
       "platform": "LINUX-VERIFIED"

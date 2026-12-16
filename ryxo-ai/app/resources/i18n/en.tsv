@@ -53,6 +53,18 @@ extensions.one	1 extension
 extensions.zero	0 extensions
 extensions.many	{count} extensions
 extensions.status	{count} found in {dir}.
+extensions.dev.title	Developer
+extensions.dev.sub	Install an extension from a folder, switch every extension off, or write the manifest guide next to your extensions.
+extensions.dev.path	Folder that holds manifest.json
+extensions.dev.install	Install from folder
+extensions.dev.safeMode	Safe mode: switch all off
+extensions.dev.writeGuide	Write the guide
+extensions.dev.showGuide	Show the manifest guide
+extensions.dev.installed	Installed {id}.
+extensions.dev.refused	Not installed: {problems}
+extensions.dev.safeModeDone	Switched off {count}.
+extensions.dev.guideWritten	Guide written to {path}
+extensions.dev.failed	That did not work: {error}
 permissions.title	Permissions and activity
 permissions.sub	Every tool Lisa can use is listed with what it does. Ask means she has to get your agreement each time, Allow means she may use it without asking, Deny means she may not use it at all.
 permissions.needsEngine	Needs the engine.

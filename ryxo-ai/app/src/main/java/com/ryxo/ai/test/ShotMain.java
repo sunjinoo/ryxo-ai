@@ -52,7 +52,28 @@ public final class ShotMain {
             try {
                 javafx.scene.layout.Region node;
                 Scene scene;
-                if ("settings".equals(pageClass)) {
+                if ("extensions".equals(pageClass)) {
+                    // A page of stored extensions needs one installed, or the capture is an empty state.
+                    Path extRoot = home.resolve("extensions");
+                    Path sample = home.resolve("sample-ext");
+                    Files.createDirectories(sample);
+                    Files.writeString(sample.resolve("manifest.json"), "{"
+                            + "\"id\": \"sample.hello\","
+                            + "\"name\": \"Sample hello\","
+                            + "\"version\": \"1.0.0\","
+                            + "\"apiVersion\": 1,"
+                            + "\"main\": \"sample.Hello\","
+                            + "\"permissions\": [\"chat.read\"],"
+                            + "\"description\": \"the smallest working extension\","
+                            + "\"author\": \"sample\"}");
+                    Files.write(sample.resolve("extension.jar"), new byte[]{0x50, 0x4b, 0x03, 0x04});
+                    com.ryxo.ai.ext.ExtensionDeveloper.install(sample, extRoot);
+                    com.ryxo.ai.ui.App.extensions = new com.ryxo.ai.ext.ExtensionManager(extRoot);
+                    com.ryxo.ai.ui.App.extensions.scan();
+                    Page page = Pages.create("com.ryxo.ai.ui.ExtensionsPage");
+                    node = Pages.node(page);
+                    scene = new Scene(node, 1180, 760);
+                } else if ("settings".equals(pageClass)) {
                     // The panel reads App.settings, so the capture gives it a throwaway one.
                     com.ryxo.ai.ui.App.settings = com.ryxo.ai.core.Settings.load(home.resolve("settings.json"));
                     try {

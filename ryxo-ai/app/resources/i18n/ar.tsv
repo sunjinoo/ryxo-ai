@@ -53,6 +53,18 @@ extensions.one	إضافة واحدة
 extensions.zero	0 إضافة
 extensions.many	{count} إضافات
 extensions.status	{count} في {dir}.
+extensions.dev.title	للمطوّرين
+extensions.dev.sub	ثبّت إضافة من مجلد، أو اقفل كل الإضافات، أو اكتب دليل ملف البيان جانب الإضافات.
+extensions.dev.path	المجلد اللي فيه manifest.json
+extensions.dev.install	ثبّت من مجلد
+extensions.dev.safeMode	وضع الأمان: اقفل الكل
+extensions.dev.writeGuide	اكتب الدليل
+extensions.dev.showGuide	اعرض دليل ملف البيان
+extensions.dev.installed	اتثبتت {id}.
+extensions.dev.refused	ماتثبتتش: {problems}
+extensions.dev.safeModeDone	اتقفل {count}.
+extensions.dev.guideWritten	الدليل اتكتب في {path}
+extensions.dev.failed	ديه ماتعملتش: {error}
 permissions.title	الأذونات والنشاط
 permissions.sub	كل أداة تستطيع ليزا استخدامها مذكورة مع ما تفعله.\n«اسأل» تعني أنها تحتاج موافقتك في كل مرة،\nو«اسمح» تعني أنها تستخدمها دون سؤال،\nو«امنع» تعني أنها لا تستخدمها أبداً.
 permissions.needsEngine	تحتاج المحرّك.

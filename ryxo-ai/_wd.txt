@@ -1,0 +1,5 @@
+?? _wd.txt
+STATUS_DONE
+bb180ca chore: drop scratch logs committed by mistake
+4c4f018 RYXO AI: appearance rules as a real stylesheet; density and text-size captures
+492e33f RYXO AI: settings column comfortable at a normal window size
