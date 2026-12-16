@@ -1,0 +1,7 @@
+panel: wider column, scrolling, full width controls
+shotmain: settings captured at a normal window height
+BUILD=0
+SHOT=0
+total 76
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:11 notes.png
+-rw-rw-rw- 1 codespace codespace 45727 Dec 16 13:22 settings.png

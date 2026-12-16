@@ -31,10 +31,19 @@ public final class SettingsPanel {
 
     public Region build() {
         box.getStyleClass().add("panel");
-        box.setPrefWidth(320);
-        box.setPadding(new Insets(14));
+        // A settings column needs room for its own words: at 320 px the labels wrapped onto three lines and the
+        // pickers looked squeezed. It also scrolls now, because the list of sections is taller than a window.
+        box.setPrefWidth(420);
+        box.setMinWidth(360);
+        box.setMaxWidth(470);
+        box.setSpacing(14);
+        box.setPadding(new Insets(18));
         refresh();
-        return box;
+        javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(box);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("panel-scroll");
+        return scroll;
     }
 
     public void refresh() {
@@ -181,6 +190,17 @@ public final class SettingsPanel {
             worker.start();
         });
 
+        // Everything that takes an input fills the column, so no control is a stub floating in the middle.
+        for (javafx.scene.Node child : box.getChildren()) {
+            if (child instanceof javafx.scene.control.Button) {
+                javafx.scene.control.Button b = (javafx.scene.control.Button) child;
+                b.setMaxWidth(Double.MAX_VALUE);
+                b.setAlignment(Pos.CENTER_LEFT);
+            } else if (child instanceof javafx.scene.control.ComboBox || child instanceof javafx.scene.control.Slider
+                    || child instanceof javafx.scene.control.TextField || child instanceof javafx.scene.control.TextArea) {
+                ((Region) child).setMaxWidth(Double.MAX_VALUE);
+            }
+        }
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.or("appearance.more", "Density, motion and text size")), density, motion, textSize,

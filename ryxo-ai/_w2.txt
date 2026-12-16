@@ -1,0 +1,4 @@
+SELF=0
+323 passed, 0 failed
+register is current: 67 records
+CHECK=0

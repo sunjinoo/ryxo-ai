@@ -60,7 +60,7 @@ public final class ShotMain {
                         // The about box needs an edition; without one the panel is not the thing being captured.
                     }
                     javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane();
-                    scene = new Scene(holder, 430, 1600);
+                    scene = new Scene(holder, 470, 900);
                     com.ryxo.ai.ui.SettingsPanel panel = new com.ryxo.ai.ui.SettingsPanel(scene, () -> { }, () -> { });
                     node = panel.build();
                     holder.getChildren().add(node);
