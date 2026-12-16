@@ -71,7 +71,7 @@ public final class ShotMain {
                     com.ryxo.ai.ui.App.extensions = new com.ryxo.ai.ext.ExtensionManager(extRoot);
                     com.ryxo.ai.ui.App.extensions.scan();
                     Page page = Pages.create("com.ryxo.ai.ui.ExtensionsPage");
-                    node = Pages.node(page);
+                    node = shell(Pages.node(page));
                     scene = new Scene(node, 1180, 760);
                 } else if ("settings".equals(pageClass)) {
                     // The panel reads App.settings, so the capture gives it a throwaway one.
@@ -88,7 +88,7 @@ public final class ShotMain {
                     holder.getChildren().add(node);
                 } else {
                     Page page = Pages.create(pageClass);
-                    node = Pages.node(page);
+                    node = shell(Pages.node(page));
                     scene = new Scene(node, 1180, 760);
                 }
                 Theme.apply(scene, Skins.forMode(true), Theme.ACCENT_BLUE);
@@ -114,5 +114,17 @@ public final class ShotMain {
         });
         done.await();
         Platform.exit();
+    }
+
+    /**
+     * Puts a page inside the window shell.
+     *
+     * <p>Pages that scroll keep their own background transparent and rely on the window behind them, so a page
+     * captured on its own came out on the bare white scene instead of the theme's background.
+     */
+    private static javafx.scene.layout.Region shell(javafx.scene.layout.Region page) {
+        javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane();
+        holder.getChildren().add(page);
+        return holder;
     }
 }
