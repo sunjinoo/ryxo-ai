@@ -31,6 +31,7 @@ public final class ShotMain {
         I18n.load("en");
         final String out = args.length > 0 ? args[0] : "/tmp/page.png";
         final String pageClass = args.length > 1 ? args[1] : "com.ryxo.ai.ui.NotesPage";
+        final String variant = args.length > 2 ? args[2] : "";
         // A page that shows stored content needs content, or the capture is an empty state.
         if (pageClass.contains("NotesPage")) {
             com.ryxo.ai.notes.NoteStore seed = new com.ryxo.ai.notes.NoteStore(AppPaths.root().resolve("notes"));
@@ -70,6 +71,10 @@ public final class ShotMain {
                     scene = new Scene(node, 1180, 760);
                 }
                 Theme.apply(scene, Skins.forMode(true), Theme.ACCENT_BLUE);
+                com.ryxo.ai.core.Settings shot = com.ryxo.ai.core.Settings.load(home.resolve("shot.json"));
+                if ("big".equals(variant)) shot.set("appearance.fontScale", 1.3);
+                else if (!variant.isEmpty()) shot.set("appearance.density", variant);
+                com.ryxo.ai.ui.Appearance.apply(scene, shot);
                 node.applyCss();
                 node.layout();
                 WritableImage img = scene.snapshot(null);

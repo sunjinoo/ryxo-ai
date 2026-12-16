@@ -1,0 +1,8 @@
+appearance: applied as a real stylesheet
+BUILD=1
+app/src/main/java/com/ryxo/ai/ui/Appearance.java:105: error: method warn in class Log cannot be applied to given types;
+total 132
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:26 notes-compact.png
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:26 notes-spacious.png
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:11 notes.png
+-rw-rw-rw- 1 codespace codespace 45727 Dec 16 13:22 settings.png

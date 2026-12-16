@@ -1,6 +1,11 @@
 package com.ryxo.ai.ui;
 
 import com.ryxo.ai.core.Settings;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javafx.scene.Scene;
 
 /**
@@ -71,8 +76,11 @@ public final class Appearance {
         StringBuilder b = new StringBuilder();
         b.append(".root{-fx-font-size:").append(fontSize(s)).append("px;}");
         int pad = (int) padding(s);
-        b.append(".card,.panel{-fx-padding:").append(pad).append("px;}");
-        b.append(".chat-row{-fx-spacing:").append((int) Math.round(8 * spacingScale(s))).append("px;}");
+        b.append(".page,.card,.panel{-fx-padding:").append(pad).append("px;}");
+        b.append(".page{-fx-spacing:").append((int) Math.round(10 * spacingScale(s))).append("px;}");
+        int gap = (int) Math.round(8 * spacingScale(s));
+        b.append(".chat-row,.toolbar,.result-bar{-fx-spacing:").append(gap).append("px;}");
+        b.append(".nav{-fx-padding:").append((int) Math.round(6 * spacingScale(s))).append("px 10px;}");
         String bg = background(s);
         if (!bg.isEmpty()) {
             b.append(".app-root{-fx-background-image:url(\"").append(bg.replace("\\", "/"))
@@ -81,13 +89,21 @@ public final class Appearance {
         return b.toString();
     }
 
-    /** Applies the rules to a live window. Called after the skin is applied, so these win. */
+    /**
+     * Applies the rules to a live window. They go on as a real stylesheet, not as an inline style on the root:
+     * rules like ".page{-fx-padding:...}" mean nothing as an inline style, which is how a control can look wired up
+     * and change nothing on screen.
+     */
     public static void apply(Scene scene, Settings s) {
-        if (scene == null || scene.getRoot() == null) return;
-        String was = scene.getRoot().getStyle();
-        String base = was == null ? "" : was;
-        int cut = base.indexOf("/* appearance */");
-        if (cut >= 0) base = base.substring(0, cut);
-        scene.getRoot().setStyle(base + "/* appearance */" + css(s));
+        if (scene == null) return;
+        try {
+            Path css = Paths.get(System.getProperty("java.io.tmpdir", "/tmp"), "ryxo-appearance.css");
+            Files.writeString(css, css(s));
+            String url = css.toUri().toString();
+            scene.getStylesheets().removeIf(u -> u.equals(url));
+            scene.getStylesheets().add(url);
+        } catch (IOException e) {
+            com.ryxo.ai.core.Log.warn("appearance", "the stylesheet could not be written: " + e.getMessage());
+        }
     }
 }

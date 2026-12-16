@@ -838,7 +838,7 @@
       "requirement": "Backgrounds, animation intensity, density, full interface control, no fake controls",
       "files": "ui/Appearance.java, ui/SettingsPanel.java, ui/Main.java",
       "tests": "selftest: testAppearanceControls",
-      "missing": "the effect of density, motion and text size on the layout is tested through the stylesheet but not captured; the controls and the background picker are captured in _shots/settings.png",
+      "missing": "density and text size are captured on screen (_shots/notes-compact.png vs _shots/notes-spacious.png, _shots/notes-big.png); motion intensity stays verified only through the generated stylesheet and testAppearanceControls, because a still frame cannot show an animation",
       "depends_on": "F-012",
       "verification": "each control has a visible effect",
       "platform": "LINUX-VERIFIED"
