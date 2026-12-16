@@ -66,6 +66,8 @@ public final class Main extends Application {
     private Page imagesPage;
     private Page permissionsPage;
     private Page notificationsPage;
+    private Page notesPage;
+    private Region notesNode;
     private Region notificationsNode;
     private Label editionBadge;
     private Page codingPage;
@@ -172,6 +174,8 @@ public final class Main extends Application {
         permissionsPage = Pages.create("com.ryxo.ai.ui.PermissionsPage");
         permissionsNode = Pages.node(permissionsPage);
         notificationsPage = Pages.create("com.ryxo.ai.ui.NotificationsPage");
+        notesPage = Pages.create("com.ryxo.ai.ui.NotesPage");
+        notesNode = Pages.node(notesPage);
         notificationsNode = Pages.node(notificationsPage);
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
@@ -364,6 +368,10 @@ public final class Main extends Application {
         navNotes.getStyleClass().add("nav");
         navNotes.setMaxWidth(Double.MAX_VALUE);
         navNotes.setOnAction(e -> show("notifications"));
+        Button navNotesPage = new Button(I18n.or("nav.notes", "Notes"));
+        navNotesPage.getStyleClass().add("nav");
+        navNotesPage.setMaxWidth(Double.MAX_VALUE);
+        navNotesPage.setOnAction(e -> show("notes"));
         Button navModels = new Button(I18n.t("nav.models"));
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -389,6 +397,7 @@ public final class Main extends Application {
         addIfPresent(side, navImages, imagesNode);
         addIfPresent(side, navPerms, permissionsNode);
         addIfPresent(side, navNotes, notificationsNode);
+        addIfPresent(side, navNotesPage, notesNode);
         side.getChildren().addAll(navModels, fresh, archiveToggle, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
@@ -669,8 +678,9 @@ public final class Main extends Application {
         boolean imgs = "images".equals(page);
         boolean perms = "permissions".equals(page);
         boolean notes = "notifications".equals(page);
+        boolean nts = "notes".equals(page);
         Region target = setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
-                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
+                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode : nts ? notesNode
                 : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode;
         if (target == null) {
             // This edition does not carry that page: show chat rather than an empty window.
@@ -681,6 +691,7 @@ public final class Main extends Application {
         if (imgs) Pages.refresh(imagesPage);
         if (perms) Pages.refresh(permissionsPage);
         if (notes) Pages.refresh(notificationsPage);
+        if (nts) Pages.refresh(notesPage);
         if (docs) Pages.refresh(documentsPage);
         if (kb) Pages.refresh(knowledgePage);
         if (code) Pages.refresh(codingPage);

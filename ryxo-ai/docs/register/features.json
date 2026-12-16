@@ -785,7 +785,7 @@
       "requirement": "Titles, sections, tags, search, edit, save, export, linking",
       "files": "notes/NoteStore.java",
       "tests": "selftest: testStructuredNotes",
-      "missing": "no screen yet: the store, sections, tags, search, links and Markdown export are done and tested, the notes page is not built",
+      "missing": "nothing on the notes page itself; the captured screen is in _shots/notes.png",
       "depends_on": "F-003",
       "verification": "CRUD and export test",
       "platform": "LINUX-VERIFIED"
@@ -812,7 +812,7 @@
       "requirement": "Real local audio file processing, no invented generation",
       "files": "voice/AudioFileTranscriber.java, voice/RecognitionEngine.java",
       "tests": "selftest: testAudioFileTranscription",
-      "missing": "no recogniser or speech model is installed on this machine, so no real transcript has been produced here yet",
+      "missing": "the file picker is in the settings panel; no recogniser or speech model is installed on this machine, so no real transcript has been produced here yet",
       "depends_on": "F-010",
       "verification": "transcribe a file and show the text",
       "platform": "LINUX-VERIFIED"
@@ -838,7 +838,7 @@
       "requirement": "Backgrounds, animation intensity, density, full interface control, no fake controls",
       "files": "ui/Appearance.java, ui/SettingsPanel.java, ui/Main.java",
       "tests": "selftest: testAppearanceControls",
-      "missing": "the background image has a setting and a picker is still missing, and the on-screen effect of density, motion and text size is not captured yet",
+      "missing": "the background picker is in the settings panel; the on-screen effect of density, motion and text size is not captured yet",
       "depends_on": "F-012",
       "verification": "each control has a visible effect",
       "platform": "LINUX-VERIFIED"

@@ -1,0 +1,9 @@
+120:        boolean firstRun = installMode
+121:                || (!App.settings.getBool("firstRun.done", false) && App.modelManager.installedBytes() == 0);
+122:        if (firstRun) {
+--- settings file
+total 24
+drwxr-xr-x 2 codespace codespace 4096 Dec 15 18:46 logs
+-rw-r--r-- 1 codespace codespace 1000 Dec 15 18:53 personas.json
+drwxr-xr-x 2 codespace codespace 4096 Dec 15 18:53 plugins
+drwxr-xr-x 2 codespace codespace 4096 Dec 15 18:53 runtime

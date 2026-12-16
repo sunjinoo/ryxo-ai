@@ -1,0 +1,6 @@
+register: N-004, N-006, N-008 updated
+wrote docs/FEATURE-REGISTER.md: 67 records
+register is current: 67 records
+CHECK=0
+SELF=0
+323 passed, 0 failed

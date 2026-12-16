@@ -1,0 +1,43 @@
+App.java
+Appearance.java
+Bidi.java
+CodingPage.java
+DocumentsPage.java
+ExtensionsPage.java
+ImagesPage.java
+KnowledgePage.java
+Launcher.java
+Main.java
+MemoryPage.java
+ModelsPage.java
+NotificationsPage.java
+Page.java
+Pages.java
+Paragraph.java
+PermissionsPage.java
+SettingsPanel.java
+SetupPage.java
+Skins.java
+Theme.java
+VoicePage.java
+Wizard.java
+WorkflowsPage.java
+--- nav
+117:        stage.show();
+123:            show(App.settings.getString("ui.page", "chat"));
+180:            show("chat");
+251:        archiveToggle.getStyleClass().add("nav");
+275:                // menu. Calling show() from a handler put the menu up and took it down again in the same moment.
+315:        Label mic = new Label(I18n.t(canListen() ? "shell.micReady" : "shell.micUnavailable"));
+319:        Button navChat = new Button(I18n.t("nav.chat"));
+320:        navChat.getStyleClass().add("nav");
+321:        navChat.setMaxWidth(Double.MAX_VALUE);
+322:        navChat.setOnAction(e -> show("chat"));
+323:        Button navVoice = new Button(I18n.t("nav.voice"));
+324:        navVoice.getStyleClass().add("nav");
+--- chooser
+app/src/main/java/com/ryxo/ai/ui/ModelsPage.java:19:import javafx.stage.FileChooser;
+app/src/main/java/com/ryxo/ai/ui/ModelsPage.java:152:            FileChooser fc = new FileChooser();
+app/src/main/java/com/ryxo/ai/ui/ModelsPage.java:154:            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("GGUF", "*.gguf"));
+app/src/main/java/com/ryxo/ai/ui/ModelsPage.java:157:            FileChooser pc = new FileChooser();
+app/src/main/java/com/ryxo/ai/ui/ModelsPage.java:159:            pc.getExtensionFilters().add(new FileChooser.ExtensionFilter("GGUF", "*.gguf"));

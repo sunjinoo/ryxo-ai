@@ -1,0 +1,1 @@
+{"wake":[{"id":"lisa","wakeWord":"ليزا","voiceProfile":"natural","language":"ar-EG"},{"id":"alex","wakeWord":"أليكس","voiceProfile":"deep","language":"ar-EG"}],"languages":[{"id":"ar-EG","name":"Egyptian Arabic","nativeName":"العامية المصرية"},{"id":"en","name":"English","nativeName":"English"}],"active":"lisa"}

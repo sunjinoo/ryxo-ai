@@ -125,6 +125,26 @@ public final class SettingsPanel {
             onThemeChange.run();
         });
 
+        Button chooseBackground = new Button(I18n.or("appearance.background.choose", "Choose a background image"));
+        chooseBackground.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.or("appearance.background.choose", "Choose a background image"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Images",
+                    "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+            java.io.File f = fc.showOpenDialog(scene.getWindow());
+            if (f != null) {
+                App.settings.set("appearance.background", f.getAbsolutePath());
+                onThemeChange.run();
+                refresh();
+            }
+        });
+        Button clearBackground = new Button(I18n.or("appearance.background.clear", "Use the skin background"));
+        clearBackground.setOnAction(e -> {
+            App.settings.set("appearance.background", "");
+            onThemeChange.run();
+            refresh();
+        });
+
         ComboBox<String> language = new ComboBox<String>();
         language.getItems().addAll(I18n.AVAILABLE);
         language.setValue(App.settings.getString("language.ui", "ar"));
@@ -136,9 +156,36 @@ public final class SettingsPanel {
             javafx.application.Platform.runLater(onLanguageChange);
         });
 
+        Button transcribeFile = new Button(I18n.or("voice.transcribeFile", "Transcribe an audio file"));
+        Label transcribeResult = new Label();
+        transcribeResult.setWrapText(true);
+        transcribeResult.getStyleClass().add("dim");
+        transcribeFile.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.or("voice.transcribeFile", "Transcribe an audio file"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Audio",
+                    "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.flac", "*.aac"));
+            java.io.File f = fc.showOpenDialog(scene.getWindow());
+            if (f == null) return;
+            transcribeResult.setText(I18n.or("voice.transcribing", "Transcribing, this can take a while on a long file"));
+            final java.nio.file.Path file = f.toPath();
+            final String spokenLanguage = App.settings.getString("language.stt", "auto");
+            Thread worker = new Thread(() -> {
+                com.ryxo.ai.voice.RecognitionEngine engine = com.ryxo.ai.voice.RecognitionEngine.detect(
+                        com.ryxo.ai.core.AppPaths.runtimes(), com.ryxo.ai.core.AppPaths.models());
+                final com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+                        com.ryxo.ai.voice.AudioFileTranscriber.transcribe(file, spokenLanguage, engine);
+                javafx.application.Platform.runLater(() -> transcribeResult.setText(r.summary()));
+            }, "transcribe-file");
+            worker.setDaemon(true);
+            worker.start();
+        });
+
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.or("appearance.more", "Density, motion and text size")), density, motion, textSize,
+                chooseBackground, clearBackground,
+                section(I18n.or("voice.title", "Voice")), transcribeFile, transcribeResult,
                 section(I18n.t("settings.language")), language,
                 section(I18n.t("settings.desktop")), linkBox(), section(I18n.or("personal.title", "Personalisation")), personalBox(), section(I18n.t("settings.about")), aboutBox());
     }

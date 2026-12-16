@@ -1,0 +1,4 @@
+SHOT=124
+total 0
+Dec 16, 2026 12:55:52 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @70ffb6f'

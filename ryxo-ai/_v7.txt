@@ -1,0 +1,30 @@
+        addIfPresent(side, navMemory, memoryNode);
+        addIfPresent(side, navSetup, setupNode);
+        addIfPresent(side, navDocs, documentsNode);
+        addIfPresent(side, navKb, knowledgeNode);
+        addIfPresent(side, navCode, codingNode);
+        addIfPresent(side, navFlows, workflowsNode);
+        addIfPresent(side, navExt, extensionsNode);
+        addIfPresent(side, navImages, imagesNode);
+        addIfPresent(side, navPerms, permissionsNode);
+        addIfPresent(side, navNotes, navNotesPage, notificationsNode);
+        side.getChildren().addAll(navModels, fresh, archiveToggle, conversationList, mic);
+        // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
+        // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
+        // where nobody could reach it. In a scroll pane the column can be taller than the window and scroll instead.
+        ScrollPane sideScroll = new ScrollPane(side);
+--- panel 165,178
+            fc.setTitle(I18n.or("voice.transcribeFile", "Transcribe an audio file"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Audio",
+                    "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.flac", "*.aac"));
+            java.io.File f = fc.showOpenDialog(scene.getWindow());
+            if (f == null) return;
+            transcribeResult.setText(I18n.or("voice.transcribing", "Transcribing, this can take a while on a long file"));
+            final java.nio.file.Path file = f.toPath();
+            final String language = App.settings.getString("language.stt", "auto");
+            Thread worker = new Thread(() -> {
+                com.ryxo.ai.voice.RecognitionEngine engine = com.ryxo.ai.voice.RecognitionEngine.detect(
+                        com.ryxo.ai.core.AppPaths.runtimes(), com.ryxo.ai.core.AppPaths.models());
+                final com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+                        com.ryxo.ai.voice.AudioFileTranscriber.transcribe(file, language, engine);
+                javafx.application.Platform.runLater(() -> transcribeResult.setText(r.summary()));
