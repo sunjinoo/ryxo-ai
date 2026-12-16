@@ -31,5 +31,7 @@ public final class TranscribeMain {
         System.out.println("result.format=" + result.format);
         System.out.println("result.why=" + result.why);
         System.out.println("result.text=" + result.text);
+        // The page puts this string on the label, so a headless run prints what a person would see.
+        System.out.println("page.shows=" + result.summary());
     }
 }

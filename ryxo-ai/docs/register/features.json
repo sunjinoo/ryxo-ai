@@ -812,7 +812,7 @@
       "requirement": "Real local audio file processing, no invented generation",
       "files": "voice/AudioFileTranscriber.java, voice/RecognitionEngine.java",
       "tests": "selftest: testAudioFileTranscription",
-      "missing": "a real Arabic transcript was produced through AudioFileTranscriber with whisper.cpp and ggml-base on 16 Dec 2026: a 7.8 s espeak-ng Arabic clip came back as «السلام عليك محمد من القاهرة», run headless with test/TranscribeMain against a runtimes folder holding whisper-cli and a models folder holding the model; the same pipeline reports the file as 16000 Hz mono 16 bit and needs no conversion; still unverified: the picker clicked inside a packaged build, and the whole path on Windows, and the picker is captured in _shots/settings.png",
+      "missing": "a real Arabic transcript was produced through AudioFileTranscriber with whisper.cpp and ggml-base on 16 Dec 2026: a 7.8 s espeak-ng Arabic clip came back as «السلام عليك محمد من القاهرة», run headless with test/TranscribeMain against a runtimes folder holding whisper-cli and a models folder holding the model; the same pipeline reports the file as 16000 Hz mono 16 bit and needs no conversion; still unverified: the picker clicked inside a packaged build, and the whole path on Windows, and the picker is captured in _shots/settings.png; the page puts the transcript itself on its label, since Result.summary returns the text when a run succeeded, and test/TranscribeMain prints that same line",
       "depends_on": "F-010",
       "verification": "transcribe a file and show the text",
       "platform": "LINUX-VERIFIED"
