@@ -17,14 +17,13 @@ lite on linux-x64
   total 0.55 GB
 
 max on linux-x64
-  core  5.47 GB
-    Qwen2.5-7B-Instruct                                   3.99 GB    
-    Qwen2.5-7B-Instruct                                   1.45 GB    
+  core  2.42 GB
+    Phi-3.5-mini-instruct                                 2.39 GB    
     llama-cpp-linux-x64 b13068                            23.8 MB    
   image-generation  1.80 GB
     sd-cpp-linux-x64 master-682da3a                       37.7 MB    
     Image model (SD 1.5, Q8_0)                            1.76 GB    
-  total 7.27 GB
+  total 4.22 GB
 
 infinity on linux-x64
   core  6.05 GB
@@ -33,6 +32,9 @@ infinity on linux-x64
     llama-cpp-linux-x64 b13068                            23.8 MB    
     whisper-cpp-linux-x64 b5907                           10.4 MB    
     Speech recognition model                              574 MB     
+  vision  5.54 GB
+    Qwen2.5-VL-7B-Instruct vision model (Q4_K_M)          4.68 GB    optional  
+    Qwen2.5-VL-7B-Instruct vision projector (mmproj)      853 MB     optional  
   image-generation  1.80 GB
     sd-cpp-linux-x64 master-682da3a                       37.7 MB    optional  
     Image model (SD 1.5, Q8_0)                            1.76 GB    optional  
@@ -43,12 +45,25 @@ infinity on linux-x64
     Egyptian voice: ve.pt                                 5.70 MB    
     Egyptian voice: conds.pt                              107 KB     
     Egyptian voice: grapheme_mtl_merged_expanded_v1.json  70.0 KB    
-  total 11.24 GB plus 1.80 GB optional
+  total 11.24 GB plus 7.34 GB optional
 
 ```
 
 Max does not carry the speech recognition files, because it has no voice at all: that is
 why it is 7.27 GB and not the 7.85 GB quoted before the voice was removed from it.
+
+Image understanding is the 5.54 GB `vision` block, and it is optional on Infinity: two files,
+the Qwen2.5-VL-7B-Instruct Q4_K_M weights (4,683,072,032 bytes) and its Q8_0 multimodal projector
+(853,119,712 bytes), Apache-2.0, downloaded from the ggml-org Hugging Face repository at a pinned
+revision. Neither file is in any edition's bundled total, so Infinity is still 11.24 GB to download
+without it. Max and Lite are never offered it, because they do not carry the capability.
+
+A second vision engine is catalogued as an optional alternate and is never installed by the
+plan: Qwen2.5-VL-7B-Instruct abliterated, Q4_K_M weights (4,683,073,952 bytes) plus its Q8_0
+projector (853,119,712 bytes), 5,536,193,664 bytes together, Apache-2.0 inherited from its base
+model huihui-ai/Qwen2.5-VL-7B-Instruct-abliterated, from mradermacher's repository at a pinned
+revision. The standard Qwen2.5-VL engine stays the default; this one is only downloaded if the
+owner chooses it in the model library. Infinity only, for the same reason as the standard engine.
 
 The portable Python runtime for the Egyptian voice is listed and measured, but marked as
 not downloadable yet: the tree exists and was measured at 1,977,803,746 bytes, the

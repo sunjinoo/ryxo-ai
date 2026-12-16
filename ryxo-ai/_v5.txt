@@ -1,0 +1,9 @@
+main: notes page wired
+BUILD=1
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:242: error: <identifier> expected
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:242: error: illegal start of type
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:243: error: <identifier> expected
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:243: error: ';' expected
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:244: error: <identifier> expected
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:244: error: <identifier> expected
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:263: error: illegal start of type

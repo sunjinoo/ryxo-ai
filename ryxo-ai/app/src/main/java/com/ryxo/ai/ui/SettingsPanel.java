@@ -31,10 +31,19 @@ public final class SettingsPanel {
 
     public Region build() {
         box.getStyleClass().add("panel");
-        box.setPrefWidth(320);
-        box.setPadding(new Insets(14));
+        // A settings column needs room for its own words: at 320 px the labels wrapped onto three lines and the
+        // pickers looked squeezed. It also scrolls now, because the list of sections is taller than a window.
+        box.setPrefWidth(420);
+        box.setMinWidth(360);
+        box.setMaxWidth(470);
+        box.setSpacing(14);
+        box.setPadding(new Insets(18));
         refresh();
-        return box;
+        javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(box);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("panel-scroll");
+        return scroll;
     }
 
     public void refresh() {
@@ -99,6 +108,52 @@ public final class SettingsPanel {
             accents.getChildren().add(b);
         }
 
+        ComboBox<String> density = new ComboBox<String>();
+        density.getItems().addAll(Appearance.DENSITIES);
+        density.setValue(Appearance.density(App.settings));
+        density.setOnAction(e -> {
+            App.settings.set("appearance.density", density.getValue());
+            onThemeChange.run();
+        });
+
+        ComboBox<String> motion = new ComboBox<String>();
+        motion.getItems().addAll(Appearance.ANIMATIONS);
+        motion.setValue(Appearance.animations(App.settings));
+        motion.setOnAction(e -> {
+            App.settings.set("appearance.animations", motion.getValue());
+            App.settings.set("appearance.reducedMotion", "off".equals(motion.getValue()));
+            onThemeChange.run();
+        });
+
+        javafx.scene.control.Slider textSize = new javafx.scene.control.Slider(0.8, 1.4, Appearance.fontScale(App.settings));
+        textSize.setShowTickLabels(true);
+        textSize.setMajorTickUnit(0.2);
+        textSize.setBlockIncrement(0.1);
+        textSize.setOnMouseReleased(e -> {
+            App.settings.set("appearance.fontScale", Math.round(textSize.getValue() * 100) / 100.0);
+            onThemeChange.run();
+        });
+
+        Button chooseBackground = new Button(I18n.or("appearance.background.choose", "Choose a background image"));
+        chooseBackground.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.or("appearance.background.choose", "Choose a background image"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Images",
+                    "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+            java.io.File f = fc.showOpenDialog(scene.getWindow());
+            if (f != null) {
+                App.settings.set("appearance.background", f.getAbsolutePath());
+                onThemeChange.run();
+                refresh();
+            }
+        });
+        Button clearBackground = new Button(I18n.or("appearance.background.clear", "Use the skin background"));
+        clearBackground.setOnAction(e -> {
+            App.settings.set("appearance.background", "");
+            onThemeChange.run();
+            refresh();
+        });
+
         ComboBox<String> language = new ComboBox<String>();
         language.getItems().addAll(I18n.AVAILABLE);
         language.setValue(App.settings.getString("language.ui", "ar"));
@@ -110,10 +165,49 @@ public final class SettingsPanel {
             javafx.application.Platform.runLater(onLanguageChange);
         });
 
+        Button transcribeFile = new Button(I18n.or("voice.transcribeFile", "Transcribe an audio file"));
+        Label transcribeResult = new Label();
+        transcribeResult.setWrapText(true);
+        transcribeResult.getStyleClass().add("dim");
+        transcribeFile.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.or("voice.transcribeFile", "Transcribe an audio file"));
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Audio",
+                    "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.flac", "*.aac"));
+            java.io.File f = fc.showOpenDialog(scene.getWindow());
+            if (f == null) return;
+            transcribeResult.setText(I18n.or("voice.transcribing", "Transcribing, this can take a while on a long file"));
+            final java.nio.file.Path file = f.toPath();
+            final String spokenLanguage = App.settings.getString("language.stt", "auto");
+            Thread worker = new Thread(() -> {
+                com.ryxo.ai.voice.RecognitionEngine engine = com.ryxo.ai.voice.RecognitionEngine.detect(
+                        com.ryxo.ai.core.AppPaths.runtimes(), com.ryxo.ai.core.AppPaths.models());
+                final com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+                        com.ryxo.ai.voice.AudioFileTranscriber.transcribe(file, spokenLanguage, engine);
+                javafx.application.Platform.runLater(() -> transcribeResult.setText(r.summary()));
+            }, "transcribe-file");
+            worker.setDaemon(true);
+            worker.start();
+        });
+
+        // Everything that takes an input fills the column, so no control is a stub floating in the middle.
+        for (javafx.scene.Node child : box.getChildren()) {
+            if (child instanceof javafx.scene.control.Button) {
+                javafx.scene.control.Button b = (javafx.scene.control.Button) child;
+                b.setMaxWidth(Double.MAX_VALUE);
+                b.setAlignment(Pos.CENTER_LEFT);
+            } else if (child instanceof javafx.scene.control.ComboBox || child instanceof javafx.scene.control.Slider
+                    || child instanceof javafx.scene.control.TextField || child instanceof javafx.scene.control.TextArea) {
+                ((Region) child).setMaxWidth(Double.MAX_VALUE);
+            }
+        }
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
+                section(I18n.or("appearance.more", "Density, motion and text size")), density, motion, textSize,
+                chooseBackground, clearBackground,
+                section(I18n.or("voice.title", "Voice")), transcribeFile, transcribeResult,
                 section(I18n.t("settings.language")), language,
-                section(I18n.t("settings.desktop")), linkBox(), section(I18n.t("settings.about")), aboutBox());
+                section(I18n.t("settings.desktop")), linkBox(), section(I18n.or("personal.title", "Personalisation")), personalBox(), section(I18n.t("settings.about")), aboutBox());
     }
 
     /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */
@@ -123,6 +217,69 @@ public final class SettingsPanel {
         String mode = App.settings.getString("appearance.mode", "");
         boolean dark = mode.isEmpty() ? App.settings.getBool("appearance.dark", true) : "dark".equalsIgnoreCase(mode);
         return Skins.forMode(dark);
+    }
+
+    /** N-007: personalisation the user can see and switch off. Every control writes a setting and takes effect at once. */
+    private javafx.scene.layout.VBox personalBox() {
+        javafx.scene.layout.VBox v = new javafx.scene.layout.VBox(6);
+
+        CheckBox on = new CheckBox(I18n.or("personal.enabled", "Personalisation"));
+        on.setSelected(App.settings.getBool("personal.enabled", true));
+
+        ComboBox<String> style = new ComboBox<String>();
+        style.getItems().addAll(com.ryxo.ai.chat.Personalisation.STYLES);
+        style.setValue(com.ryxo.ai.chat.Personalisation.style(App.settings));
+
+        ComboBox<String> lang = new ComboBox<String>();
+        lang.getItems().addAll(com.ryxo.ai.chat.Personalisation.LANGUAGES);
+        lang.setValue(com.ryxo.ai.chat.Personalisation.language(App.settings));
+
+        javafx.scene.control.TextArea instructions = new javafx.scene.control.TextArea(
+                com.ryxo.ai.chat.Personalisation.instructions(App.settings));
+        instructions.setPrefRowCount(3);
+        instructions.setWrapText(true);
+        instructions.setPromptText(I18n.or("personal.instructions.hint",
+                "Standing instructions in your own words. They are sent with every message."));
+
+        CheckBox useContext = new CheckBox(I18n.or("personal.useContext",
+                "Use local context: memory, earlier conversations, approved sources"));
+        useContext.setSelected(App.settings.getBool("personal.useContext", true));
+
+        Label preview = new Label();
+        preview.setWrapText(true);
+        preview.getStyleClass().add("dim");
+
+        Runnable save = () -> {
+            App.settings.set("personal.enabled", on.isSelected());
+            App.settings.set("personal.style", style.getValue());
+            App.settings.set("personal.language", lang.getValue());
+            App.settings.set("personal.useContext", useContext.isSelected());
+            com.ryxo.ai.chat.Personalisation.apply(App.settings);
+            preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+            style.setDisable(!on.isSelected());
+            lang.setDisable(!on.isSelected());
+            instructions.setDisable(!on.isSelected());
+        };
+        on.setOnAction(e -> save.run());
+        style.setOnAction(e -> save.run());
+        lang.setOnAction(e -> save.run());
+        useContext.setOnAction(e -> save.run());
+        // The instructions are written when the field is left, not on every keystroke.
+        instructions.focusedProperty().addListener((o, was, now) -> {
+            if (!now) {
+                App.settings.set("personal.instructions", instructions.getText());
+                com.ryxo.ai.chat.Personalisation.apply(App.settings);
+                preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+            }
+        });
+
+        preview.setText(com.ryxo.ai.chat.Personalisation.describe(App.settings));
+        style.setDisable(!on.isSelected());
+        lang.setDisable(!on.isSelected());
+        instructions.setDisable(!on.isSelected());
+
+        v.getChildren().addAll(on, style, lang, instructions, useContext, preview);
+        return v;
     }
 
     private Label section(String text) {

@@ -12,6 +12,8 @@ public final class Message {
     public final String ts;
     public final String model;
     public int tokens;
+    /** The image this message carried, kept so the conversation can show it again. Empty for a text turn. */
+    public String imagePath = "";
 
     public Message(String id, String role, String text, String ts, String model, int tokens) {
         this.id = id;
@@ -22,8 +24,13 @@ public final class Message {
         this.tokens = tokens;
     }
 
-    public static Message user(String text) {
-        return new Message(com.ryxo.ai.core.Util.shortId(), "user", text, com.ryxo.ai.core.Util.nowIso(), "", estimate(text));
+    public static Message user(String text) { return user(text, ""); }
+
+    public static Message user(String text, String imagePath) {
+        Message m = new Message(com.ryxo.ai.core.Util.shortId(), "user", text, com.ryxo.ai.core.Util.nowIso(), "",
+                estimate(text));
+        m.imagePath = imagePath == null ? "" : imagePath;
+        return m;
     }
 
     public static Message assistant(String text, String model) {
@@ -42,12 +49,15 @@ public final class Message {
         m.put("ts", ts);
         m.put("model", model);
         m.put("tokens", tokens);
+        if (imagePath != null && !imagePath.isEmpty()) m.put("image", imagePath);
         return m;
     }
 
     public static Message fromJson(Map<String, Object> m) {
-        return new Message(Json.str(m.get("id"), ""), Json.str(m.get("role"), "user"),
+        Message out = new Message(Json.str(m.get("id"), ""), Json.str(m.get("role"), "user"),
                 Json.str(m.get("text"), ""), Json.str(m.get("ts"), ""),
                 Json.str(m.get("model"), ""), Json.i(m.get("tokens"), 0));
+        out.imagePath = Json.str(m.get("image"), "");
+        return out;
     }
 }

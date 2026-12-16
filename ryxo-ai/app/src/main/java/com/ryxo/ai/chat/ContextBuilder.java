@@ -18,6 +18,12 @@ public final class ContextBuilder {
     /** Looks up what was said in the other conversations. Set at start-up; never reaches the network. */
     public static volatile java.util.function.Function<String, java.util.List<String>> historyLookup;
 
+    /** N-007: the user's own personalisation, in the exact words it adds. Empty when it is switched off. */
+    public static volatile String personalBlock = "";
+
+    /** N-007: false when the user turned local context off; memory, earlier conversations and sources are not sent. */
+    public static volatile boolean useContext = true;
+
     public static final class Context {
         public final List<ChatMessage> messages;
         public final int tokens;
@@ -59,10 +65,11 @@ public final class ContextBuilder {
         List<ChatMessage> out = new ArrayList<ChatMessage>();
         StringBuilder system = new StringBuilder(personaOverride == null || personaOverride.isEmpty() ? PERSONA : personaOverride);
         if (topicPolicy != null && !topicPolicy.isEmpty()) system.append("\n\n").append(topicPolicy);
+        if (personalBlock != null && !personalBlock.isEmpty()) system.append("\n\n").append(personalBlock);
         List<String> usedMemory = new ArrayList<String>();
         List<String> usedSources = new ArrayList<String>();
 
-        if (memory != null) {
+        if (useContext && memory != null) {
             List<MemoryStore.Item> hits = memory.relevant(userText, 6);
             if (!hits.isEmpty()) {
                 system.append("\n\nWhat the user has told you to remember:\n");
@@ -72,14 +79,14 @@ public final class ContextBuilder {
                 }
             }
         }
-        if (kbSnippets != null && !kbSnippets.isEmpty()) {
+        if (useContext && kbSnippets != null && !kbSnippets.isEmpty()) {
             system.append("\n\nLocal sources the user approved, quote them when they answer the question:\n");
             for (String s : kbSnippets) {
                 system.append(s).append("\n");
                 usedSources.add(s);
             }
         }
-        if (historyLookup != null) {
+        if (useContext && historyLookup != null) {
             java.util.List<String> earlier = historyLookup.apply(userText);
             if (earlier != null && !earlier.isEmpty()) {
                 system.append("\n\nFrom the user's other conversations on this machine. Use them when they answer "
@@ -91,7 +98,7 @@ public final class ContextBuilder {
             }
         }
         boolean usedSummary = false;
-        if (c.summary != null) {
+        if (useContext && c.summary != null) {
             String text = com.ryxo.ai.core.Json.str(c.summary.get("text"), "");
             if (!text.isEmpty()) {
                 system.append("\n\nWhat happened earlier in this conversation:\n").append(text).append("\n");
@@ -106,7 +113,7 @@ public final class ContextBuilder {
         for (int i = c.messages.size() - 1; i >= 0; i--) {
             Message m = c.messages.get(i);
             if (recentTokens + m.tokens > budgetTokens) break;
-            recent.add(0, new ChatMessage(m.role, m.text));
+            recent.add(0, new ChatMessage(m.role, m.text, m.imagePath));
             recentTokens += m.tokens;
         }
         out.addAll(recent);

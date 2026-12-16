@@ -1,0 +1,5 @@
+SELF=0
+323 passed, 0 failed
+SHOT=1
+total 0
+Error: JavaFX runtime components are missing, and are required to run this application

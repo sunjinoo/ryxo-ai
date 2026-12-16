@@ -53,6 +53,18 @@ extensions.one	1 extension
 extensions.zero	0 extensions
 extensions.many	{count} extensions
 extensions.status	{count} found in {dir}.
+extensions.dev.title	Developer
+extensions.dev.sub	Install an extension from a folder, switch every extension off, or write the manifest guide next to your extensions.
+extensions.dev.path	Folder that holds manifest.json
+extensions.dev.install	Install from folder
+extensions.dev.safeMode	Safe mode: switch all off
+extensions.dev.writeGuide	Write the guide
+extensions.dev.showGuide	Show the manifest guide
+extensions.dev.installed	Installed {id}.
+extensions.dev.refused	Not installed: {problems}
+extensions.dev.safeModeDone	Switched off {count}.
+extensions.dev.guideWritten	Guide written to {path}
+extensions.dev.failed	That did not work: {error}
 permissions.title	Permissions and activity
 permissions.sub	Every tool Lisa can use is listed with what it does. Ask means she has to get your agreement each time, Allow means she may use it without asking, Deny means she may not use it at all.
 permissions.needsEngine	Needs the engine.
@@ -226,7 +238,7 @@ Disconnect	Disconnect
 Find it	Find it
 models.footnote	The chosen edition, {edition}, needs {summary} in total, and the Setup page lists every component with its own download size and licence. Installed so far: {installed}.
 models.fileOne	1 file
-models.files	{count} shards
+models.files	{count} files
 models.recommended	recommended for {for}
 models.licence	Licence: {licence}
 models.active	(active)
@@ -497,3 +509,51 @@ docs.compare	Compare with another document
 docs.compareRun	Compare
 docs.compareEmpty	Nothing to compare: one of the two documents has no readable text.
 docs.compareSummary	What changed: {summary}
+code.mode.ask	Ask
+code.mode.highlight	Highlight
+code.mode.compare	Compare
+code.mode.project	Project
+code.highlight.note	The viewer below reads the code above and colours it. It does not run it.
+code.highlight.none	There is no code in the editor to highlight yet.
+code.highlight.done	Highlighted {lines} lines of {lang}.
+code.highlight.unsupported	{lang} is not one of the four highlighted languages, so it is shown as plain text.
+code.compare.note	Compare the code above with another version. The comparison is computed here, line by line.
+code.compare.otherPrompt	Paste the other version here
+code.compare.run	Show the differences
+code.compare.copy	Copy the diff
+code.compare.nothing	There is no comparison to copy yet.
+code.compare.empty	Put a version in each box first.
+code.compare.result	{added} lines added, {removed} removed, {same} unchanged.
+code.compare.truncated	The changed block is larger than this page compares line by line, so it is reported as replaced.
+code.project.choose	Choose a folder
+code.project.again	Analyse again
+code.project.note	Only the folder you pick is read, on this machine. Nothing is uploaded and nothing is run. Files over {size} are counted but not read.
+code.project.running	Reading the folder...
+code.project.done	Analysed {files} files in {dirs} folders.
+code.project.none	No folder chosen yet.
+code.project.copy	Copy the report
+project.report.folder	Folder: {path}
+project.report.files	Files: {files} ({read} read as text, {binary} binary, {over} not read)
+project.report.folders	Folders: {dirs}. Ignored: {ignored}
+project.report.size	Size: {size}
+project.report.lines	Lines: {lines}
+project.report.byExtension	By extension: {list}
+project.report.largest	Largest: {list}
+project.report.markers	Markers: {list}
+project.report.truncated	Stopped early: the file limit was reached, so these counts cover only what was read.
+project.noExtension	(no extension)
+plan.visionModel	vision model (Q4_K_M)
+plan.visionProjector	vision projector (mmproj, Q8_0)
+chat.attachImage	Attach an image
+chat.imageNeedsVision	This engine reads text only. Image understanding comes with Infinity.
+chat.imageMissing	That image is no longer on disk.
+chat.imageAttached	Image attached: {name}
+chat.textTruncated	That file is longer than the message box can carry: the first {n} characters were added.
+models.importTitle	Import a model you already have
+models.importWhat	Choose a GGUF file from this machine. It is copied into the models folder, hashed here rather than taken on trust, and then behaves like any other engine: same checks, same activation. If the model reads images, choose its projector next; cancel that step if it has none.
+models.importButton	Import a GGUF file
+models.importChoose	Choose the model file
+models.importProjector	Choose the projector (mmproj), or cancel if this model has none
+models.imported	Imported {name}, {size}. It is in the library below.
+models.importFailed	Could not import that file: {error}
+models.modelAndProjector	model and projector

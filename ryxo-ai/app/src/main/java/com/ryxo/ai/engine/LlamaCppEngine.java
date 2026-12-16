@@ -108,6 +108,15 @@ public final class LlamaCppEngine implements InferenceEngine {
         cmd.add(bin.toString());
         cmd.add("-m");
         cmd.add(model.toString());
+        // A vision engine is two files: the weights above and the multimodal projector. llama.cpp reads images only
+        // when the projector is passed with --mmproj, so an engine that declares one and cannot find it on disk is an
+        // error here rather than a silent text-only run that ignores the picture.
+        if (!spec.mmprojName.isEmpty()) {
+            Path projector = namedFile(spec, spec.mmprojName);
+            if (projector == null) throw new IOException("the multimodal projector is not on disk yet: " + spec.mmprojName);
+            cmd.add("--mmproj");
+            cmd.add(projector.toString());
+        }
         cmd.add("-c");
         cmd.add(Integer.toString(params.contextTokens));
         // Zero means "decide for me" in the settings, and letting llama.cpp decide gave one thread on a two-core
@@ -154,6 +163,21 @@ public final class LlamaCppEngine implements InferenceEngine {
         lastError = "llama-server did not become ready within 180 seconds";
         unload();
         throw new IOException(lastError);
+    }
+
+    /** The path of one named file of a model, through the store when it is there and the models folder otherwise. */
+    private Path namedFile(ModelSpec spec, String name) {
+        if (name == null || name.isEmpty()) return null;
+        for (ModelFile f : spec.files) {
+            if (!f.name.equals(name)) continue;
+            if (models != null) {
+                Path throughStore = models.filePath(spec, f);
+                if (throughStore != null && Files.exists(throughStore)) return throughStore;
+            }
+            Path p = com.ryxo.ai.core.AppPaths.models().resolve(spec.id).resolve(f.name);
+            return Files.exists(p) ? p : null;
+        }
+        return null;
     }
 
     private Path firstModelFile(ModelSpec spec) {
@@ -215,7 +239,18 @@ public final class LlamaCppEngine implements InferenceEngine {
         HttpURLConnection conn = null;
         try {
             List<Object> msgs = new ArrayList<Object>();
-            for (ChatMessage m : messages) msgs.add(Json.map("role", m.role, "content", m.content));
+            for (ChatMessage m : messages) {
+                if (!m.hasImage()) {
+                    msgs.add(Json.map("role", m.role, "content", m.content));
+                    continue;
+                }
+                // The OpenAI shape llama-server expects for a picture: a content array of parts, the image given as a
+                // local file path, which is what it accepts without a base64 round trip.
+                List<Object> parts = new ArrayList<Object>();
+                parts.add(Json.map("type", "text", "text", m.content));
+                parts.add(Json.map("type", "image_url", "image_url", Json.map("url", m.imagePath)));
+                msgs.add(Json.map("role", m.role, "content", parts));
+            }
             Map<String, Object> body = Json.map(
                     "model", "local",
                     "messages", msgs,

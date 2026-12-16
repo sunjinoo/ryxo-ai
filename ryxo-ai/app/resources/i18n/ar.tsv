@@ -53,6 +53,18 @@ extensions.one	إضافة واحدة
 extensions.zero	0 إضافة
 extensions.many	{count} إضافات
 extensions.status	{count} في {dir}.
+extensions.dev.title	للمطوّرين
+extensions.dev.sub	ثبّت إضافة من مجلد، أو اقفل كل الإضافات، أو اكتب دليل ملف البيان جانب الإضافات.
+extensions.dev.path	المجلد اللي فيه manifest.json
+extensions.dev.install	ثبّت من مجلد
+extensions.dev.safeMode	وضع الأمان: اقفل الكل
+extensions.dev.writeGuide	اكتب الدليل
+extensions.dev.showGuide	اعرض دليل ملف البيان
+extensions.dev.installed	اتثبتت {id}.
+extensions.dev.refused	ماتثبتتش: {problems}
+extensions.dev.safeModeDone	اتقفل {count}.
+extensions.dev.guideWritten	الدليل اتكتب في {path}
+extensions.dev.failed	ديه ماتعملتش: {error}
 permissions.title	الأذونات والنشاط
 permissions.sub	كل أداة تستطيع ليزا استخدامها مذكورة مع ما تفعله.\n«اسأل» تعني أنها تحتاج موافقتك في كل مرة،\nو«اسمح» تعني أنها تستخدمها دون سؤال،\nو«امنع» تعني أنها لا تستخدمها أبداً.
 permissions.needsEngine	تحتاج المحرّك.
@@ -226,7 +238,7 @@ img.size	الحجم
 img.steps	الخطوات
 models.footnote	النسخة المختارة، {edition}، تحتاج {summary} إجمالاً، وصفحة التهيئة تذكر كل مكوّن بحجم تنزيله ورخصته. المنصّب حتى الآن: {installed}.
 models.fileOne	ملف واحد
-models.files	{count} أجزاء
+models.files	{count} ملفات
 models.recommended	مناسب لـ {for}
 models.licence	الرخصة: {licence}
 models.active	(نشط)
@@ -497,3 +509,51 @@ docs.compare	قارن بمستند تاني
 docs.compareRun	قارن
 docs.compareEmpty	مفيش حاجة تتقارن: واحد من المستندين مفيهوش نص يتقري.
 docs.compareSummary	اللي اتغير: {summary}
+code.mode.ask	اسأل
+code.mode.highlight	تلوين
+code.mode.compare	مقارنة
+code.mode.project	مشروع
+code.highlight.note	العارض اللي تحت بيقرا الكود اللي فوق وبيلوّنه. مش بيشغّله.
+code.highlight.none	مفيش كود في المحرر يتلوّن لسه.
+code.highlight.done	اتلوّن {lines} سطر من {lang}.
+code.highlight.unsupported	{lang} مش من الأربع لغات الملوّنة، فهتظهر كنص عادي.
+code.compare.note	قارن الكود اللي فوق بنسخة تانية. المقارنة بتتحسب هنا، سطر بسطر.
+code.compare.otherPrompt	الصق النسخة التانية هنا
+code.compare.run	وريني الفرق
+code.compare.copy	انسخ الفروق
+code.compare.nothing	مفيش مقارنة تنسخها لسه.
+code.compare.empty	حط نسخة في كل خانة الأول.
+code.compare.result	{added} سطر اتضاف، {removed} اتشال، {same} زي ما هو.
+code.compare.truncated	البلوك اللي اتغيّر أكبر من إن الصفحة تقارنه سطر بسطر، فبيتبلّغ عنه كاستبدال.
+code.project.choose	اختار فولدر
+code.project.again	حلّل تاني
+code.project.note	الفولدر اللي تختاره هو اللي بيتقرا، على الجهاز ده. مفيش حاجة بتترفع ومفيش حاجة بتتشنّف. الملفات اللي أكبر من {size} بتتحسب بس مش بتتقرا.
+code.project.running	بيقرا الفولدر...
+code.project.done	اتحلّل {files} ملف في {dirs} فولدر.
+code.project.none	مفيش فولدر متختار لسه.
+code.project.copy	انسخ التقرير
+project.report.folder	الفولدر: {path}
+project.report.files	الملفات: {files} ({read} اتقروا كنص، {binary} بايناري، {over} ما اتقروش)
+project.report.folders	الفولدرات: {dirs}. اللي اتطنّش: {ignored}
+project.report.size	الحجم: {size}
+project.report.lines	الأسطر: {lines}
+project.report.byExtension	حسب الامتداد: {list}
+project.report.largest	الأكبر: {list}
+project.report.markers	علامات: {list}
+project.report.truncated	وقف بدري: حد الملفات اتوصل، فالأرقام دي بتغطي اللي اتقرا بس.
+project.noExtension	(بدون امتداد)
+plan.visionModel	نموذج الرؤية (Q4_K_M)
+plan.visionProjector	ملف الإسقاط للرؤية (mmproj، Q8_0)
+chat.attachImage	أرفق صورة
+chat.imageNeedsVision	هذا المحرك يقرأ النص فقط. فهم الصور متاح في نسخة إنفينيتي.
+chat.imageMissing	الصورة دي مش موجودة على الجهاز.
+chat.imageAttached	تم إرفاق الصورة: {name}
+chat.textTruncated	الملف أطول من اللي صندوق الرسالة يقدر يشيله: اتضاف أول {n} حرف.
+models.importTitle	استورد موديل عندك بالفعل
+models.importWhat	اختار ملف GGUF من الجهاز. بيتنسخ في مجلد الموديلات، والبصمة بتتحسب هنا مش بتتاخد على الثقة، وبعد كده بيتعامل زي أي محرك تاني: نفس الفحص ونفس التفعيل. لو الموديل بيقرا صور، اختار ملف البروجيكتور بعده؛ ولو مفيش، الغِ الخطوة دي.
+models.importButton	استورد ملف GGUF
+models.importChoose	اختار ملف الموديل
+models.importProjector	اختار البروجيكتور (mmproj)، أو الغِ لو الموديل ملهوش
+models.imported	تم استيراد {name}، {size}. موجود في المكتبة تحت.
+models.importFailed	مش قادر أستورد الملف ده: {error}
+models.modelAndProjector	الموديل والبروجيكتور

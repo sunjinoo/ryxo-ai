@@ -18,7 +18,8 @@
         "Image generation with a separately downloaded licensed model",
         "Your own wake word",
         "Any subject, with no topic limits added by the app",
-        "Egyptian Arabic voice"
+        "Egyptian Arabic voice",
+        "Image understanding: ask about a picture, a screenshot or a photo with a local vision engine"
       ],
       "limit": "The core (engine, runtime and speech recognition) plus the Egyptian voice component. The image component is optional on top.",
       "removes": [],
@@ -27,21 +28,22 @@
         "core",
         "voice-output",
         "image-generation-optional",
-        "wake-word-custom"
+        "wake-word-custom",
+        "vision"
       ]
     },
     {
       "id": "max",
       "name": "Max",
       "tagline": "The assistant, without the workshop.",
-      "description": "The full Infinity engine with image generation, and no voice at all. Chat and images, the whole brain.",
+      "description": "A smaller engine than Infinity, with image generation and no voice at all. Chat and images, on a smaller download.",
       "features": [
-        "Engine 5.47 GB with its runtime (Qwen2.5-7B, the same as Infinity)",
+        "Engine 2.39 GB with its runtime (Phi-3.5-mini, smaller than Infinity's 7B)",
         "Image generation",
         "Any subject, with no topic limits added by the app",
         "Everything stays on the machine"
       ],
-      "limit": "The full 7B engine with its runtime and the image component. No voice and no speech recognition, so the recognition files are never downloaded.",
+      "limit": "The middle engine (Phi-3.5-mini) with its runtime and the image component. No voice and no speech recognition, so the recognition files are never downloaded.",
       "removes": [
         "wake-word-custom",
         "voice-egyptian",
@@ -50,7 +52,8 @@
         "lisa-voice",
         "stt",
         "tts",
-        "audio-tools"
+        "audio-tools",
+        "image-understanding"
       ],
       "capabilities_added": [],
       "components": [
@@ -65,7 +68,8 @@
       "description": "Chat, and nothing else. One small engine, no voice, no images, no extra tools.",
       "features": [
         "Chat with the small engine, unlimited in length",
-        "Everything stays on the machine"
+        "Everything stays on the machine",
+        "Any subject, with no topic limits added by the app"
       ],
       "limit": "The small engine and its runtime. No voice, no image generation, no extra tools. Chat length is not capped by the application.",
       "removes": [
@@ -100,7 +104,6 @@
         "conversation-summary",
         "wake-word-custom",
         "image-generation",
-        "unrestricted-topics",
         "voice-egyptian",
         "voice-piper"
       ],
@@ -145,7 +148,7 @@
     "coding-workspace": "The coding workspace with editor and project analysis.",
     "workflows": "Reusable local workflows with confirmation gates.",
     "extensions": "Extension manager with manifests and permissions.",
-    "image-understanding": "Image questions when the active model supports images.",
+    "image-understanding": "Image understanding through a local vision engine: ask about a picture, a screenshot or a photo, answered on the machine. Infinity carries the vision engine; Max and Lite do not download it.",
     "audio-tools": "Transcription tools for audio files.",
     "model-config": "Generation settings, context and model memory configuration.",
     "advanced-permissions": "Per-tool and per-extension permission control.",

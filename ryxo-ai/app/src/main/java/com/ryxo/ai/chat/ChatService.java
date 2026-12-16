@@ -54,9 +54,16 @@ public final class ChatService {
         return store.create(active == null ? "" : active.id);
     }
 
-    public void send(Conversation c, String text, Stream cb) {
-        if (text == null || text.trim().isEmpty()) return;
-        Message user = Message.user(text.trim());
+    public void send(Conversation c, String text, Stream cb) { send(c, text, "", cb); }
+
+    /**
+     * A turn with a picture attached. The image goes to the engine as a local file path, and only a vision engine can
+     * use it; on a text-only engine the caller is expected to have said so before getting here.
+     */
+    public void send(Conversation c, String text, String imagePath, Stream cb) {
+        boolean hasImage = imagePath != null && !imagePath.isEmpty();
+        if ((text == null || text.trim().isEmpty()) && !hasImage) return;
+        Message user = Message.user(text == null ? "" : text.trim(), hasImage ? imagePath : "");
         c.messages.add(user);
         store.save(c);
         rememberIfAsked(c, text.trim());

@@ -29,6 +29,7 @@ public final class InstallPlan {
     public static final String COMPONENT_CORE = "core";
     public static final String COMPONENT_IMAGES = "image-generation";
     public static final String COMPONENT_VOICE = "voice-output";
+    public static final String COMPONENT_VISION = "vision";
 
     /** The recognition model an edition installs by default. */
     public static final String DEFAULT_STT_MODEL = "whisper-large-v3-turbo-q5";
@@ -128,6 +129,17 @@ public final class InstallPlan {
         return forEdition(editionId, RuntimeCatalog.platformId(), false);
     }
 
+    /**
+     * The engine each edition installs. Lite takes the small one, Max the middle one, Infinity the large one, so the
+     * three editions differ in the model they run and not only in the name printed on the window. Max used to take
+     * the same 7B file as Infinity, which made the middle edition the same download as the top one.
+     */
+    private static String levelFor(String editionId) {
+        if ("lite".equals(editionId)) return "compact";
+        if ("max".equals(editionId)) return "advanced";
+        return "large";
+    }
+
     public static InstallPlan forEdition(String editionId, String platform, boolean vulkan) {
         EditionRegistry registry = EditionRegistry.load(editionId);
         EditionRegistry.Edition edition = registry.byId(editionId);
@@ -137,7 +149,7 @@ public final class InstallPlan {
         List<Step> steps = new ArrayList<Step>();
 
         if (edition.components.contains(COMPONENT_CORE)) {
-            String level = "lite".equals(editionId) ? "compact" : "large";
+            String level = levelFor(editionId);
             ModelSpec spec = models.byLevel(level);
             if (spec == null) throw new IllegalStateException("the model catalog has no '" + level + "' engine");
             int shard = 0;
@@ -159,6 +171,21 @@ public final class InstallPlan {
                     steps.add(new Step("stt-model:" + sttModel.id, COMPONENT_CORE, I18n.t("plan.sttModel"),
                             "recognition-model", sttModel.bytes, sttModel.sha256, sttModel.url, sttModel.license,
                             "runtimes/stt-models/" + sttModel.id, !sttModel.sha256.isEmpty(), ""));
+                }
+            }
+        }
+
+        // Image understanding is Infinity's: the capability carries a second engine, the vision model and its
+        // multimodal projector, and an edition without the capability never downloads either file.
+        if (edition.has("image-understanding")) {
+            ModelSpec vision = models.byLevel("vision");
+            if (vision != null) {
+                for (ModelFile f : vision.files) {
+                    boolean projector = f.name.equals(vision.mmprojName);
+                    steps.add(new Step("vision:" + f.name, COMPONENT_VISION,
+                            vision.name + " " + I18n.t(projector ? "plan.visionProjector" : "plan.visionModel"),
+                            projector ? "vision-projector" : "vision-model", f.bytes, f.sha256, f.url,
+                            vision.license, "models/" + vision.id + "/" + f.name, true, true, ""));
                 }
             }
         }

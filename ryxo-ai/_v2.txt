@@ -1,0 +1,90 @@
+package com.ryxo.ai.ui;
+
+import javafx.scene.layout.Region;
+
+/**
+ * A page of the window.
+ *
+ * <p>Pages are built by name through {@link Pages}, not with {@code new}, so an edition's package can leave out a
+ * page it does not carry and the application still starts. A page class that is not in the jar is simply absent.
+ */
+public interface Page {
+
+    Region build();
+
+    void refresh();
+}
+package com.ryxo.ai.ui;
+
+import javafx.scene.layout.Region;
+
+/**
+ * Builds a page from its class name so a missing page is an absent page, not a crash.
+ *
+ * <p>{@link #create(String)} returns null when the class is not in this build. Every caller treats null as "this
+ * edition does not carry that page": no nav button, no centre node, and the window falls back to chat. Nothing in the
+ * window holds a static reference to a page class, which is what makes leaving one out of the jar safe.
+ */
+public final class Pages {
+
+    private Pages() {}
+
+    /** The page, or null when this build does not include it. */
+    public static Page create(String className) {
+        try {
+            Object instance = Class.forName(className).getDeclaredConstructor().newInstance();
+            return Page.class.cast(instance);
+        } catch (ClassNotFoundException e) {
+            return null;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("cannot build " + className + ": " + e, e);
+        }
+    }
+
+    /** Builds the page's node, or null when the page is absent. */
+    public static Region node(Page page) {
+        return page == null ? null : page.build();
+    }
+
+    /** Refreshes the page if it is in this build. */
+    public static void refresh(Page page) {
+        if (page != null) page.refresh();
+    }
+}
+    private void show(String page) {
+        boolean models = "models".equals(page);
+        boolean mem = "memory".equals(page);
+        boolean voi = "voice".equals(page);
+        boolean setup = "setup".equals(page);
+        boolean docs = "documents".equals(page);
+        boolean kb = "knowledge".equals(page);
+        boolean code = "code".equals(page);
+        boolean flows = "workflows".equals(page);
+        boolean ext = "extensions".equals(page);
+        boolean imgs = "images".equals(page);
+        boolean perms = "permissions".equals(page);
+        boolean notes = "notifications".equals(page);
+        Region target = setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
+                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
+                : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode;
+        if (target == null) {
+            // This edition does not carry that page: show chat rather than an empty window.
+            page = "chat";
+            target = chatNode;
+        }
+        root.setCenter(target);
+        if (imgs) Pages.refresh(imagesPage);
+        if (perms) Pages.refresh(permissionsPage);
+        if (notes) Pages.refresh(notificationsPage);
+        if (docs) Pages.refresh(documentsPage);
+        if (kb) Pages.refresh(knowledgePage);
+        if (code) Pages.refresh(codingPage);
+        if (flows) Pages.refresh(workflowsPage);
+        if (ext) Pages.refresh(extensionsPage);
+        if (setup) Pages.refresh(setupPage);
+        if (voi) Pages.refresh(voicePage);
+        if (models) Pages.refresh(modelsPage);
+        if (mem) Pages.refresh(memoryPage);
+        App.settings.setQuiet("ui.page", page);
+        refreshEditionChrome();
+    }

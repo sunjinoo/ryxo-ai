@@ -1,0 +1,8 @@
+SELF=0
+323 passed, 0 failed
+register is current: 67 records
+CHECK=0
+To https://github.com/sunjinoo/ryxo-ai
+   d1e58d6..492e33f  ryxo-n010-and-max -> ryxo-n010-and-max
+PUSH=0
+492e33f RYXO AI: settings column comfortable at a normal window size

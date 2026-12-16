@@ -68,6 +68,8 @@ public final class Settings {
                 "speed", 1.0, "volume", 0.8, "pitch", 1.0, "vad", true, "autoListen", false, "pauseMs", 600));
         m.put("memory", Json.map("enabled", true, "autoSummaries", true,
                 "categories", new ArrayList<Object>(List.of("preference", "project", "fact")), "retentionDays", 0));
+        m.put("personal", Json.map("enabled", true, "style", "balanced", "language", "auto",
+                "instructions", "", "useContext", true));
         m.put("language", Json.map("ui", defaultUiLanguage(), "chat", "auto", "stt", "ar", "tts", "ar", "autoDetect", true,
                 "rtl", true, "regional", "EG"));
         m.put("privacy", Json.map("localOnly", true, "micPermission", "ask", "filePermission", "ask",

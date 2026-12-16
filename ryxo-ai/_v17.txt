@@ -1,0 +1,6 @@
+  File "<string>", line 1
+    p='app/src/main/java/com/ryxo/ai/notes/NoteStore.java's=open(p,encoding='utf-8').read()old='        public String searchable() {'new='        /** The list shows the title, not the object. */\n        @Override\n        public String toString() {\n            return title.isEmpty() ? "(untitled)" : title;\n        }\n\n        public String searchable() {'assert old in ss=s.replace(old,new,1)open(p,'w',encoding='utf-8').write(s)print('note: toString added')
+                                                          ^
+SyntaxError: invalid syntax
+BUILD=0
+SHOT=0

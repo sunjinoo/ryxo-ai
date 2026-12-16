@@ -85,7 +85,8 @@ public final class ExtensionManager {
         }
     }
 
-    private Info readManifest(Path folder) {
+    /** Reads and validates one folder without installing anything. Public for the developer surface. */
+    public static Info readManifest(Path folder) {
         Info info = new Info();
         info.folder = folder;
         Path manifest = folder.resolve("manifest.json");

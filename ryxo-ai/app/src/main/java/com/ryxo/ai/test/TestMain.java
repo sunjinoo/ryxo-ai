@@ -12,6 +12,7 @@ import com.ryxo.ai.editions.EditionRegistry;
 import com.ryxo.ai.hw.HardwareProbe;
 import com.ryxo.ai.install.InstallPlan;
 import com.ryxo.ai.install.Installer;
+import com.ryxo.ai.models.CustomModelStore;
 import com.ryxo.ai.models.Downloader;
 import com.ryxo.ai.models.GgufReader;
 import com.ryxo.ai.models.ModelCatalog;
@@ -51,11 +52,17 @@ public final class TestMain {
 
         testJson();
         testSettings();
+        testPersonalisation();
+        testAudioFileTranscription();
+        testStructuredNotes();
+        testExtensionDevelopment();
+        testAppearanceControls();
         testEditions();
         testCrypto();
         testInstallPlan();
         testInstaller();
         testSpokenText();
+        testShippedSpokenForms();
         testKnowledgeCitations();
         testPersona();
         testSpeechQueue();
@@ -69,7 +76,11 @@ public final class TestMain {
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
+        testCodeHighlighting();
+        testTextDiff();
+        testProjectAnalysis();
         testCatalog();
+        testCustomModelImport();
         testResumeAndChecksum();
         testRetryAfterDroppedConnection();
         if (network) testRealModelInstall();
@@ -411,6 +422,16 @@ public final class TestMain {
     }
 
     /** Adding the same fact twice must leave one entry, not two. */
+    /** Every edition, Lite included, must leave subject matter to the model itself. */
+    private static boolean noEditionLimitsTopics(com.ryxo.ai.editions.EditionRegistry registry) {
+        for (com.ryxo.ai.editions.EditionRegistry.Edition e : registry.all()) {
+            if (!com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED.equals(
+                    com.ryxo.ai.editions.TopicPolicy.forEdition(e))) return false;
+            if (!e.has(com.ryxo.ai.editions.TopicPolicy.CAPABILITY)) return false;
+        }
+        return true;
+    }
+
     private static boolean duplicateMemoryIsOne() {
         try {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-mem-test");
@@ -726,7 +747,7 @@ public final class TestMain {
         InstallPlan max = InstallPlan.forEdition("max", "linux-x64", false);
         InstallPlan inf = InstallPlan.forEdition("infinity", "linux-x64", false);
         check("Lite is 0.55 GB", lite.totalBytes() == 546_017_336L, lite.totalBytes() + " bytes, " + lite.totalGb());
-        check("Max is 7.27 GB", max.totalBytes() == 7_269_925_359L, max.totalBytes() + " bytes, " + max.totalGb());
+        check("Max is 4.22 GB", max.totalBytes() == 4_218_326_671L, max.totalBytes() + " bytes, " + max.totalGb());
         long voiceDown = 0, voiceInstalled = 0;
         int voiceSteps = 0;
         for (InstallPlan.Step s : inf.steps()) {
@@ -735,8 +756,10 @@ public final class TestMain {
         check("the voice runtime is two published parts, 307 MB to download and 1.1 GB on disk",
                 voiceSteps == 2 && voiceDown == 306_876_399L && voiceInstalled == 1_099_623_419L,
                 voiceSteps + " steps, " + voiceDown + " bytes to download, " + voiceInstalled + " on disk");
+        // 1,801,263,255 is image generation and 5,536,191,744 is the vision pack: both optional, neither bundled, so
+        // the figure Infinity is asked to agree to does not move.
         check("Infinity is 9.57 GB to download and 10.46 GB on disk, with nothing left waiting",
-                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 1_801_263_255L && inf.pendingBytes() == 0
+                inf.totalBytes() == 9_567_024_991L && inf.optionalBytes() == 7_337_454_999L && inf.pendingBytes() == 0
                         && inf.totalBytes() - voiceDown + voiceInstalled + InstallPlan.APP_BYTES
                         == 10_464_966_560L,
                 inf.downloadableBytes() + " downloadable + " + inf.pendingBytes() + " pending, "
@@ -1167,6 +1190,251 @@ public final class TestMain {
         return "";
     }
 
+    /** N-007: the personalisation the user can inspect and switch off. */
+    private static void testPersonalisation() throws Exception {
+        com.ryxo.ai.chat.Personalisation P = null;
+        Settings s = Settings.load(AppPaths.root().resolve("personal-test.json"));
+        check("personalisation on by default", com.ryxo.ai.chat.Personalisation.enabled(s), "");
+        check("personalisation has four inspectable parts",
+                com.ryxo.ai.chat.Personalisation.parts(s).size() == 4, "");
+        check("balanced style adds no words",
+                com.ryxo.ai.chat.Personalisation.styleText("balanced").isEmpty(), "");
+        s.set("personal.style", "concise");
+        check("concise style reaches the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Keep answers short"), "");
+        s.set("personal.instructions", "Call me Mohamed.");
+        check("saved instructions reach the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Call me Mohamed."), "");
+        StringBuilder longText = new StringBuilder();
+        for (int i = 0; i < 700; i++) longText.append('x');
+        s.set("personal.instructions", longText.toString());
+        check("saved instructions are bounded",
+                com.ryxo.ai.chat.Personalisation.instructions(s).length()
+                        == com.ryxo.ai.chat.Personalisation.MAX_INSTRUCTIONS, "");
+        s.set("personal.language", "ar-eg");
+        check("answer language reaches the model",
+                com.ryxo.ai.chat.Personalisation.block(s).contains("Egyptian Arabic"), "");
+        s.set("personal.enabled", false);
+        check("master switch removes everything",
+                com.ryxo.ai.chat.Personalisation.block(s).isEmpty(), "");
+        check("master switch says it is off",
+                com.ryxo.ai.chat.Personalisation.describe(s).startsWith("Personalisation is off"), "");
+        s.set("personal.enabled", true);
+        s.set("personal.useContext", false);
+        com.ryxo.ai.chat.Personalisation.apply(s);
+        check("context switch reaches the builder", !com.ryxo.ai.chat.ContextBuilder.useContext, "");
+        check("personalisation reaches the builder",
+                com.ryxo.ai.chat.ContextBuilder.personalBlock.contains("Egyptian Arabic"), "");
+        s.set("personal.useContext", true);
+        com.ryxo.ai.chat.Personalisation.apply(s);
+        check("context switch can be turned back on", com.ryxo.ai.chat.ContextBuilder.useContext, "");
+    }
+
+    /** N-006: a real file transcription path, and an honest answer when the pieces are missing. */
+    private static void testAudioFileTranscription() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-audio-");
+        Path wav = dir.resolve("silence.wav");
+        int samples = 1600;
+        byte[] b = new byte[44 + samples * 2];
+        b[0] = 'R'; b[1] = 'I'; b[2] = 'F'; b[3] = 'F';
+        int riffSize = b.length - 8;
+        b[4] = (byte) (riffSize & 0xff);
+        b[5] = (byte) ((riffSize >> 8) & 0xff);
+        b[6] = (byte) ((riffSize >> 16) & 0xff);
+        b[7] = (byte) ((riffSize >> 24) & 0xff);
+        b[8] = 'W'; b[9] = 'A'; b[10] = 'V'; b[11] = 'E';
+        b[12] = 'f'; b[13] = 'm'; b[14] = 't'; b[15] = ' ';
+        b[16] = 16;
+        b[20] = 1;
+        b[22] = 1;
+        b[24] = (byte) 0x80; b[25] = (byte) 0x3e;
+        b[34] = 16;
+        b[36] = 'd'; b[37] = 'a'; b[38] = 't'; b[39] = 'a';
+        int dataSize = samples * 2;
+        b[40] = (byte) (dataSize & 0xff);
+        b[41] = (byte) ((dataSize >> 8) & 0xff);
+        Files.write(wav, b);
+
+        check("audio file is recognised as a wav", com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(wav), "");
+        check("audio format is read from the header",
+                com.ryxo.ai.voice.AudioFileTranscriber.describeFormat(wav).contains("16000"), "");
+        check("a 16 kHz mono wav needs no conversion",
+                !com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(wav), "");
+        Path text = dir.resolve("notes.txt");
+        Files.writeString(text, "this is not audio");
+        check("a text file is not taken for audio",
+                !com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(text), "");
+        check("a text file would have to be converted",
+                com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(text), "");
+        com.ryxo.ai.voice.RecognitionEngine engine =
+                com.ryxo.ai.voice.RecognitionEngine.detect(AppPaths.root().resolve("runtimes"),
+                        AppPaths.root().resolve("models"));
+        com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(wav, "ar", engine);
+        check("silence never produces invented text", r.text.trim().isEmpty(), "");
+        check("a missing recogniser is explained in words", r.ok || !r.why.isEmpty(), "");
+        com.ryxo.ai.voice.AudioFileTranscriber.Result missing =
+                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(dir.resolve("nope.wav"), "ar", engine);
+        check("a missing file is reported", !missing.ok && missing.why.contains("no such"), "");
+        check("the result explains itself in one line", !missing.summary().isEmpty(), "");
+    }
+
+    /** N-004: structured notes, end to end: create, edit, search, link, export, delete. */
+    private static void testStructuredNotes() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-notes-");
+        com.ryxo.ai.notes.NoteStore store = new com.ryxo.ai.notes.NoteStore(dir);
+        com.ryxo.ai.notes.NoteStore.Note a = store.create("Board minutes");
+        check("note is created with an id", !a.id.isEmpty(), "");
+        check("note is on the disk", Files.isRegularFile(dir.resolve(a.id + ".json")), "");
+        store.addSection(a, "Decisions", "Ship the Linux build on Thursday.");
+        a.tags.add("work");
+        a.tags.add("board");
+        store.save(a);
+        com.ryxo.ai.notes.NoteStore.Note second = store.create("Grocery list");
+        store.addSection(second, "Saturday", "Bread, olives, tomatoes.");
+        second.tags.add("home");
+        store.save(second);
+
+        com.ryxo.ai.notes.NoteStore reopened = new com.ryxo.ai.notes.NoteStore(dir);
+        com.ryxo.ai.notes.NoteStore.Note back = reopened.get(a.id);
+        check("note survives a reopen", back != null && "Board minutes".equals(back.title), "");
+        check("sections survive a reopen", back != null && back.sections.size() == 1
+                && back.sections.get(0).body.contains("Thursday"), "");
+        check("tags survive a reopen", back != null && back.tags.contains("board"), "");
+        check("notes are listed newest first", reopened.all().size() == 2, "");
+        check("search finds a word in a section body", reopened.search("Thursday").size() == 1, "");
+        check("search finds by tag", reopened.search("home").size() == 1, "");
+        check("search is case-insensitive", reopened.search("BOARD").size() == 1, "");
+        check("search with no match is empty", reopened.search("nothing here").isEmpty(), "");
+        reopened.link(back, second);
+        check("a link is recorded", reopened.get(a.id).links.contains(second.id), "");
+        String md = reopened.exportMarkdown(reopened.get(a.id));
+        check("export carries the title", md.startsWith("# Board minutes"), "");
+        check("export carries the section", md.contains("## Decisions") && md.contains("Thursday"), "");
+        check("export carries the tags", md.contains("Tags:") && md.contains("board"), "");
+        Path written = reopened.export(reopened.get(a.id), dir.resolve("out"));
+        check("export writes a markdown file", Files.isRegularFile(written)
+                && Util.readText(written).contains("Board minutes"), "");
+        check("tag counts are reported", reopened.tagCounts().get("work") == 1, "");
+        check("delete removes the note", reopened.delete(second.id) && reopened.get(second.id) == null, "");
+    }
+
+    /** N-009: the developer surface: inspect, install, safe mode, guide. */
+    private static void testExtensionDevelopment() throws Exception {
+        Path work = Files.createTempDirectory("ryxo-ext-");
+        Path sample = work.resolve("sample");
+        Files.createDirectories(sample);
+        String manifest = "{"
+                + "\"id\": \"sample.hello\","
+                + "\"name\": \"Sample hello\","
+                + "\"version\": \"1.0.0\","
+                + "\"apiVersion\": 1,"
+                + "\"main\": \"sample.Hello\","
+                + "\"permissions\": [\"chat.read\"],"
+                + "\"description\": \"the smallest working extension\","
+                + "\"author\": \"sample\"}";
+        Files.writeString(sample.resolve("manifest.json"), manifest);
+        Files.write(sample.resolve("extension.jar"), new byte[]{0x50, 0x4b, 0x03, 0x04});
+
+        check("a well formed extension has no problems",
+                com.ryxo.ai.ext.ExtensionDeveloper.problems(sample).isEmpty(), "");
+        Path extDir = work.resolve("extensions");
+        com.ryxo.ai.ext.ExtensionDeveloper.Install install =
+                com.ryxo.ai.ext.ExtensionDeveloper.install(sample, extDir);
+        check("the sample extension installs", install.ok && "sample.hello".equals(install.id), install.summary());
+        check("the installed folder carries the manifest",
+                Files.isRegularFile(extDir.resolve("sample.hello").resolve("manifest.json")), "");
+        check("the installed folder carries the jar",
+                Files.isRegularFile(extDir.resolve("sample.hello").resolve("extension.jar")), "");
+        com.ryxo.ai.ext.ExtensionManager manager = new com.ryxo.ai.ext.ExtensionManager(extDir);
+        check("the manager sees the installed extension", manager.all().size() == 1
+                && "sample.hello".equals(manager.all().get(0).id), "");
+        check("installing does not enable it", !manager.all().get(0).enabled, "");
+        com.ryxo.ai.ext.ExtensionDeveloper.Install again =
+                com.ryxo.ai.ext.ExtensionDeveloper.install(sample, extDir);
+        check("installing the same id twice is refused", !again.ok && !again.problems.isEmpty(), "");
+
+        Path bad = work.resolve("bad");
+        Files.createDirectories(bad);
+        Files.writeString(bad.resolve("manifest.json"), "{"
+                + "\"id\": \"BAD ID\","
+                + "\"version\": \"\","
+                + "\"apiVersion\": 2,"
+                + "\"main\": \"\","
+                + "\"permissions\": [\"everything\"]}");
+        java.util.List<String> problems = com.ryxo.ai.ext.ExtensionDeveloper.problems(bad);
+        check("a bad manifest reports every problem", problems.size() >= 4, "");
+        check("the bad id is named", String.join(" ", problems).contains("id must be"), "");
+        check("the unknown permission is named", String.join(" ", problems).contains("everything"), "");
+        check("a missing jar is named", String.join(" ", problems).contains("extension.jar"), "");
+        check("a bad extension does not install",
+                !com.ryxo.ai.ext.ExtensionDeveloper.install(bad, extDir).ok, "");
+
+        Files.writeString(extDir.resolve(".state.json"), "{\"enabled\": [\"sample.hello\"]}");
+        int off = com.ryxo.ai.ext.ExtensionDeveloper.safeMode(extDir);
+        check("safe mode switches the listed extensions off", off == 1, "");
+        check("safe mode leaves the folders in place",
+                Files.isDirectory(extDir.resolve("sample.hello")), "");
+        String guide = com.ryxo.ai.ext.ExtensionDeveloper.guide();
+        check("the guide describes the manifest", guide.contains("manifest.json") && guide.contains("apiVersion"), "");
+        check("the guide lists the known permissions", guide.contains("chat.read"), "");
+        Path guideFile = com.ryxo.ai.ext.ExtensionDeveloper.writeGuide(work.resolve("docs"));
+        check("the guide can be written out", Files.isRegularFile(guideFile), "");
+    }
+
+    /** N-008: every appearance control has an effect a test can see. */
+    /**
+     * The shipped table is empty today, so the loader that will read the generated one is proven here: a line the
+     * build can use is used, and a line that does not keep the words of its source is dropped rather than spoken.
+     */
+    private static void testShippedSpokenForms() throws Exception {
+        String source = "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0645";
+        String spoken = "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0648";
+        String body = "# a comment line\n"
+                + "\n"
+                + source + "\t" + spoken + "\n"
+                + source + "\tcompletely different words here\n"
+                + "a line with no tab in it\n";
+        java.util.Map<String, String> shipped = com.ryxo.ai.voice.SpokenText.parseShipped(body);
+        check("a shipped spoken form is loaded", spoken.equals(shipped.get(source)), String.valueOf(shipped));
+        check("a shipped line that changes the words is dropped", shipped.size() == 1, String.valueOf(shipped.size()));
+        check("a shipped line with no spoken form is ignored",
+                !shipped.containsKey("a line with no tab in it"), String.valueOf(shipped.size()));
+    }
+
+    private static void testAppearanceControls() throws Exception {
+        Settings s = Settings.load(AppPaths.root().resolve("appearance-test.json"));
+        check("density: comfortable is the baseline", com.ryxo.ai.ui.Appearance.spacingScale(s) == 1.0, "");
+        s.set("appearance.density", "compact");
+        check("density: compact tightens the layout", com.ryxo.ai.ui.Appearance.spacingScale(s) < 1.0, "");
+        String compactCss = com.ryxo.ai.ui.Appearance.css(s);
+        s.set("appearance.density", "spacious");
+        check("density: spacious opens the layout out", com.ryxo.ai.ui.Appearance.spacingScale(s) > 1.0, "");
+        check("density: the stylesheet actually changes",
+                !compactCss.equals(com.ryxo.ai.ui.Appearance.css(s)), "");
+        s.set("appearance.animations", "off");
+        check("motion: off means nothing moves", com.ryxo.ai.ui.Appearance.animationMillis(s, 200) == 0, "");
+        s.set("appearance.animations", "reduced");
+        check("motion: reduced is shorter than normal",
+                com.ryxo.ai.ui.Appearance.animationMillis(s, 200) > 0
+                        && com.ryxo.ai.ui.Appearance.animationMillis(s, 200) < 200, "");
+        s.set("appearance.reducedMotion", true);
+        check("motion: the reduced-motion switch wins",
+                com.ryxo.ai.ui.Appearance.animationMillis(s, 200) == 0, "");
+        s.set("appearance.reducedMotion", false);
+        s.set("appearance.background", "/tmp/wall.png");
+        check("background: the chosen image reaches the stylesheet",
+                com.ryxo.ai.ui.Appearance.css(s).contains("/tmp/wall.png"), "");
+        s.set("appearance.background", "https://example.com/a.png");
+        check("background: a remote image is refused",
+                com.ryxo.ai.ui.Appearance.background(s).isEmpty(), "");
+        s.set("appearance.fontScale", 1.3);
+        check("text size: larger text is larger", com.ryxo.ai.ui.Appearance.fontSize(s) > 13, "");
+        s.set("appearance.fontScale", 9.0);
+        check("text size: clamped to what the layout can take",
+                com.ryxo.ai.ui.Appearance.fontScale(s) <= 1.4, "");
+    }
+
     private static void check(String name, boolean ok, String detail) {
         if (ok) {
             passed++;
@@ -1232,8 +1500,9 @@ public final class TestMain {
                 .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
         check("Max adds no topic limits either", com.ryxo.ai.editions.TopicPolicy.forEdition(
                 EditionRegistry.load("max").active()).equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
-        check("Lite carries the topic limits", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
-                .equals(com.ryxo.ai.editions.TopicPolicy.LIMITED), "");
+        check("Lite adds no topic limits either", com.ryxo.ai.editions.TopicPolicy.forEdition(liteEdition)
+                .equals(com.ryxo.ai.editions.TopicPolicy.UNRESTRICTED), "");
+        check("no edition carries a topic limit", noEditionLimitsTopics(master), "");
         check("a memory is the fact, not the whole message",
                 "my name is Mohamed".equals(com.ryxo.ai.chat.ChatService.extractFact(
                         "my name is Mohamed. Then say hello in one short sentence.")),
@@ -1301,9 +1570,161 @@ public final class TestMain {
         check("switching back to English restores it", "Chat".equals(com.ryxo.ai.core.I18n.t("nav.chat")), "");
     }
 
+    /** Highlighting: the spans cover the text, the four languages are told apart, and half-written code cannot throw. */
+    private static void testCodeHighlighting() {
+        System.out.println();
+        System.out.println("Code highlighting:");
+        String java = "public class A {\n  // note\n  String s = \"hi\";\n  int n = 42;\n}\n";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> spans = com.ryxo.ai.code.CodeHighlighter.highlight(java, "Java");
+        check("highlighting covers every character exactly once", covers(java, spans), spans.size() + " spans");
+        check("a Java keyword is a keyword",
+                com.ryxo.ai.code.CodeHighlighter.Kind.KEYWORD == kindOf(java, spans, "public"), "public");
+        check("a Java comment is a comment",
+                com.ryxo.ai.code.CodeHighlighter.Kind.COMMENT == kindOf(java, spans, "// note"), "// note");
+        check("a Java string is a string",
+                com.ryxo.ai.code.CodeHighlighter.Kind.STRING == kindOf(java, spans, "\"hi\""), "\"hi\"");
+        check("a Java number is a number",
+                com.ryxo.ai.code.CodeHighlighter.Kind.NUMBER == kindOf(java, spans, "42"), "42");
+        String python = "def f(x):\n    # add one\n    return x + 1\n";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> py = com.ryxo.ai.code.CodeHighlighter.highlight(python, "Python");
+        check("a Python comment is a comment",
+                com.ryxo.ai.code.CodeHighlighter.Kind.COMMENT == kindOf(python, py, "# add one"), "# add one");
+        check("a Python keyword is a keyword",
+                com.ryxo.ai.code.CodeHighlighter.Kind.KEYWORD == kindOf(python, py, "return"), "return");
+        check("Python highlighting covers every character exactly once", covers(python, py), py.size() + " spans");
+        check("JavaScript and TypeScript are highlighted too",
+                com.ryxo.ai.code.CodeHighlighter.highlights("JavaScript")
+                        && com.ryxo.ai.code.CodeHighlighter.highlights("TypeScript"), "");
+        List<com.ryxo.ai.code.CodeHighlighter.Span> sql = com.ryxo.ai.code.CodeHighlighter.highlight("SELECT 1", "SQL");
+        check("a language with no highlighter comes back as one plain span",
+                sql.size() == 1 && sql.get(0).kind == com.ryxo.ai.code.CodeHighlighter.Kind.PLAIN
+                        && sql.get(0).start == 0 && sql.get(0).end == 8, sql.toString());
+        String broken = "String s = \"unterminated\nint x = 1;";
+        List<com.ryxo.ai.code.CodeHighlighter.Span> b = com.ryxo.ai.code.CodeHighlighter.highlight(broken, "Java");
+        check("an unterminated string neither throws nor runs past its line",
+                covers(broken, b) && broken.indexOf("int x") >= b.get(1).end, "");
+        check("line numbers count a last line with no line break after it",
+                com.ryxo.ai.code.CodeHighlighter.lineCount("a\nb") == 2
+                        && com.ryxo.ai.code.CodeHighlighter.lineCount("") == 0, "");
+    }
+
+    /** The spans of a highlighted text must start at 0, follow each other and end at the last character. */
+    private static boolean covers(String text, List<com.ryxo.ai.code.CodeHighlighter.Span> spans) {
+        int at = 0;
+        for (com.ryxo.ai.code.CodeHighlighter.Span s : spans) {
+            if (s.start != at || s.end <= s.start || s.end > text.length()) return false;
+            at = s.end;
+        }
+        return at == text.length();
+    }
+
+    private static com.ryxo.ai.code.CodeHighlighter.Kind kindOf(String text,
+            List<com.ryxo.ai.code.CodeHighlighter.Span> spans, String needle) {
+        int at = text.indexOf(needle);
+        if (at < 0) return null;
+        for (com.ryxo.ai.code.CodeHighlighter.Span s : spans) {
+            if (s.start <= at && s.end >= at + needle.length()) return s.kind;
+        }
+        return null;
+    }
+
+    /** The comparison: counts, line numbers, the unified form, and the honest answer when a block is too large. */
+    private static void testTextDiff() {
+        System.out.println();
+        System.out.println("Code comparison:");
+        com.ryxo.ai.code.TextDiff.Result same = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nb\nc");
+        check("two identical versions have no changes",
+                same.added == 0 && same.removed == 0 && same.same == 3, same.same + " unchanged lines");
+        com.ryxo.ai.code.TextDiff.Result changed = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nB\nc");
+        check("a changed line is one removed and one added",
+                changed.added == 1 && changed.removed == 1 && changed.same == 2,
+                changed.added + " added, " + changed.removed + " removed");
+        com.ryxo.ai.code.TextDiff.Result inserted = com.ryxo.ai.code.TextDiff.compare("a\nc", "a\nb\nc");
+        check("an inserted line is one added and nothing removed",
+                inserted.added == 1 && inserted.removed == 0, inserted.added + "/" + inserted.removed);
+        check("an added line has no line number on the left and the right one on the right",
+                inserted.rows.get(1).leftLine == 0 && inserted.rows.get(1).rightLine == 2,
+                inserted.rows.get(1).leftLine + "/" + inserted.rows.get(1).rightLine);
+        com.ryxo.ai.code.TextDiff.Result deleted = com.ryxo.ai.code.TextDiff.compare("a\nb\nc", "a\nc");
+        check("a deleted line is one removed and nothing added",
+                deleted.removed == 1 && deleted.added == 0, deleted.added + "/" + deleted.removed);
+        com.ryxo.ai.code.TextDiff.Result fromEmpty = com.ryxo.ai.code.TextDiff.compare("", "a\nb");
+        check("an empty version compares as two added lines",
+                fromEmpty.added == 2 && fromEmpty.removed == 0, fromEmpty.added + "/" + fromEmpty.removed);
+        check("a trailing newline does not add an empty last line",
+                com.ryxo.ai.code.TextDiff.lines("a\nb\n").size() == 2, "" + com.ryxo.ai.code.TextDiff.lines("a\nb\n").size());
+        check("the same text twice says so in the unified form",
+                com.ryxo.ai.code.TextDiff.compare("x", "x").unified(3).contains("the two versions are the same"), "");
+        String unified = changed.unified(3);
+        check("the unified diff names both sides and carries a hunk header",
+                unified.contains("--- before") && unified.contains("+++ after") && unified.contains("@@ -"), "");
+        check("the unified diff marks the removed and the added line",
+                unified.contains("-b") && unified.contains("+B"), "");
+        StringBuilder left = new StringBuilder();
+        StringBuilder right = new StringBuilder();
+        for (int i = 0; i < 2100; i++) {
+            left.append("left ").append(i).append('\n');
+            right.append("right ").append(i).append('\n');
+        }
+        com.ryxo.ai.code.TextDiff.Result huge = com.ryxo.ai.code.TextDiff.compare(left.toString(), right.toString());
+        check("a block too large for a line-by-line comparison says so instead of guessing",
+                huge.truncated && huge.added == 2100 && huge.removed == 2100,
+                huge.added + " added, " + huge.removed + " removed, truncated=" + huge.truncated);
+    }
+
+    /** Folder analysis: the counts are real, the limits are honoured, and nothing outside the chosen folder is read. */
+    private static void testProjectAnalysis() throws Exception {
+        System.out.println();
+        System.out.println("Folder analysis:");
+        Path root = Files.createTempDirectory("ryxo-analysis-");
+        Files.write(root.resolve("Main.java"), ("class Main {\n  // TODO tidy this\n  int x = 1;\n}\n")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(root.resolve("tool.py"), ("print(1)\n# FIXME later\n")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(root.resolve("pic.png"), new byte[]{1, 2, 3});
+        Path ignored = Files.createDirectories(root.resolve("build"));
+        Files.write(ignored.resolve("out.class"), new byte[]{9, 9});
+        Path nested = Files.createDirectories(root.resolve("src").resolve("nested"));
+        Files.write(nested.resolve("big.txt"), new byte[600 * 1024]);
+        com.ryxo.ai.code.ProjectAnalysis.Report report =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, com.ryxo.ai.code.ProjectAnalysis.Limits.defaults());
+        check("the analysis counts the files it found", report.files == 4, report.files + " files");
+        check("a binary file is counted and not read", report.binary == 1, report.binary + " binary");
+        check("a file over the per-file limit is counted and not read", report.overLimit == 1,
+                report.overLimit + " over the limit");
+        check("an ignored folder is named and not walked",
+                report.ignored.contains("build") && report.dirs == 3, report.dirs + " folders, ignored " + report.ignored);
+        check("lines are counted from the text that was read", report.lines == 6, report.lines + " lines");
+        check("TODO and FIXME are counted where they appear",
+                report.markers.get("TODO").intValue() == 1 && report.markers.get("FIXME").intValue() == 1,
+                report.markers.toString());
+        check("nothing inside an ignored folder is counted",
+                !report.byExtension.containsKey("class"), report.byExtension.toString());
+        check("the report names the folder it read", report.text().contains(root.toString()), "");
+        check("the report names the files that were not read as such",
+                report.text().contains("not read"), "");
+        com.ryxo.ai.code.ProjectAnalysis.Report small =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, new com.ryxo.ai.code.ProjectAnalysis.Limits(2, 12,
+                        512 * 1024, 8 * 1024 * 1024));
+        check("the file limit stops the walk and says the counts are partial",
+                small.truncated && small.files == 2, small.files + " files, truncated=" + small.truncated);
+        com.ryxo.ai.code.ProjectAnalysis.Report tiny =
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root, new com.ryxo.ai.code.ProjectAnalysis.Limits(4000, 12,
+                        512 * 1024, 8));
+        check("the read budget stops reading and counts the rest as not read",
+                tiny.overLimit >= 2 && tiny.read <= 1, tiny.read + " read, " + tiny.overLimit + " not read");
+        check("an empty folder analyses to nothing without failing",
+                com.ryxo.ai.code.ProjectAnalysis.analyse(Files.createTempDirectory("ryxo-empty-"),
+                        com.ryxo.ai.code.ProjectAnalysis.Limits.defaults()).files == 0, "");
+        check("a folder that does not exist analyses to nothing without failing",
+                com.ryxo.ai.code.ProjectAnalysis.analyse(root.resolve("no-such-folder"),
+                        com.ryxo.ai.code.ProjectAnalysis.Limits.defaults()).files == 0, "");
+        com.ryxo.ai.core.Util.deleteTree(root);
+    }
+
     private static void testCatalog() {
         ModelCatalog c = ModelCatalog.load();
-        check("catalog has three levels", c.size() == 3, "found " + c.size());
+        check("catalog has three levels, the vision engine and its alternate", c.size() == 5, "found " + c.size());
         ModelSpec compact = c.byLevel("compact");
         ModelSpec advanced = c.byLevel("advanced");
         ModelSpec large = c.byLevel("large");
@@ -1327,14 +1748,141 @@ public final class TestMain {
         }
         check("every engine pins its revision in the download url", pinned, "");
         check("edition ties the engine sizes", "lite".equals(compact.recommendedFor)
-                && large.recommendedFor.contains("max") && large.recommendedFor.contains("infinity"),
+                && "max".equals(advanced.recommendedFor) && "infinity".equals(large.recommendedFor),
                 compact.recommendedFor + "/" + advanced.recommendedFor + "/" + large.recommendedFor);
+        long liteEngine = 0;
+        long maxEngine = 0;
+        long infinityEngine = 0;
+        for (String edition : new String[]{"lite", "max", "infinity"}) {
+            long bytes = 0;
+            for (InstallPlan.Step step : InstallPlan.forEdition(edition).steps()) {
+                if ("engine-model".equals(step.kind)) bytes += step.bytes;
+            }
+            if ("lite".equals(edition)) liteEngine = bytes;
+            if ("max".equals(edition)) maxEngine = bytes;
+            if ("infinity".equals(edition)) infinityEngine = bytes;
+        }
+        check("each edition installs the engine its catalogue entry names",
+                liteEngine == compact.totalBytes && maxEngine == advanced.totalBytes
+                        && infinityEngine == large.totalBytes,
+                Util.humanBytes(liteEngine) + " / " + Util.humanBytes(maxEngine) + " / " + Util.humanBytes(infinityEngine));
+        check("Max installs a smaller engine than Infinity, not the same file",
+                maxEngine > 0 && maxEngine < infinityEngine,
+                Util.humanBytes(maxEngine) + " against " + Util.humanBytes(infinityEngine));
+        // Image understanding is an optional pack on Infinity only: it must not be bundled into any edition's total,
+        // and Max and Lite must never be offered it.
+        InstallPlan inf = InstallPlan.forEdition("infinity");
+        long infinityVision = inf.bytesFor(InstallPlan.COMPONENT_VISION);
+        long infinityOptional = inf.optionalBytes();
+        long maxVision = InstallPlan.forEdition("max").bytesFor(InstallPlan.COMPONENT_VISION);
+        long liteVision = InstallPlan.forEdition("lite").bytesFor(InstallPlan.COMPONENT_VISION);
+        check("Infinity's own download does not grow by the vision pack",
+                inf.totalBytes() == inf.downloadableBytes() && infinityOptional >= infinityVision
+                        && infinityVision == 5536191744L,
+                Util.humanBytes(inf.totalBytes()) + " bundled, " + Util.humanBytes(infinityVision) + " vision");
+        check("the vision pack is optional and only Infinity is offered it",
+                maxVision == 0 && liteVision == 0 && infinityVision > 0, maxVision + "/" + liteVision);
+        boolean projectorStep = false;
+        for (InstallPlan.Step st : inf.steps())
+            if (InstallPlan.COMPONENT_VISION.equals(st.component) && "vision-projector".equals(st.kind)) projectorStep = true;
+        check("the vision pack is a model and a projector", projectorStep, "");
+        check("an edition without image understanding gets no vision step",
+                !com.ryxo.ai.editions.EditionRegistry.load("max").byId("max").has("image-understanding")
+                        && !com.ryxo.ai.editions.EditionRegistry.load("lite").byId("lite").has("image-understanding")
+                        && com.ryxo.ai.editions.EditionRegistry.load("infinity").byId("infinity").has("image-understanding"), "");
+        ModelSpec vision = c.byLevel("vision");
+        check("the vision engine is catalogued with a projector", vision != null && vision.readsImages()
+                && vision.mmprojName.endsWith(".gguf"), vision == null ? "missing" : vision.mmprojName);
+        check("the vision engine is Apache-2.0 and records both files",
+                vision != null && "Apache-2.0".equals(vision.license) && vision.files.size() == 2
+                        && vision.totalBytes == 5536191744L,
+                vision == null ? "missing" : vision.license + " " + vision.totalBytes);
+        check("the vision engine declares image input and its files are pinned",
+                vision != null && vision.imageInput && vision.files.get(1).name.equals(vision.mmprojName)
+                        && vision.files.get(1).url.contains(vision.repoRevision), "");
+        ModelSpec alt = null;
+        for (ModelSpec sp : c.all()) if (sp.id.endsWith("abliterated-q4-k-m")) alt = sp;
+        check("the abliterated vision engine is catalogued as an alternate", alt != null
+                && "vision".equals(alt.level) && alt.readsImages()
+                && alt.mmprojName.equals("Qwen2.5-VL-7B-Instruct-abliterated.mmproj-Q8_0.gguf"),
+                alt == null ? "missing" : alt.mmprojName);
+        check("the abliterated vision engine records both files, Apache-2.0 and its size",
+                alt != null && "Apache-2.0".equals(alt.license) && alt.files.size() == 2
+                        && alt.totalBytes == 5536193664L,
+                alt == null ? "missing" : alt.license + " " + alt.totalBytes);
+        check("the abliterated vision engine pins both files by revision and hash",
+                alt != null && alt.files.get(0).url.contains(alt.repoRevision)
+                        && alt.files.get(1).url.contains(alt.repoRevision)
+                        && alt.files.get(0).sha256.length() == 64 && alt.files.get(1).sha256.length() == 64
+                        && !alt.files.get(0).sha256.equals(alt.files.get(1).sha256), "");
+        check("the abliterated engine is offered to Infinity only", alt != null
+                && "infinity".equals(alt.recommendedFor), alt == null ? "missing" : alt.recommendedFor);
+        check("the standard Qwen2.5 vision engine stays the default", c.byLevel("vision") != null
+                && c.byLevel("vision").id.equals("vision-qwen2.5-vl-7b-instruct-q4-k-m"),
+                c.byLevel("vision") == null ? "missing" : c.byLevel("vision").id);
         check("the alternative Max engine is MIT", "MIT".equals(advanced.license), advanced.license);
         check("no default engine is research-licensed", !advanced.license.contains("Research") && !compact.license.contains("Research") && !large.license.contains("Research"), "");
         HardwareProbe.Info hw = HardwareProbe.probe(AppPaths.models());
         ModelRequirements.Assessment a = ModelRequirements.assess(compact, 4096, hw, 12288L);
         check("requirement maths", a.minRamMb > 0 && a.recRamMb > a.minRamMb && a.exact, a.minRamLabel() + " min");
         check("hardware probe reports something", hw.cores > 0 && hw.os != null, hw.osLabel());
+    }
+
+    /** An imported GGUF has to become a real engine: same catalogue shape, hash computed, projector optional. */
+    private static void testCustomModelImport() throws Exception {
+        Path tmp = Files.createTempDirectory("ryxo-import");
+        CustomModelStore store = new CustomModelStore(tmp);
+        Path weights = tmp.resolve("My-Model-Q4_K_M.gguf");
+        Files.write(weights, new byte[]{1, 2, 3, 4, 5});
+        ModelSpec plain = store.importFiles("My Test Model", weights, null);
+        check("an imported model becomes a catalogue entry", plain != null && "custom".equals(plain.level)
+                && plain.imported() && plain.id.startsWith("custom-"), plain == null ? "missing" : plain.id);
+        check("the import records the real size and its own hash", plain.totalBytes == 5
+                && plain.files.size() == 1 && plain.files.get(0).sha256.length() == 64, plain.totalBytes + " bytes");
+        check("an import without a projector does not read images", !plain.readsImages(), plain.mmprojName);
+        check("the quantisation is read off the file name", "Q4_K_M".equals(plain.quantization), plain.quantization);
+
+        Path projector = tmp.resolve("mmproj-My-Model-Q8_0.gguf");
+        Files.write(projector, new byte[]{9, 9});
+        ModelSpec vision = store.importFiles("My Vision Model", weights, projector);
+        check("an import with a projector reads images", vision.readsImages()
+                && vision.mmprojName.endsWith(".gguf"), vision.mmprojName);
+        check("the projector is counted in the total", vision.totalBytes == 7, String.valueOf(vision.totalBytes));
+
+        CustomModelStore reopened = new CustomModelStore(tmp);
+        check("imports survive a restart", reopened.load().size() == 2, String.valueOf(reopened.load().size()));
+
+        ModelCatalog bundled = ModelCatalog.load();
+        ModelCatalog merged = bundled.plus(reopened.load());
+        check("imports are added to the catalogue", merged.size() == bundled.size() + 2
+                && merged.byId(vision.id) != null, merged.size() + " from " + bundled.size());
+        check("an import never becomes a level default", merged.byLevel("vision") != null
+                && merged.byLevel("vision").id.equals("vision-qwen2.5-vl-7b-instruct-q4-k-m"),
+                merged.byLevel("vision") == null ? "missing" : merged.byLevel("vision").id);
+
+        check("an import can be removed", reopened.remove(plain.id)
+                && new CustomModelStore(tmp).load().size() == 1, "");
+        check("removing an import takes its files with it", !Files.exists(tmp.resolve(plain.id)), "");
+
+        boolean refused = false;
+        Path notGguf = tmp.resolve("notes.txt");
+        Files.write(notGguf, new byte[]{1});
+        try { store.importFiles("Notes", notGguf, null); } catch (java.io.IOException e) { refused = true; }
+        check("a file that is not GGUF is refused", refused, "");
+
+        check("import ids are readable", "qwen-2-5-7b".equals(CustomModelStore.slug("Qwen 2.5 / 7B!!")),
+                CustomModelStore.slug("Qwen 2.5 / 7B!!"));
+        Path named = tmp.resolve("Capture-Demo-Q4_K_M.gguf");
+        Files.write(named, new byte[]{7});
+        ModelSpec unnamed = store.importFiles("", named, null);
+        check("an unnamed import drops the duplicated quantisation tag",
+                "Capture-Demo".equals(unnamed.name) && "Q4_K_M".equals(unnamed.quantization), unnamed.name);
+
+        com.ryxo.ai.editions.EditionRegistry reg = com.ryxo.ai.editions.EditionRegistry.load("infinity");
+        com.ryxo.ai.editions.EditionRegistry.Edition lite = null;
+        for (com.ryxo.ai.editions.EditionRegistry.Edition e : reg.all()) if ("lite".equals(e.id)) lite = e;
+        check("importing is offered where engines can be chosen", reg.active().has("model-config"), "");
+        check("a fixed-engine edition is not offered an import", lite != null && !lite.has("model-config"), "");
     }
 
     private static void testResumeAndChecksum() throws Exception {

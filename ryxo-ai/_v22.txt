@@ -1,0 +1,12 @@
+Dec 16, 2026 1:13:35 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @70ffb6f'
+java.lang.NullPointerException: Cannot invoke "com.ryxo.ai.editions.EditionRegistry.active()" because "com.ryxo.ai.ui.App.editions" is null
+	at com.ryxo.ai.ui.SettingsPanel.aboutBox(SettingsPanel.java:303)
+	at com.ryxo.ai.ui.SettingsPanel.refresh(SettingsPanel.java:190)
+	at com.ryxo.ai.ui.SettingsPanel.build(SettingsPanel.java:36)
+	at com.ryxo.ai.test.ShotMain.lambda$main$3(ShotMain.java:60)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:457)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:456)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:96)
+	at com.sun.glass.ui.gtk.GtkApplication._runLoop(Native Method)

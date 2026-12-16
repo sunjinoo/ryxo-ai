@@ -24,16 +24,16 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 
 | Status | Count |
 |---|---|
-| VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 2 |
+| VERIFIED COMPLETE | 52 |
+| IMPLEMENTED NOT FULLY VERIFIED | 9 |
 | PARTIALLY IMPLEMENTED | 1 |
-| NOT IMPLEMENTED | 8 |
+| NOT IMPLEMENTED | 1 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 3 |
 
 Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Records that are not built features (1 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -51,12 +51,12 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | F-010 | Voice stack detection | VERIFIED COMPLETE | P1 | Say which recognition and speech engine is present, and why not | voice/VoiceService.java, voice/RecognitionEngine.java, voice/tts/TtsEngines.java | voice detection tests | nothing | none | detection tests | LINUX-VERIFIED |
 | F-011 | Image generation service | IMPLEMENTED NOT FULLY VERIFIED | P2 | Local image generation through a separately licensed model | image/ImageService.java, ui/ImagesPage.java | state tests only | no licensed image model on this machine; no generation has been run | F-002 | a real generation run with a licensed model, output inspected | LINUX-VERIFIED |
 | F-012 | Launcher and interface styling | VERIFIED COMPLETE | P1 | A window that opens and behaves | ui/Launcher.java, ui/Main.java, ui/Theme.java | UI captures | nothing | none | captured runs | LINUX-VERIFIED |
-| F-013 | Topic policy per edition | VERIFIED COMPLETE | P1 | No content filter added by the application | editions/TopicPolicy.java | topic policy tests | nothing | none | policy tests | LINUX-VERIFIED |
+| F-013 | Topic policy: no edition limits subjects | VERIFIED COMPLETE | P1 | No content filter added by the application, and no edition narrows what may be asked | editions/TopicPolicy.java | topic policy tests | nothing | none | policy tests | LINUX-VERIFIED |
 | F-014 | Settings panel, sidebar, drag and drop | VERIFIED COMPLETE | P1 | Configuration surface and a collapsible sidebar | ui/SettingsPanel.java, ui/Main.java | UI captures | nothing | none | captured runs | LINUX-VERIFIED |
 | F-015 | Memory page | VERIFIED COMPLETE | P1 | See, add, edit and delete what is remembered | ui/MemoryPage.java | UI capture | nothing | F-004 | captured run | LINUX-VERIFIED |
 | F-016 | Bidi layout and conversation names | VERIFIED COMPLETE | P1 | Arabic lays out correctly line by line | ui/Bidi.java, ui/Paragraph.java, chat/ConversationNaming.java | bidi tests, captures | nothing | none | tests and captures | LINUX-VERIFIED |
 | F-017 | Size disclosure per component | VERIFIED COMPLETE | P1 | Every size names what it measures | docs/SIZES.md, ui/ModelsPage.java, ui/VoicePage.java | size tests | nothing | none | measured figures in the suite | LINUX-VERIFIED |
-| F-018 | Edition table | VERIFIED COMPLETE | P1 | Max shares Infinity's engine, Lite is chat only | app/resources/editions.json | edition tests | nothing | none | registry tests | LINUX-VERIFIED |
+| F-018 | Edition table | VERIFIED COMPLETE | P1 | Each edition has its own engine: Lite the 0.5B, Max the Phi-3.5-mini, Infinity the 7B | editions/EditionRegistry.java, install/InstallPlan.java, app/resources/editions.json, app/resources/models.json | registry validation tests, and the install plan's engine per edition | nothing | none | registry tests | LINUX-VERIFIED |
 | F-019 | Components encrypted at rest | VERIFIED COMPLETE | P1 | Components encrypted on disk, limits written down | crypto/, install/ | encryption tests | nothing | none | round-trip tests | LINUX-VERIFIED |
 | F-020 | One install plan | VERIFIED COMPLETE | P1 | Every size comes from one plan | install/InstallPlan.java | install plan tests | nothing | none | plan tests | LINUX-VERIFIED |
 | F-021 | Installer | VERIFIED COMPLETE | P1 | Walk the plan, verify, encrypt, safe to re-run | install/Installer.java | installer tests | nothing | F-020 | installer tests | LINUX-VERIFIED |
@@ -77,7 +77,7 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | F-036 | Short state sentences | VERIFIED COMPLETE | P2 | Status bar in a few words | ui/Main.java | capture | nothing | none | capture | LINUX-VERIFIED |
 | F-037 | Reproducible Lite package | VERIFIED COMPLETE | P1 | App, jars and its own runtime in one archive | packaging/build-lite.sh | measured build | nothing | none | 41,519,627 packed / 105,130,769 unpacked, measured | LINUX-VERIFIED |
 | F-038 | Sizes documentation | VERIFIED COMPLETE | P1 | Every figure says what it measures | docs/SIZES.md | re-measured | nothing | none | measured | LINUX-VERIFIED |
-| F-039 | Spoken-text layer | PARTIALLY IMPLEMENTED | P2 | The voice is given the sentence as it is said | voice/SpokenText.java, voice/SpokenRewriter.java, app/resources/voice/spoken-ar.tsv | spoken text tests | the shipped spoken-form table is empty and the rewrite is off on Lite | F-010, F-003 | a spoken sentence produced from a shipped form and heard | LINUX-VERIFIED |
+| F-039 | Spoken-text layer | PARTIALLY IMPLEMENTED | P2 | The voice is given the sentence as it is said | voice/SpokenText.java, voice/SpokenRewriter.java, app/resources/voice/spoken-ar.tsv | spoken text tests | the shipped spoken-form table is empty and can only be filled by running tools/gen-spoken.py over a model large enough to rewrite Arabic: this machine has 7 GB of memory, no model file and no llama-cli, so no entry was invented, and the file header forbids hand-typed lines; the loader that will read the generated file is now tested (a good line is used, a line that changes the words is dropped), and the rewrite runs on Infinity and Max and is deliberately off on Lite | F-010, F-003 | a spoken sentence produced from a shipped form and heard | LINUX-VERIFIED |
 | F-040 | Assistant name from the voice | VERIFIED COMPLETE | P1 | One place decides the assistant's name | chat/Persona.java, voice/VoiceProfile.java | persona tests | nothing | none | tests | LINUX-VERIFIED |
 | F-041 | Spoken chat answers | IMPLEMENTED NOT FULLY VERIFIED | P1 | Answers spoken sentence by sentence while they stream, stoppable | voice/SpeechQueue.java, ui/Main.java | speech queue tests | no voice model on this machine, so nothing has been heard | F-010, F-039 | audio produced and measured | LINUX-VERIFIED |
 | F-042 | Desktop link file removed; engine strings in the catalogue | VERIFIED COMPLETE | P1 | No back door to Desktop; every state in the user's language | ui/App.java, engine/EngineManager.java | engine string tests | nothing | none | tests | LINUX-VERIFIED |
@@ -97,13 +97,6 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | ID | Feature | Status | Priority | Original requirement | Source files | Tests | What is missing | Depends on | How it will be verified | Platform |
 |---|---|---|---|---|---|---|---|---|---|---|
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
-| N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |
-| N-005 | Image understanding | NOT IMPLEMENTED | P2 | Image questions through supported local models | chat/, models/ModelSpec.java | none | no image is ever sent to a model; the vision flag is read nowhere | a vision-capable model | real inference on an image | LINUX-VERIFIED |
-| N-006 | Audio tools | NOT IMPLEMENTED | P3 | Real local audio file processing, no invented generation | voice/ | none | no file transcription path | F-010 | transcribe a file and show the text | LINUX-VERIFIED |
-| N-007 | Personalisation | NOT IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | (none) | none | nothing beyond settings | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
-| N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |
-| N-009 | Extension development | NOT IMPLEMENTED | P3 | Manifest, permissions, validation, install, enable, disable, remove, compatibility, safe mode, developer documentation | ext/ | none | manager exists, developer surface does not | F-009 | install a sample extension end to end | LINUX-VERIFIED |
-| N-010 | Code highlighting, comparison and project analysis | NOT IMPLEMENTED | P2 | Four languages highlighted with line numbers; computed diff; authorised folder analysis | ui/CodingPage.java | none | none of the three exists yet | F-051 | captures and diff unit tests | LINUX-VERIFIED |
 
 ## Removed and superseded
 

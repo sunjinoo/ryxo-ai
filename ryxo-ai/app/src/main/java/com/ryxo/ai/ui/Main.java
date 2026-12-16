@@ -66,6 +66,8 @@ public final class Main extends Application {
     private Page imagesPage;
     private Page permissionsPage;
     private Page notificationsPage;
+    private Page notesPage;
+    private Region notesNode;
     private Region notificationsNode;
     private Label editionBadge;
     private Page codingPage;
@@ -83,6 +85,8 @@ public final class Main extends Application {
     private Scene scene;
     private Stage stage;
     private TextArea input;
+    /** The picture the next turn carries, or empty. Only a vision engine can use it. */
+    private String pendingImage = "";
     private Region sidebarNode;
     private SettingsPanel settingsPanel;
     private Region settingsNode;
@@ -105,7 +109,7 @@ public final class Main extends Application {
         App.settings.addListener(() -> javafx.application.Platform.runLater(this::refreshEditionChrome));
 
         scene = new Scene(root, 1180, 760);
-        Theme.apply(scene, skin(), accent());
+        Theme.apply(scene, skin(), accent()); Appearance.apply(scene, App.settings);
         settingsPanel = new SettingsPanel(scene, this::applyTheme, this::rebuildUi);
         commands = new com.ryxo.ai.tools.CommandRunner(App.settings, App.memory, App.voice,
                 App.editions, () -> com.ryxo.ai.core.AiStatus.of(App.engines, App.modelManager));
@@ -170,6 +174,8 @@ public final class Main extends Application {
         permissionsPage = Pages.create("com.ryxo.ai.ui.PermissionsPage");
         permissionsNode = Pages.node(permissionsPage);
         notificationsPage = Pages.create("com.ryxo.ai.ui.NotificationsPage");
+        notesPage = Pages.create("com.ryxo.ai.ui.NotesPage");
+        notesNode = Pages.node(notesPage);
         notificationsNode = Pages.node(notificationsPage);
         wizardNode = new Wizard().build(() -> {
             // The wizard has just installed the edition: pick the engine up and start it, so the user lands in a
@@ -362,6 +368,10 @@ public final class Main extends Application {
         navNotes.getStyleClass().add("nav");
         navNotes.setMaxWidth(Double.MAX_VALUE);
         navNotes.setOnAction(e -> show("notifications"));
+        Button navNotesPage = new Button(I18n.or("nav.notes", "Notes"));
+        navNotesPage.getStyleClass().add("nav");
+        navNotesPage.setMaxWidth(Double.MAX_VALUE);
+        navNotesPage.setOnAction(e -> show("notes"));
         Button navModels = new Button(I18n.t("nav.models"));
         navModels.getStyleClass().add("nav");
         navModels.setMaxWidth(Double.MAX_VALUE);
@@ -387,6 +397,7 @@ public final class Main extends Application {
         addIfPresent(side, navImages, imagesNode);
         addIfPresent(side, navPerms, permissionsNode);
         addIfPresent(side, navNotes, notificationsNode);
+        addIfPresent(side, navNotesPage, notesNode);
         side.getChildren().addAll(navModels, fresh, archiveToggle, conversationList, mic);
         // The sidebar is taller than the window at its default size. As a plain column it forced the whole window to
         // that height, and the bottom of the window - the composer and the status bar - was laid out past the edge,
@@ -464,12 +475,37 @@ public final class Main extends Application {
             if (f == null) return;
             try {
                 String text = com.ryxo.ai.core.Util.readText(f.toPath());
-                if (text.length() > 20000) text = text.substring(0, 20000);
+                // No silent cut. The box carries what the message box can hold, and when a file is longer than that
+                // the status bar says so plainly instead of pretending the whole file went in.
+                int carry = 20000;
+                boolean cut = text.length() > carry;
+                if (cut) text = text.substring(0, carry);
                 input.appendText("\n\n" + f.getName() + ":\n" + text);
+                if (cut) status.setText(I18n.t("chat.textTruncated", "n", String.valueOf(carry)));
             } catch (Exception ex) {
                 input.appendText("\n\n[" + f.getAbsolutePath() + "]");
                 status.setText(I18n.t("chat.notTextFile"));
             }
+        });
+
+        Button picture = new Button(I18n.t("chat.attachImage"));
+        picture.setMinWidth(110);
+        // A picture is only offered when the vision pack is on disk. The button is disabled, with the reason on it,
+        // rather than hidden: the pack is a download the user can start from the models page.
+        boolean canSeeImages = visionReady();
+        picture.setDisable(!canSeeImages);
+        picture.setTooltip(new javafx.scene.control.Tooltip(canSeeImages ? I18n.t("chat.attachImage")
+                : I18n.t("chat.imageNeedsVision")));
+        picture.setOnAction(e -> {
+            if (!visionReady()) { status.setText(I18n.t("chat.imageNeedsVision")); return; }
+            FileChooser fc = new FileChooser();
+            fc.setTitle(I18n.t("chat.attachImage"));
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images",
+                    "*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"));
+            java.io.File f = fc.showOpenDialog(null);
+            if (f == null) return;
+            pendingImage = f.getAbsolutePath();
+            status.setText(I18n.t("chat.imageAttached", "name", f.getName()));
         });
 
         javafx.scene.control.ToggleButton speakMode = new javafx.scene.control.ToggleButton(I18n.t("chat.speakMode"));
@@ -565,13 +601,13 @@ public final class Main extends Application {
         return id.isEmpty() ? Skins.forMode(isDark()) : Skins.byId(id);
     }
 
-    private void applyTheme() { Theme.apply(scene, skin(), accent()); }
+    private void applyTheme() { Theme.apply(scene, skin(), accent()); Appearance.apply(scene, App.settings); }
 
     /** The conversation list stays open by default; this folds it away so the workspace can grow. */
     private void toggleSidebar() {
         boolean showing = root.getLeft() != null;
         root.setLeft(showing ? null : sidebarNode);
-        if (!showing) Theme.apply(scene, skin(), accent());
+        if (!showing) Theme.apply(scene, skin(), accent()); Appearance.apply(scene, App.settings);
     }
 
     /** Settings open beside the conversation, never on top of it. */
@@ -642,8 +678,9 @@ public final class Main extends Application {
         boolean imgs = "images".equals(page);
         boolean perms = "permissions".equals(page);
         boolean notes = "notifications".equals(page);
+        boolean nts = "notes".equals(page);
         Region target = setup ? setupNode : docs ? documentsNode : kb ? knowledgeNode : code ? codingNode : flows ? workflowsNode
-                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode
+                : ext ? extensionsNode : imgs ? imagesNode : perms ? permissionsNode : notes ? notificationsNode : nts ? notesNode
                 : models ? modelsNode : mem ? memoryNode : voi ? voiceNode : chatNode;
         if (target == null) {
             // This edition does not carry that page: show chat rather than an empty window.
@@ -654,6 +691,7 @@ public final class Main extends Application {
         if (imgs) Pages.refresh(imagesPage);
         if (perms) Pages.refresh(permissionsPage);
         if (notes) Pages.refresh(notificationsPage);
+        if (nts) Pages.refresh(notesPage);
         if (docs) Pages.refresh(documentsPage);
         if (kb) Pages.refresh(knowledgePage);
         if (code) Pages.refresh(codingPage);
@@ -955,6 +993,20 @@ public final class Main extends Application {
         refreshList();
     }
 
+    /**
+     * True when the vision pack is on disk: the weights and the multimodal projector, both present and verified by
+     * the model manager. The pack is an optional download on Infinity, so this is a file check, not a flag.
+     */
+    private boolean visionReady() {
+        try {
+            if (App.models == null || App.modelManager == null) return false;
+            com.ryxo.ai.models.ModelSpec v = App.models.byLevel("vision");
+            return v != null && v.readsImages() && App.modelManager.allFilesPresent(v);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     private void sendMessage(String text) {
         final Conversation c = current;
         // A sentence the application can carry out itself is answered here, by the application, and never sent to
@@ -964,7 +1016,9 @@ public final class Main extends Application {
             runCommand(c, text, match);
             return;
         }
-        transcript.getChildren().add(bubble(Message.user(text)));
+        final String withImage = pendingImage;
+        pendingImage = "";
+        transcript.getChildren().add(bubble(withImage.isEmpty() ? Message.user(text) : Message.user(text, withImage)));
         final Label pending = new Label("");
         pending.getStyleClass().add("label");
         pending.setWrapText(true);
@@ -972,7 +1026,7 @@ public final class Main extends Application {
         status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
         final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && canSpeak();
         final int[] spoken = {0};
-        App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
+        App.chat.send(c, text, withImage, new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
                 Platform.runLater(() -> {
                     pending.setText(pending.getText() + piece);

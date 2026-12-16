@@ -1,0 +1,6 @@
+SHOT=0
+total 24
+-rw-rw-rw- 1 codespace codespace 20656 Dec 16 13:00 notes.png
+Dec 16, 2026 1:00:30 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @70ffb6f'
+wrote /workspaces/ryxo-ai/ryxo-ai/_shots/notes.png

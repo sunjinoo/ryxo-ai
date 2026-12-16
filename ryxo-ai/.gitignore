@@ -34,3 +34,8 @@ logs/
 /logs/
 __pycache__/
 *.pyc
+
+# scratch logs from headless capture runs
+_w*.txt
+_x*.txt
+_read.log

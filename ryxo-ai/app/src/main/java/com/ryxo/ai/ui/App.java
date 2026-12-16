@@ -29,6 +29,7 @@ public final class App {
     /** What this build is: the one answer the window asks for its product and edition. */
     public static com.ryxo.ai.core.ProductIdentity identity;
     public static ModelCatalog models;
+    public static com.ryxo.ai.models.CustomModelStore customModels;
     public static ModelManager modelManager;
     public static RuntimeCatalog runtimes;
     public static RuntimeManager runtimeManager;
@@ -68,7 +69,8 @@ public final class App {
                 && !identity.editionId.equals(editions.activeId())) {
             editions = EditionRegistry.load(identity.editionId);
         }
-        models = ModelCatalog.load();
+        customModels = new com.ryxo.ai.models.CustomModelStore(AppPaths.models());
+        models = ModelCatalog.load().plus(customModels.load());
         modelManager = new ModelManager(models, AppPaths.models());
         runtimes = RuntimeCatalog.load();
         runtimeManager = new RuntimeManager(runtimes, AppPaths.runtimes());
@@ -83,6 +85,9 @@ public final class App {
         documents = new DocumentService(AppPaths.root().resolve("documents"));
         knowledge = new KnowledgeBase(AppPaths.knowledge(), documents);
         com.ryxo.ai.chat.ContextBuilder.topicPolicy = com.ryxo.ai.editions.TopicPolicy.forEdition(editions.active());
+        final com.ryxo.ai.core.Settings personalSettings = settings;
+        com.ryxo.ai.chat.Personalisation.apply(personalSettings);
+        personalSettings.addListener(() -> com.ryxo.ai.chat.Personalisation.apply(personalSettings));
         final com.ryxo.ai.chat.ConversationIndex history = new com.ryxo.ai.chat.ConversationIndex(conversations);
         com.ryxo.ai.chat.ContextBuilder.historyLookup = q -> history.recall(q, 3);
         chat = new ChatService(conversations, memory, engines, modelManager, settings);

@@ -1,0 +1,6 @@
+BUILD=0
+built build/ryxo-ai.jar with 125 source files
+SHOT=1
+total 0
+Error: Could not find or load main class com.ryxo.ai.test.ShotMain
+Caused by: java.lang.ClassNotFoundException: com.ryxo.ai.test.ShotMain

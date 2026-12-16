@@ -55,7 +55,7 @@ public final class ModelManager {
         }
     }
 
-    private final ModelCatalog catalog;
+    private ModelCatalog catalog;
     private final Path modelsDir;
     private final Path stateFile;
     private final Map<String, Downloader.Control> controls = new ConcurrentHashMap<String, Downloader.Control>();
@@ -80,6 +80,9 @@ public final class ModelManager {
 
     public ModelCatalog catalog() { return catalog; }
     public Path modelsDir() { return modelsDir; }
+
+    /** The catalogue can grow while the application runs: an imported model is added to it, not bolted on beside it. */
+    public void useCatalog(ModelCatalog catalog) { if (catalog != null) this.catalog = catalog; }
 
     public Path dir(ModelSpec spec) { return modelsDir.resolve(spec.id); }
 

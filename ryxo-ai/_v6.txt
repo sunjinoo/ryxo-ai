@@ -1,0 +1,4 @@
+panel: voice block moved inside refresh()
+BUILD=1
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:172: error: variable language is already defined in method refresh()
+app/src/main/java/com/ryxo/ai/ui/Main.java:399: error: method addIfPresent in class Main cannot be applied to given types;

@@ -1,0 +1,9 @@
+shotmain: editions set for the settings capture
+BUILD=0
+SHOT=0
+total 116
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:11 notes.png
+-rw-rw-rw- 1 codespace codespace 86436 Dec 16 13:16 settings.png
+Dec 16, 2026 1:16:11 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @70ffb6f'
+wrote /workspaces/ryxo-ai/ryxo-ai/_shots/settings.png
