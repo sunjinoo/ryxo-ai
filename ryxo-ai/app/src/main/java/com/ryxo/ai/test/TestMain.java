@@ -62,6 +62,7 @@ public final class TestMain {
         testInstallPlan();
         testInstaller();
         testSpokenText();
+        testShippedSpokenForms();
         testKnowledgeCitations();
         testPersona();
         testSpeechQueue();
@@ -1382,6 +1383,25 @@ public final class TestMain {
     }
 
     /** N-008: every appearance control has an effect a test can see. */
+    /**
+     * The shipped table is empty today, so the loader that will read the generated one is proven here: a line the
+     * build can use is used, and a line that does not keep the words of its source is dropped rather than spoken.
+     */
+    private static void testShippedSpokenForms() throws Exception {
+        String source = "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0645";
+        String spoken = "\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064a\u0643\u0648";
+        String body = "# a comment line\n"
+                + "\n"
+                + source + "\t" + spoken + "\n"
+                + source + "\tcompletely different words here\n"
+                + "a line with no tab in it\n";
+        java.util.Map<String, String> shipped = com.ryxo.ai.voice.SpokenText.parseShipped(body);
+        check("a shipped spoken form is loaded", spoken.equals(shipped.get(source)), String.valueOf(shipped));
+        check("a shipped line that changes the words is dropped", shipped.size() == 1, String.valueOf(shipped.size()));
+        check("a shipped line with no spoken form is ignored",
+                !shipped.containsKey("a line with no tab in it"), String.valueOf(shipped.size()));
+    }
+
     private static void testAppearanceControls() throws Exception {
         Settings s = Settings.load(AppPaths.root().resolve("appearance-test.json"));
         check("density: comfortable is the baseline", com.ryxo.ai.ui.Appearance.spacingScale(s) == 1.0, "");
