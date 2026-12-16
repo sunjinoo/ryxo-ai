@@ -37,3 +37,5 @@ __pycache__/
 
 # scratch logs from headless capture runs
 _w*.txt
+_x*.txt
+_read.log
