@@ -864,7 +864,7 @@
       "requirement": "Four languages highlighted with line numbers; computed diff; authorised folder analysis",
       "files": "code/CodeHighlighter.java, code/TextDiff.java, code/ProjectAnalysis.java, ui/CodingPage.java",
       "tests": "highlight, diff and folder-analysis tests in the self-test; captures of the highlighted and the compared view",
-      "missing": "the highlighted view, the comparison view and the folder picker have not been exercised inside the packaged application, and no run on Windows has covered them yet",
+      "missing": "the highlighted view, the comparison view and the folder picker have not been exercised inside the packaged application; the tokeniser, the diff and the folder analysis pass in the Windows self-test on every push (run #56 at 9f8454c, 326 checks, 0 failed), so the code is covered on Windows even though the views themselves are not",
       "depends_on": "F-051",
       "verification": "self-test checks for the tokeniser, the diff and the folder analysis; captures taken on Linux",
       "platform": "LINUX-VERIFIED"
@@ -877,7 +877,7 @@
       "requirement": "Import a GGUF from the owner's own disk, optional mmproj projector, hash computed at import, selectable like any other engine, offered only where the edition lets the owner choose engines",
       "files": "models/CustomModelStore.java, models/ModelCatalog.java, models/ModelSpec.java, models/ModelManager.java, ui/ModelsPage.java, ui/App.java",
       "tests": "self-test: an import becomes a catalogue entry with its own computed hash and real size, the default name drops the duplicated quantisation tag, quantisation read from the file name, a projector optional and counted, imports survive a restart, the merged catalogue keeps every level default, removal deletes the record and the files, a file that is not GGUF is refused, the edition gate; captured run driving the same import call the picker calls",
-      "missing": "the native file picker itself has not been clicked inside a packaged build, and no Windows run has covered it",
+      "missing": "the native file picker itself has not been clicked inside a packaged build; the store, the catalogue merge and the edition gate pass in the Windows self-test on every push (run #56 at 9f8454c, 326 checks, 0 failed), which builds and uploads build/ryxo-ai.jar but does not launch it",
       "depends_on": "F-051",
       "verification": "self-test checks for the store, the catalogue merge and the edition gate; captured run on Linux of the real model library page before and after an import (/workspace/capture/3-models-before.png, 5-imported-card.png, 6-import-area.png), showing the imported card with its own hash, its size, the projector counted as model and projector, Installed 100% and its Re-verify, Use this engine and Delete controls",
       "platform": "LINUX-VERIFIED",
