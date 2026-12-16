@@ -1,5 +1,0 @@
-CLI=0
-INin2YTYs9mE2KfZhSDYudmE2YrZgyDZhdit2YXYryDZhdmGINin2YTZgtin2YfYsdip
-total 220356
--rw-r--rw- 1 codespace codespace 147951465 Dec 16 14:24 ggml-base.bin
--rw-r--rw- 1 codespace codespace  77691713 Dec 16 14:22 ggml-tiny.bin
