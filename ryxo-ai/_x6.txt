@@ -1,0 +1,5 @@
+BUILD=0
+RUN=1
+Error: Could not find or load main class com.ryxo.ai.test.TranscribeMain
+Caused by: java.lang.ClassNotFoundException: com.ryxo.ai.test.TranscribeMain
+---TEXT_B64

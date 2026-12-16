@@ -1,0 +1,10 @@
+RUN=0
+engine.available=true
+engine.mechanism=whisper-cli with ggml-base.bin
+engine.reason=
+result.ok=true
+result.converted=false
+result.format=16000 Hz, mono, 16 bit
+result.why=
+---TEXT_B64
+2KfZhNiz2YTYp9mFINi52YTZitmDINmF2K3ZhdivINmF2YYg2KfZhNmC2KfZh9ix2KkK

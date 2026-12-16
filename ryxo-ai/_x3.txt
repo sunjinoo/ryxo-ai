@@ -1,0 +1,59 @@
+=== X2
+  ffmpeg i965-va-driver intel-media-va-driver libaacs0 libaom3 libass9
+Get:107 http://archive.ubuntu.com/ubuntu noble/universe amd64 ffmpeg amd64 7:6.1.1-3ubuntu5 [1879 kB]
+Selecting previously unselected package ffmpeg.
+Preparing to unpack .../090-ffmpeg_7%3a6.1.1-3ubuntu5_amd64.deb ...
+Unpacking ffmpeg (7:6.1.1-3ubuntu5) ...
+Setting up ffmpeg (7:6.1.1-3ubuntu5) ...
+APT2=0
+/usr/bin/ffmpeg
++ ls -l /tmp/wmodels
+total 75872
+-rw-r--rw- 1 codespace codespace 77691713 Dec 16 14:22 ggml-tiny.bin
+bench
+libggml-base.so
+libggml-base.so.1
+libggml-base.so.1.2.0
+libggml-cpu.so
+libggml-cpu.so.1
+libggml-cpu.so.1.2.0
+libggml.so
+libggml.so.1
+libggml.so.1.2.0
+libparakeet.so
+libparakeet.so.1
+libparakeet.so.1.9.6
+libwhisper.so
+libwhisper.so.1
+libwhisper.so.1.9.6
+main
+parakeet-cli
+parakeet-quantize
+test-common-utf8
+test-parakeet
+test-parakeet-full-diffusion
+test-parakeet-full-gb1
+test-parakeet-full-jfk
+test-vad
+test-vad-full
+test-whisper-buffer-loader
+test-whisper-lang-detect-abort
+test-whisper-zero-samples
+whisper-bench
+whisper-cli
+whisper-quantize
+whisper-server
+whisper-vad-speech-segments
+total 75872
+-rw-r--rw- 1 codespace codespace 77691713 Dec 16 14:22 ggml-tiny.bin
+=== USERS
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1258:        check("audio file is recognised as a wav", com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(wav), "");
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1260:                com.ryxo.ai.voice.AudioFileTranscriber.describeFormat(wav).contains("16000"), "");
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1262:                !com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(wav), "");
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1266:                !com.ryxo.ai.voice.AudioFileTranscriber.looksLikeWav(text), "");
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1268:                com.ryxo.ai.voice.AudioFileTranscriber.needsConversion(text), "");
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1272:        com.ryxo.ai.voice.AudioFileTranscriber.Result r =
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1273:                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(wav, "ar", engine);
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1276:        com.ryxo.ai.voice.AudioFileTranscriber.Result missing =
+app/src/main/java/com/ryxo/ai/test/TestMain.java:1277:                com.ryxo.ai.voice.AudioFileTranscriber.transcribe(dir.resolve("nope.wav"), "ar", engine);
+app/src/main/java/com/ryxo/ai/ui/SettingsPanel.java:185:                final com.ryxo.ai.voice.AudioFileTranscriber.Result r =
