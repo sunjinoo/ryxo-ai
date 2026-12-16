@@ -31,13 +31,44 @@ public final class ShotMain {
         I18n.load("en");
         final String out = args.length > 0 ? args[0] : "/tmp/page.png";
         final String pageClass = args.length > 1 ? args[1] : "com.ryxo.ai.ui.NotesPage";
+        // A page that shows stored content needs content, or the capture is an empty state.
+        if (pageClass.contains("NotesPage")) {
+            com.ryxo.ai.notes.NoteStore seed = new com.ryxo.ai.notes.NoteStore(AppPaths.root().resolve("notes"));
+            com.ryxo.ai.notes.NoteStore.Note n = seed.create("Board minutes");
+            seed.addSection(n, "Decisions", "Ship the Linux build on Thursday. Keep the Windows build on the same branch.");
+            seed.addSection(n, "Open questions", "Whether the installer should offer a portable folder as well.");
+            n.tags.add("work");
+            n.tags.add("board");
+            seed.save(n);
+            com.ryxo.ai.notes.NoteStore.Note second = seed.create("Grocery list");
+            seed.addSection(second, "Saturday", "Bread, olives, tomatoes.");
+            second.tags.add("home");
+            seed.save(second);
+        }
         Platform.startup(() -> { });
         final CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                Page page = Pages.create(pageClass);
-                javafx.scene.layout.Region node = Pages.node(page);
-                Scene scene = new Scene(node, 1180, 760);
+                javafx.scene.layout.Region node;
+                Scene scene;
+                if ("settings".equals(pageClass)) {
+                    // The panel reads App.settings, so the capture gives it a throwaway one.
+                    com.ryxo.ai.ui.App.settings = com.ryxo.ai.core.Settings.load(home.resolve("settings.json"));
+                    try {
+                        com.ryxo.ai.ui.App.editions = com.ryxo.ai.editions.EditionRegistry.load("infinity");
+                    } catch (RuntimeException ignored) {
+                        // The about box needs an edition; without one the panel is not the thing being captured.
+                    }
+                    javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane();
+                    scene = new Scene(holder, 430, 1600);
+                    com.ryxo.ai.ui.SettingsPanel panel = new com.ryxo.ai.ui.SettingsPanel(scene, () -> { }, () -> { });
+                    node = panel.build();
+                    holder.getChildren().add(node);
+                } else {
+                    Page page = Pages.create(pageClass);
+                    node = Pages.node(page);
+                    scene = new Scene(node, 1180, 760);
+                }
                 Theme.apply(scene, Skins.forMode(true), Theme.ACCENT_BLUE);
                 node.applyCss();
                 node.layout();

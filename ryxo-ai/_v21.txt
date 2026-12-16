@@ -1,0 +1,8 @@
+shotmain: settings mode added
+BUILD=0
+SHOT=0
+total 28
+-rw-rw-rw- 1 codespace codespace 27786 Dec 16 13:11 notes.png
+	at com.sun.glass.ui.gtk.GtkApplication._runLoop(Native Method)
+	at com.sun.glass.ui.gtk.GtkApplication.lambda$runLoop$11(GtkApplication.java:290)
+	at java.base/java.lang.Thread.run(Thread.java:840)

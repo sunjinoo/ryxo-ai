@@ -1,0 +1,5 @@
+28:    public static EditionRegistry editions;
+62:        editions = EditionRegistry.load(com.ryxo.ai.core.PackagedEdition.choose(
+70:            editions = EditionRegistry.load(identity.editionId);
+53:    public static EditionRegistry load(String activeEdition) {
+65:    public static EditionRegistry fromJson(Map<String, Object> root, String activeEdition) {

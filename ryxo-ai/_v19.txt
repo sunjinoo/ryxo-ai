@@ -1,0 +1,3 @@
+notespage: first note selected on open
+BUILD=0
+SHOT=0

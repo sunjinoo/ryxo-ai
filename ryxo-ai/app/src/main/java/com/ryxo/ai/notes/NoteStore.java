@@ -44,6 +44,12 @@ public final class NoteStore {
         public String updated = "";
 
         /** Everything the search looks at, in one string. */
+        /** The notes list shows the title, not the object. */
+        @Override
+        public String toString() {
+            return title.isEmpty() ? "(untitled)" : title;
+        }
+
         public String searchable() {
             StringBuilder b = new StringBuilder(title);
             for (Section s : sections) b.append('\n').append(s.heading).append('\n').append(s.body);

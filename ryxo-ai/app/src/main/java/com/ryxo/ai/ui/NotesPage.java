@@ -102,6 +102,8 @@ public final class NotesPage implements Page {
         VBox.setVgrow(body, Priority.ALWAYS);
         root.getChildren().addAll(heading, body);
         reload();
+        // Open the most recently changed note, so the page is never a list next to an empty half.
+        if (!list.getItems().isEmpty()) list.getSelectionModel().selectFirst();
         return root;
     }
 
